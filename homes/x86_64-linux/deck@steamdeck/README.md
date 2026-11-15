@@ -6,11 +6,9 @@ System changes during activation require `deck` to have working sudo access.
 ## Rex
 
 The Linux Rex CLI/server package and shared `init.lua`/which-key configuration
-are installed for `deck`. A user service starts Rex with KDE's
-`plasma-workspace.target` in Desktop Mode and stops it when that target stops.
-It is not enabled for Gaming Mode's default user target; a KDE environment
-condition also guards startup. Log out and re-enter Desktop Mode after applying,
-then check `systemctl --user status rex-server.service`.
+are installed for `deck`. A user service starts Rex with `default.target` in
+both Desktop and Gaming Mode, independently of KDE's desktop session.
+After applying, check `systemctl --user status rex-server.service`.
 
 Rex keeps its private local Unix socket and also listens on the Deck's Tailscale
 IPv4 address at port 7297, discovered at service startup. Its `tailnet://` listener
@@ -21,9 +19,8 @@ Tailscale node. Tagged nodes need a separate access-policy choice.
 
 From another device on the same tailnet, use `rex -S steamdeck:7297 ls` (substitute
 the Deck's actual MagicDNS name if different). Tailscale must already be logged
-in. The user service retries failed startup every five seconds while Desktop Mode
-is active. The listener stops with the desktop session; it is not intended to be
-available in Gaming Mode.
+in. The user service retries failed startup every five seconds in either mode.
+The listener is not tied to the desktop session.
 
 This does not install the macOS GUI, login server, or system service. The package
 uses the same `patchelf` workaround and executable smoke test as Gamingrig.

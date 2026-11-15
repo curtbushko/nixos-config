@@ -3,6 +3,13 @@
   inputs,
   ...
 }: {
+  # Desktop terminals start non-login shells, bypassing SteamOS /etc/profile.d.
+  programs.zsh.envExtra = ''
+    if [ -r /nix/var/nix/profiles/default/etc/profile.d/nix-daemon.sh ]; then
+      . /nix/var/nix/profiles/default/etc/profile.d/nix-daemon.sh
+    fi
+  '';
+
   # Keep the login shell path stable across Home Manager generations.
   home.activation.setSteamDeckShell = inputs.home-manager.lib.hm.dag.entryAfter ["installPackages"] ''
     steamdeck_shell="${config.home.profileDirectory}/bin/zsh"

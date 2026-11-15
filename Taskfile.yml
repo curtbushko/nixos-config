@@ -314,9 +314,13 @@ tasks:
       - nix-build --no-out-link homes/x86_64-linux/deck@steamdeck/tests/rex-profile.nix
       - nix-instantiate --read-write-mode --eval --strict homes/x86_64-linux/deck@steamdeck/tests/flair.nix
       - nix-instantiate --read-write-mode --eval --strict homes/x86_64-linux/deck@steamdeck/tests/ai-tools.nix
+      - nix-instantiate --read-write-mode --eval --strict homes/x86_64-linux/deck@steamdeck/tests/no-minecraft.nix
       - bash homes/x86_64-linux/deck@steamdeck/tests/decky_test.sh
       - shellcheck homes/x86_64-linux/deck@steamdeck/tests/decky_test.sh
       - shfmt -d homes/x86_64-linux/deck@steamdeck/tests/decky_test.sh
+      - bash homes/x86_64-linux/deck@steamdeck/tests/shell-path_test.sh
+      - shellcheck homes/x86_64-linux/deck@steamdeck/tests/shell-path_test.sh
+      - shfmt -d homes/x86_64-linux/deck@steamdeck/tests/shell-path_test.sh
       - bash homes/x86_64-linux/deck@steamdeck/tests/default-shell_test.sh
       - shellcheck homes/x86_64-linux/deck@steamdeck/tests/default-shell_test.sh
       - shfmt -d homes/x86_64-linux/deck@steamdeck/tests/default-shell_test.sh

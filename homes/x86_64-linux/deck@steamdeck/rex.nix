@@ -35,9 +35,7 @@ in {
 
   systemd.user.services.rex-server = {
     Unit = {
-      Description = "Rex server for Steam Deck Desktop Mode";
-      PartOf = ["plasma-workspace.target"];
-      ConditionEnvironment = "XDG_CURRENT_DESKTOP=KDE";
+      Description = "Rex server for Steam Deck";
     };
     Service = {
       ExecStart = "${rexServer}";
@@ -46,6 +44,6 @@ in {
       Restart = "on-failure";
       RestartSec = 5;
     };
-    Install.WantedBy = ["plasma-workspace.target"];
+    Install.WantedBy = ["default.target"];
   };
 }

@@ -5,14 +5,20 @@
   pkgs,
   ...
 }: let
-  inherit (lib) mkIf;
+  inherit (lib) mkIf mkOption types;
   cfg = config.ns.gaming;
 in {
   imports = [
     inputs.minecraft-servers.homeManagerModules.default
   ];
 
-  config = mkIf cfg.enable {
+  options.ns.gaming.minecraft.enable = mkOption {
+    type = types.bool;
+    default = true;
+    description = "Whether to install Minecraft and Prism Launcher when gaming is enabled.";
+  };
+
+  config = mkIf (cfg.enable && cfg.minecraft.enable) {
     # Enable the minecraft-servers module for Prism Launcher setup
     programs.minecraft-servers = {
       enable = true;

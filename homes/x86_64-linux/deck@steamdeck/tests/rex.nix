@@ -12,8 +12,8 @@ in
   assert config.programs.rex-whichkey.enable;
   assert builtins.hasAttr "rex/init.lua" config.xdg.configFile;
   assert !config.ns.terminals.rex.lan.enable;
-  assert (service.Install.WantedBy or []) == ["plasma-workspace.target"];
-  assert service.Unit.PartOf == ["plasma-workspace.target"];
-  assert service.Unit.ConditionEnvironment == "XDG_CURRENT_DESKTOP=KDE";
+  assert (service.Install.WantedBy or []) == ["default.target"];
+  assert (service.Unit.PartOf or []) == [];
+  assert !(service.Unit ? ConditionEnvironment);
   assert builtins.match ".*-steamdeck-rex-server" (builtins.head service.Service.ExecStart) != null;
   assert service.Service.Restart == "on-failure"; true

@@ -22,7 +22,10 @@
   ns = {
     browsers.enable = true;
     cron.enable = true;
-    gaming.enable = true;
+    gaming = {
+      enable = true;
+      minecraft.enable = false;
+    };
     git.enable = true;
     llm.enable = true;
     programming.enable = false;
