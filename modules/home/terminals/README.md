@@ -239,7 +239,10 @@ these file-based bindings; clear any conflicting UI shortcuts.
 Cmd+H/L sorts panes by x/y position, then crosses tabs and sessions. Sessions
 are ordered by the home server first, then hosts in `rex.servers()` order, with
 each server's sessions in server order. Navigation wraps and skips sessions
-without tabs. J/K stays spatial within the current tab.
+without tabs. Session discovery is lazy: adjacent sessions on the same host do
+not query unrelated hosts, and lookup stops at the first eligible destination.
+Crossing a host boundary can still wait on that host's connection timeout.
+J/K stays spatial within the current tab.
 
 Each keypress launches `rex/cycle.lua` asynchronously. Before attaching or changing
 focus, it verifies that the source still exists in its server's live session list

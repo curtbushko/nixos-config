@@ -164,31 +164,56 @@ local block = blocks[index + step]
 if not block then
 	window = view.windows[window_index + step]
 	if not window then
-		local sessions, current = {}, nil
-		for _, host in ipairs(hosts) do
-			for _, session in ipairs(sessions_for(host)) do
-				sessions[#sessions + 1] = { host = host, id = session.session_id }
-				if host == origin.host and session.session_id == origin.id then
-					current = #sessions
+		local source_sessions, current, host_index = sessions_for(origin.host), nil, nil
+		for i, session in ipairs(source_sessions) do
+			if session.session_id == origin.id then
+				current = i
+				break
+			end
+		end
+		for i, host in ipairs(hosts) do
+			if host == origin.host then
+				host_index = i
+				break
+			end
+		end
+		if not current or not host_index then
+			return
+		end
+		local function choose(host, first, last)
+			local sessions = sessions_for(host)
+			first = first or (step == 1 and 1 or #sessions)
+			last = last or (step == 1 and #sessions or 1)
+			for i = first, last, step do
+				local id = sessions[i].session_id
+				local candidate
+				if host == origin.host and id == origin.id then
+					candidate = view
+				else
+					local attached = request(host, host.api.session.attach, { session_id = id })
+					candidate = attached and attached.view
+				end
+				local windows = candidate and candidate.windows or {}
+				if #windows > 0 then
+					target, window = { host = host, id = id }, windows[step == 1 and 1 or #windows]
+					return true
 				end
 			end
 		end
-		if not current then
-			return
-		end
-		for offset = 1, #sessions do
-			target = sessions[(current - 1 + step * offset) % #sessions + 1]
-			local candidate
-			if target.host == origin.host and target.id == origin.id then
-				candidate = view
-			else
-				local attached = request(target.host, target.host.api.session.attach, { session_id = target.id })
-				candidate = attached and attached.view
-			end
-			local windows = candidate and candidate.windows or {}
-			if #windows > 0 then
-				window = windows[step == 1 and 1 or #windows]
-				break
+		-- Walk the same ring lazily: adjacent sessions must not wait for unrelated
+		-- hosts. Only cross a host boundary after exhausting this host's sessions.
+		if not choose(origin.host, current + step, step == 1 and #source_sessions or 1) then
+			for offset = 1, #hosts do
+				local host = hosts[(host_index - 1 + step * offset) % #hosts + 1]
+				local found
+				if host == origin.host then
+					found = choose(host, step == 1 and 1 or #source_sessions, current)
+				else
+					found = choose(host)
+				end
+				if found then
+					break
+				end
 			end
 		end
 	end

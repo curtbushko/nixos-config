@@ -2,6 +2,7 @@ local calls, lists, views, list_error, focus_error, attached, stats
 local offline, disconnect_on_attach, disconnect_on_focus, throw_offline
 local remote_client_state, selection_error, lose_after_attach, disappear_source
 local remote_clients
+local known_hosts = { "Gamingrig" }
 local function app_client(name)
 	return {
 		client_id = name .. "-app",
@@ -17,6 +18,9 @@ local function app_client(name)
 	}
 end
 local function unavailable(name)
+	if name == "SlowHost" then
+		return "unrelated host timed out"
+	end
 	if name == "Gamingrig" and offline then
 		local message = 'host "Gamingrig" could not be reached: timed out'
 		if throw_offline then
@@ -28,6 +32,10 @@ end
 local function api(name)
 	return {
 		call = function(method, args)
+			stats.contacts[name] = (stats.contacts[name] or 0) + 1
+			if method == "session.list" then
+				stats.session_lists[name] = (stats.session_lists[name] or 0) + 1
+			end
 			local err = unavailable(name)
 			if err then
 				return nil, err
@@ -112,10 +120,10 @@ local function api(name)
 end
 rex = api("local")
 rex.servers = function()
-	return { "Gamingrig" }
+	return known_hosts
 end
 rex.server = function(name)
-	assert(name == "Gamingrig")
+	assert(name == "Gamingrig" or name == "SlowHost")
 	return api(name)
 end
 rex.client = {
@@ -156,7 +164,8 @@ for _, id in ipairs({ "local1", "local2", "remote1", "remote2" }) do
 	end
 end
 local function cycle(id, direction, block_id, server)
-	calls, attached, stats = {}, {}, { lists = 0, focuses = 0, attaches = {}, validated = {} }
+	calls, attached, stats =
+		{}, {}, { lists = 0, focuses = 0, attaches = {}, validated = {}, contacts = {}, session_lists = {} }
 	rex.args = { session_id = id, direction = direction, block_id = block_id, server = server, client_id = "local-app" }
 	return dofile("modules/home/terminals/rex/cycle.lua")
 end
@@ -176,6 +185,20 @@ for _, step in ipairs({ 1, -1 }) do
 		end
 	end
 end
+-- Adjacent sessions on the same host must not wait on unrelated hosts.
+cycle("local1", "right", "local1d")
+assert(calls[1].session_id == "local2")
+assert(not stats.contacts.Gamingrig, "local next-session navigation must not contact remote hosts")
+cycle("local2", "left", "local2a")
+assert(calls[1].session_id == "local1" and not stats.contacts.Gamingrig)
+cycle("remote1", "right", "remote1d", "Gamingrig")
+assert(calls[1].session_id == "remote2")
+assert(not stats.session_lists["local"], "remote adjacent sessions must not enumerate local sessions")
+-- Once the next remote destination is found, do not inspect later hosts.
+known_hosts = { "Gamingrig", "SlowHost" }
+cycle("local2", "right", "local2d")
+assert(calls[1].session_id == "remote1" and not stats.contacts.SlowHost)
+known_hosts = { "Gamingrig" }
 -- Missing/disconnected sources must exit before attach, focus or activation.
 local saved_local = lists["local"]
 lists["local"] = {}
