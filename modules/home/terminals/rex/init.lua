@@ -68,13 +68,16 @@ rex.action({
 		if not ctx.session_id or not ctx.client_id or (navigation and navigation:running()) then
 			return
 		end
-		local cli = os.getenv("HOME") .. "/.local/bin/rex"
-		local file = io.open(cli, "r")
-		if file then
-			file:close()
-		else
-			cli = "rex"
+		local cli
+		for _, candidate in ipairs({ os.getenv("HOME") .. "/.local/bin/rex", "@rex-whichkey-bin@/rex" }) do
+			local file = io.open(candidate, "r")
+			if file then
+				file:close()
+				cli = candidate
+				break
+			end
 		end
+		assert(cli, "No Rex CLI found; reapply Home Manager or check ns.terminals.rex.appPath")
 		navigation = checked(rex.exec.start({
 			cli,
 			"--autostart=false",

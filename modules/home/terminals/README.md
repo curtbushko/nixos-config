@@ -257,6 +257,12 @@ reactivate that tab. The CLI uses a one-second request timeout and a five-second
 process budget. The app does not wait for the helper; additional cycling keys are
 ignored while a step is running so they cannot build up stale session switches.
 The Mac's Remote Control setting must remain enabled for tab/session activation.
+The navigation action uses `~/.local/bin/rex` when readable, then falls back to
+the pinned which-key package's absolute `bin/rex` path. It never relies on the
+GUI server's PATH to find a bare `rex`. After updating this configuration on
+another Mac, apply Home Manager and reload Rex's config there. A dangling app
+CLI symlink can also mean `ns.terminals.rex.appPath` needs to match that Mac's
+installed app bundle.
 These guards are covered by offline tests; a real disconnect/crash reproduction
 has not been run against the updated code.
 

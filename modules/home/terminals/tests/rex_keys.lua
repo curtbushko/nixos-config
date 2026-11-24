@@ -1,6 +1,19 @@
 local bindings, actions, calls = {}, {}, {}
 local view, resize_error
 local helper_running, spawn_error
+local primary_cli = os.getenv("HOME") .. "/.local/bin/rex"
+local packaged_cli = "@rex-whichkey-bin@/rex"
+local cli_files = { [primary_cli] = true, [packaged_cli] = true }
+local original_open = io.open
+io.open = function(path, mode)
+	if path == primary_cli or path == packaged_cli then
+		if cli_files[path] then
+			return { close = function() end }
+		end
+		return nil, "not found"
+	end
+	return original_open(path, mode)
+end
 rex = {
 	json = {
 		encode = function(args)
@@ -214,6 +227,7 @@ for _, direction in ipairs({ "left", "right" }) do
 	actions.cycle_focus.run(context, { direction = direction })
 	assert(#calls == 1)
 	local argv, options = calls[1].exec, calls[1].options
+	assert(argv[1] == primary_cli, "prefer the installed app CLI")
 	assert(argv[2] == "--autostart=false" and argv[3] == "--timeout=1s")
 	assert(argv[4] == "-C" and argv[5] == context.client_id)
 	assert(argv[6] == "do" and argv[7]:match("/rex/cycle.lua$"))
@@ -235,5 +249,16 @@ assert(#calls == 0, "a disconnected context may have no source session")
 spawn_error = "spawn failed"
 assert(not pcall(actions.cycle_focus.run, context, { direction = "right" }))
 spawn_error = nil
+-- GUI-started servers need an absolute fallback when the app symlink is absent.
+cli_files[primary_cli] = false
+calls, helper_running = {}, false
+actions.cycle_focus.run(context, { direction = "right" })
+assert(calls[1].exec[1] == packaged_cli, "use the pinned CLI, never bare rex from PATH")
+cli_files[packaged_cli] = false
+calls, helper_running = {}, false
+local cli_ok, cli_error = pcall(actions.cycle_focus.run, context, { direction = "right" })
+assert(not cli_ok and tostring(cli_error):find("No Rex CLI found", 1, true))
+assert(#calls == 0, "missing CLIs must fail before spawning navigation")
+io.open = original_open
 assert(not pcall(actions.cycle_focus.run, context, { direction = "up" }))
 print("Rex built-in bindings, pane sizing and asynchronous navigation: passed")

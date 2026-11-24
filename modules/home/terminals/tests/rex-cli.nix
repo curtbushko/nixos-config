@@ -104,6 +104,8 @@ in
   assert !(module.options.ns.terminals.rex ? whichkeyHelper);
   assert contains ''development_directory = "/test/whichkey/bin"'' module.config.xdg.configFile."rex/init.lua".text;
   assert !contains "@rex-whichkey-bin@" module.config.xdg.configFile."rex/init.lua".text;
+  assert contains ''"/test/whichkey/bin/rex"'' module.config.xdg.configFile."rex/init.lua".text;
+  assert !contains ''cli = "rex"'' module.config.xdg.configFile."rex/init.lua".text;
   assert contains "whichkey.launch(ctx" module.config.xdg.configFile."rex/init.lua".text;
   assert !contains "rex_whichkey.defaults" module.config.xdg.configFile."rex/init.lua".text;
   assert !contains "register_completion" module.config.xdg.configFile."rex/init.lua".text;
