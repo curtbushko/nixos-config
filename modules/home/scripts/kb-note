@@ -1,0 +1,71 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+if [[ "${1:-}" == --help || "${1:-}" == -h ]]; then
+	printf 'Usage: kb-note\nAsk Rex for a title, create a templated note, and open it in a named kb window.\n'
+	exit 0
+fi
+if [[ $# -ne 0 ]]; then
+	printf 'Usage: kb-note\n' >&2
+	exit 1
+fi
+for tool in rex jq date kb-session nvim; do
+	if ! command -v "$tool" >/dev/null; then
+		printf 'kb-note: %s is required\n' "$tool" >&2
+		exit 1
+	fi
+done
+# Rex's GUI-started server does not inherit this shell's PATH.
+editor="$(command -v nvim)"
+
+unset REX_SERVER
+identity="$(rex whoami --json)"
+endpoint="$(jq -er 'select(.principal.transport == "unix") | .endpoint |
+	select(type == "string" and startswith("unix://"))' <<<"$identity")" || {
+	printf 'kb-note: Rex must connect to a local Unix socket\n' >&2
+	exit 1
+}
+rex_args=(-S "$endpoint")
+# Only actions defined in init.lua can display Rex prompts.
+reply="$(rex "${rex_args[@]}" 'do' ui_input 'question={"title":"New note title?"}' --json)"
+if [[ "$(jq -r '.reason // empty' <<<"$reply")" == cancelled ]]; then
+	exit 0
+fi
+title="$(jq -er '.value | select(type == "string" and test("\\S"))' <<<"$reply")" || {
+	printf 'kb-note: no title received (%s); check Rex prompt support and connected apps, then retry\n' \
+		"$(jq -r '.reason // "empty or invalid title"' <<<"$reply")" >&2
+	exit 1
+}
+
+kb="$HOME/workspace/github.com/curtbushko/kb"
+template="$kb/templates/new_note.md"
+note_filename="$kb/$(date +'%Y%m%d-%H%M%S').md"
+if [[ ! -r "$template" ]]; then
+	printf 'kb-note: cannot read template: %s\n' "$template" >&2
+	exit 1
+fi
+# Literal replacement keeps title text out of shell and sed expressions.
+content="$(jq -Rrs --arg title "$title" --arg date "$(date +'%Y-%m-%d')" --arg time "$(date +'%H:%M')" '
+	split("{{date}}") | join($date) |
+	split("{{time}}") | join($time) |
+	split("{{title}}") | join($title)
+' "$template")"
+if ! (
+	set -o noclobber
+	printf '%s\n' "$content" >"$note_filename"
+); then
+	printf 'kb-note: could not create %s; existing files are never overwritten\n' "$note_filename" >&2
+	exit 1
+fi
+# Keep the note and report its path if setup, editor launch or focus fails.
+trap 'printf "kb-note: stopped; note saved at %s\n" "$note_filename" >&2' ERR
+kb-session
+sessions="$(rex "${rex_args[@]}" ls --json)"
+session="$(jq -er '[.sessions[] | select(.label == "kb")] |
+	select(length == 1) | .[0].session_id | select(type == "string" and length > 0)' <<<"$sessions")"
+created="$(rex "${rex_args[@]}" window new -s "$session" "$title" \
+	-c "$kb" --shell=none --json -- "$editor" "$note_filename")"
+window="$(jq -er '.window_id | select(type == "string" and length > 0)' <<<"$created")"
+# Activating a server window alone does not switch the app's displayed session.
+rex "${rex_args[@]}" 'do' session.select "session_id=$session" "window_id=$window" --json >/dev/null
+printf 'Created note: %s\n' "$note_filename"

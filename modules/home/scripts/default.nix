@@ -15,7 +15,6 @@
   containerwatcher = pkgs.writeScriptBin "containerwatcher" (builtins.readFile ./containerwatcher);
   context = pkgs.writeScriptBin "context" (builtins.readFile ./context);
   custom-niri-session = pkgs.writeScriptBin "custom-niri-session" (builtins.readFile ./custom-niri-session);
-  daily-note = pkgs.writeScriptBin "daily-note" (builtins.readFile ./daily-note);
   docker-clean = pkgs.writeScriptBin "docker-clean" (builtins.readFile ./docker-clean);
   docker-image-dates = pkgs.writeScriptBin "docker-image-dates" (builtins.readFile ./docker-image-dates);
   epub-to-mobi = pkgs.writeScriptBin "epub-to-mobi" (builtins.readFile ./epub-to-mobi);
@@ -39,6 +38,10 @@
   helm-nuke = pkgs.writeScriptBin "helm-nuke" (builtins.readFile ./helm-nuke);
   hyprstart = pkgs.writeScriptBin "hyprstart" (builtins.readFile ./hyprstart);
   jira-ls = pkgs.writeScriptBin "jira-ls" (builtins.readFile ./jira-ls);
+  kb-calendar = pkgs.writeScriptBin "kb-calendar" (builtins.readFile ./kb-calendar);
+  kb-daily = pkgs.writeScriptBin "kb-daily" (builtins.readFile ./kb-daily);
+  kb-note = pkgs.writeScriptBin "kb-note" (builtins.readFile ./kb-note);
+  kb-session = pkgs.writeScriptBin "kb-session" (builtins.readFile ./kb-session);
   kubewatcher = pkgs.writeScriptBin "kubewatcher" (builtins.readFile ./kubewatcher);
   leetgen = pkgs.writeScriptBin "leetgen" (builtins.readFile ./leetgen);
   levity = pkgs.writeScriptBin "levity" (builtins.readFile ./levity);
@@ -62,7 +65,6 @@
       ''
       + builtins.readFile ./mtn-rex;
   };
-  new-note = pkgs.writeScriptBin "new-note" (builtins.readFile ./new-note);
   new-review = pkgs.writeScriptBin "new-review" (builtins.readFile ./new-review);
   nodewatcher = pkgs.writeScriptBin "nodewatcher" (builtins.readFile ./nodewatcher);
   omniwm-permissions = pkgs.writeScriptBin "omniwm-permissions" (builtins.readFile ./omniwm-permissions);
@@ -109,7 +111,6 @@ in {
         containerwatcher
         context
         custom-niri-session
-        daily-note
         docker-clean
         docker-image-dates
         epub-to-mobi
@@ -132,6 +133,10 @@ in {
         gotestwatcher
         helm-nuke
         jira-ls
+        kb-calendar
+        kb-daily
+        kb-note
+        kb-session
         kubewatcher
         leetgen
         levity
@@ -139,7 +144,6 @@ in {
         makeunitwatcher
         mtn-workflow
         mtn-rex
-        new-note
         new-review
         nodewatcher
         open-file

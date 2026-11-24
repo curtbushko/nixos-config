@@ -1237,11 +1237,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1794092784,
-        "narHash": "sha256-8uqM4PQ4at4Ogr+v1Bv7D9fW0aA3kWGRxxqkw8eSZj4=",
+        "lastModified": 1795503051,
+        "narHash": "sha256-o1MRFrkRrBh8MFieZBbtauZ5pqYtrye6q70cLXJ/pHE=",
         "owner": "curtbushko",
         "repo": "rex-whichkey",
-        "rev": "e01e8f816b4f1d17f4070d9236342f6572a52655",
+        "rev": "cdf0ef61a9fa1a7e973a54c6ac4a933cb39b18fc",
         "type": "github"
       },
       "original": {

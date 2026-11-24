@@ -1,0 +1,110 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+if [[ "${1:-}" == --help || "${1:-}" == -h ]]; then
+	printf 'Usage: kb-daily [--ensure [YYYYMMDD]]\nOpen today in a focused Rex kb tab. --ensure only creates missing notes, without opening Rex.\n'
+	exit 0
+fi
+ensure_only=false
+requested=""
+if [[ "${1:-}" == --ensure && $# -le 2 ]]; then
+	ensure_only=true
+	requested="${2:-}"
+elif [[ $# -ne 0 ]]; then
+	printf 'Usage: kb-daily [--ensure [YYYYMMDD]]\n' >&2
+	exit 1
+fi
+tools=(jq date mkdir)
+if [[ "$ensure_only" == false ]]; then
+	tools+=(rex kb-session nvim)
+fi
+for tool in "${tools[@]}"; do
+	if ! command -v "$tool" >/dev/null; then
+		printf 'kb-daily: %s is required\n' "$tool" >&2
+		exit 1
+	fi
+done
+# Rex's GUI-started server does not inherit this shell's PATH.
+if [[ "$ensure_only" == false ]]; then
+	editor="$(command -v nvim)"
+fi
+kb="$HOME/workspace/github.com/curtbushko/kb"
+daily_dir="$kb/daily"
+today="$(date +'%Y%m%d')"
+date="${requested:-$today}"
+if [[ ! "$date" =~ ^[0-9]{8}$ || "${date:0:4}" == 0000 ]]; then
+	printf 'kb-daily: invalid date; use YYYYMMDD\n' >&2
+	exit 1
+fi
+y=$((10#${date:0:4}))
+m=$((10#${date:4:2}))
+d=$((10#${date:6:2}))
+lengths=(31 28 31 30 31 30 31 31 30 31 30 31)
+if ((y % 4 == 0 && (y % 100 != 0 || y % 400 == 0))); then lengths[1]=29; fi
+if ((m < 1 || m > 12 || d < 1 || d > lengths[m - 1])); then
+	printf 'kb-daily: invalid calendar date: %s\n' "$date" >&2
+	exit 1
+fi
+time="$(date +'%H:%M')"
+year="${date:0:4}"
+if [[ "$date" == "$today" ]]; then
+	month_name="$(date +'%B')"
+else
+	months=(January February March April May June July August September October November December)
+	month_name="${months[m - 1]}"
+fi
+month="${date:4:2}"
+day="${date:6:2}"
+title="$(date +'%b %-d')"
+daily_filename="$daily_dir/$date.md"
+monthly_filename="$daily_dir/$year$month.md"
+yearly_filename="$daily_dir/$year.md"
+
+mkdir -p "$daily_dir"
+ensure_note() {
+	local filename="$1" template="$2" content
+	if [[ -f "$filename" ]]; then
+		return
+	fi
+	if [[ ! -r "$template" ]]; then
+		printf 'kb-daily: cannot read template: %s\n' "$template" >&2
+		return 1
+	fi
+	content="$(jq -Rrs --arg date "$date" --arg time "$time" --arg year "$year" \
+		--arg month_name "$month_name" --arg month "$month" --arg day "$day" '
+		split("{{date:MMMM}}") | join($month_name) |
+		split("{{date:MM}}") | join($month) |
+		split("{{date:DD}}") | join($day) |
+		split("{{date:YYYY}}") | join($year) |
+		split("{{date}}") | join($date) |
+		split("{{time}}") | join($time)
+	' "$template")"
+	# Refuse to overwrite even if another process created the note meanwhile.
+	(
+		set -o noclobber
+		printf '%s\n' "$content" >"$filename"
+	)
+	printf 'Created note: %s\n' "$filename"
+}
+ensure_note "$daily_filename" "$kb/templates/daily.md"
+if [[ "$date" == "$today" ]]; then
+	ensure_note "$monthly_filename" "$kb/templates/monthly.md"
+	ensure_note "$yearly_filename" "$kb/templates/yearly.md"
+fi
+if [[ "$ensure_only" == true ]]; then exit 0; fi
+
+# Keep all notes when Rex setup, editor launch or focus fails.
+trap 'printf "kb-daily: stopped; note saved at %s\n" "$daily_filename" >&2' ERR
+kb-session
+unset REX_SERVER
+identity="$(rex whoami --json)"
+endpoint="$(jq -er 'select(.principal.transport == "unix") | .endpoint |
+	select(type == "string" and startswith("unix://"))' <<<"$identity")"
+rex_args=(-S "$endpoint")
+sessions="$(rex "${rex_args[@]}" ls --json)"
+session="$(jq -er '[.sessions[] | select(.label == "kb")] |
+	select(length == 1) | .[0].session_id | select(type == "string" and length > 0)' <<<"$sessions")"
+created="$(rex "${rex_args[@]}" window new -s "$session" "$title" \
+	-c "$kb" --shell=none --json -- "$editor" "$daily_filename")"
+window="$(jq -er '.window_id | select(type == "string" and length > 0)' <<<"$created")"
+rex "${rex_args[@]}" 'do' session.select "session_id=$session" "window_id=$window" --json >/dev/null

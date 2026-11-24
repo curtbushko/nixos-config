@@ -54,9 +54,88 @@ module links `~/.local/bin/rex` to the app's bundled CLI and adds `~/.local/bin`
 to `home.sessionPath`. Open a new shell after activation to pick up the PATH.
 The link stays pointed at the installed app across app updates.
 
-The default bundle is `/Applications/Rex Beta.app`. If it is installed elsewhere,
-set `ns.terminals.rex.appPath` to its bundle path (for example `/Applications/Rex.app`).
+The default bundle is `/Applications/Rex.app`. If it is installed elsewhere,
+set `ns.terminals.rex.appPath` to its bundle path (for example `/Applications/Rex Beta.app`).
 Check the Lua configuration with `rex config check`; reload it with `rex config reload`.
+
+## Shell-driven UI prompts
+
+`ui_input` and `ui_pick` are generic actions defined in `init.lua`. Each takes
+`question` as a JSON string containing the options for `rex.ui.input` or
+`rex.ui.pick`:
+
+```bash
+rex do ui_input 'question={"title":"New note title?","placeholder":"Enter a title"}' --json
+rex do ui_pick 'question={"title":"Choose project","items":["kb","nixos-config"]}' --json
+rex do ui_pick 'question={"title":"Choose projects","items":["kb","nixos-config"],"multiple":true}' --json
+rex do ui_pick 'question={"title":"Choose or type","items":["kb"],"allow_other":true}' --json
+```
+
+All documented options pass through, including `timeout`, `confirm`, item metadata,
+and input defaults. Picker `multiple` and `allow_other` cannot be combined.
+Results use `{value, reason, detail}`: `value` is the submitted text, selected ID,
+list of IDs, or `{text: "..."}` for a typed picker answer. When unanswered, `value`
+is absent and `reason` reports cancellation or failure; `detail` is included when
+Rex supplies it. Invalid JSON fails before opening a prompt. Use `jq -cn` to
+construct questions containing shell variables safely.
+
+Prompts must run in actions loaded from `init.lua`; CLI script files, including
+`--action`, and `rex do -e` return `unsupported` in the installed Rex version.
+After applying the managed configuration, reload it with `rex config reload`.
+`kb-note` calls `ui_input` rather than loading a temporary Lua action.
+
+## Daily-note calendar (trial)
+
+After applying Home Manager, run `kb-calendar` to select the existing **calendar**
+tab in the local `kb` session, or create it if missing. Existing panes and nvim
+buffers are left untouched. The left quarter is a mouse-enabled terminal calendar
+for the current month; the right side is one nvim instance. Widen the calendar
+if it reports that it needs at least 28 columns and 16 rows.
+
+- Green dates have notes; muted gray dates do not. Today has magenta brackets,
+  while the keyboard-selected date uses reverse video, never underlining. Days
+  are zero-padded (`01`, `02`, etc.); note existence uses colors only, with no dots.
+  Colors follow Rex's terminal palette;
+  bottom keyboard hints use the same muted gray as dates without notes.
+- Click a day, or use `h/j/k/l` and Enter. `t` selects today.
+- Today ensures the daily, monthly and yearly notes exist using `kb-daily`'s
+  templates. An existing note is never overwritten.
+- Another day opens `kb/daily/YYYYMMDD.md`. If missing, Rex asks **Create note**
+  or **Cancel**. Creation uses that day's template date, not today's; it creates
+  only that daily note, not historical monthly/yearly notes.
+- Each selection opens in the same nvim pane as another buffer. Use `:ls` and
+  `:buffer`/`:bnext` to navigate. Modified buffers are retained, with all saving
+  left to nvim. The calendar never types editor commands into the terminal.
+- `q` closes only the calendar pane. nvim and its buffers remain open. Quit nvim
+  normally when finished. If nvim exits and its pane disappears, selecting a date
+  recreates only the missing right-hand editor. An existing editor pane is never
+  replaced, even when RPC is unavailable or the pane was moved. An uncertain
+  creation result is not retried blindly. Other partial layouts require saving
+  edits and closing or renaming that tab before running `kb-calendar` again.
+  If there are duplicate `calendar` tabs,
+  the command reports the ambiguity; rename duplicates rather than guessing.
+
+A newly created layout gets a private nvim RPC socket beneath
+`/tmp/kb-cal.*`. Reusing a tab creates no editor or socket. No TCP listener is used. The empty temporary directory may remain
+after the editor exits. The calendar refreshes today's highlight automatically,
+but this trial has no previous/next-month navigation.
+
+The calendar uses the `ui_pick` action from the managed Rex `init.lua`, so both
+scripts and Lua configuration must be applied. A failed open leaves notes intact
+and permits retry. Diagnostics are written beside the editor socket with a `.log`
+suffix; use `:echo v:servername` in nvim to find that socket path. A cancelled
+creation makes no files and leaves the editor unchanged.
+
+`kb-daily --ensure [YYYYMMDD]` is the shared creation-only entry point: no Rex tab
+is created or selected. With no date (or today's date), it keeps the monthly and
+yearly checks; other dates create only the requested daily note. Plain `kb-daily`
+retains its standalone behavior.
+
+Offline layout/Rex mocks, pseudo-terminal mouse input and real headless nvim RPC
+are covered by tests. A temporary Nix build was also launched in the local Rex app:
+Enter opened today's existing note, an injected mouse event opened another existing
+date, and focus moved to the nvim pane. Physical mouse clicks and missing-note
+dialog interaction still need user trial verification.
 
 ## Remote access over the LAN
 
@@ -199,6 +278,30 @@ name, the directory is the installed Nix package, not a development checkout.
 Both `rex-whichkey` and its packaged `rex` CLI are available there. Activation
 and `rex config reload` are sufficient; no server restart is needed for PATH.
 
+Home Manager also installs `rex-whichkey/config.json`, passed explicitly by the
+Cmd+Space binding. It preserves all upstream built-in entries and, when
+`ns.scripts.enable` is enabled, adds **k → Knowledge Base**:
+
+| Keys after Cmd+Space | Action |
+| --- | --- |
+| k c | `kb-calendar` |
+| k d | `kb-daily` |
+| k n | `kb-note` |
+| k s | `kb-session` |
+
+These use the pinned upstream `script.run` action, not custom Lua callbacks.
+A Nix-generated runner accepts only those four script names, supplies Bash,
+coreutils, jq, the Home Manager profile and the local Rex CLI on PATH, and starts
+the installed script from `home.profileDirectory/bin`. This uses no local checkout,
+`/tmp` wrapper or development binary. Treat menu files as executable configuration.
+
+Scripts run in the background with no interactive shell stdin/stdout. Output and
+errors append to `$XDG_STATE_HOME/rex-whichkey/kb-*.log` (normally
+`~/.local/state/rex-whichkey/`), using the Home Manager-configured state directory.
+The menu reports process startup, not script completion; inspect the log if an
+expected tab or prompt does not appear. Native Rex prompts still work because
+`kb-note` calls the `ui_input` action defined in `init.lua`.
+
 Ghostty uses the same Cmd/Super tab and split keys, plus its own command menu. H/L selects
 tabs and J/K focuses vertical splits; it does not implement Rex's combined
 pane/tab/session traversal. Cmd+Option+H/L reorders tabs. Ghostty's resize keys move a
@@ -218,8 +321,16 @@ an external menu plugin:
 ```console
 nix shell --inputs-from . nixpkgs#lua5_4 -c lua modules/home/terminals/tests/rex_keys.lua
 nix shell --inputs-from . nixpkgs#lua5_4 -c lua modules/home/terminals/tests/rex_cycle.lua
+nix shell --inputs-from . nixpkgs#lua5_4 -c lua modules/home/terminals/tests/rex_ui.lua
 bash modules/home/scripts/tests/rex-theme-install_test.sh
+bash modules/home/scripts/tests/kb-calendar_test.sh
+bash modules/home/scripts/tests/kb-calendar-launch_test.sh
+bash modules/home/scripts/tests/kb-calendar-rpc_test.sh
+bash modules/home/scripts/tests/kb-calendar-recovery_test.sh
+bash modules/home/scripts/tests/kb-daily_test.sh
+nix-instantiate --eval --strict modules/home/scripts/tests/kb-calendar.nix
 nix-instantiate --eval --strict modules/home/terminals/tests/rex-cli.nix
+bash modules/home/terminals/tests/whichkey-kb-runner_test.sh
 nix-instantiate --eval --strict modules/nixos/services/rex/tests/config.nix
 rex config check modules/home/terminals/rex/init.lua
 ```

@@ -86,17 +86,24 @@ assert(type(launch) == "function", "whichkey must use the public Lua launch API"
 local origin = { session_id = "origin-session", block_id = "origin-block", client_id = "origin-client" }
 local handled, created = launch(origin)
 assert(launch_context == origin, "forward the original invocation context unchanged")
-assert(launch_options.width == 0.8 and launch_options.height == 0.3)
+assert(launch_options.width == 0.8 and launch_options.height == 0.2)
+assert(
+	launch_options.config
+		== (os.getenv("XDG_CONFIG_HOME") or (os.getenv("HOME") .. "/.config")) .. "/rex-whichkey/config.json"
+)
 assert(launch_options.helper == nil, "do not use the removed helper API")
-assert(launch_options.development_directory == "@rex-whichkey-bin@", "Nix supplies the execution-host package bin directory")
+assert(
+	launch_options.development_directory == "@rex-whichkey-bin@",
+	"Nix supplies the execution-host package bin directory"
+)
 assert(handled == true and created == launch_result, "preserve launch results")
 local action_count = 0
 for _ in pairs(actions) do
 	action_count = action_count + 1
 end
 assert(
-	action_count == 2 and actions.cycle_focus and actions.pane_width,
-	"load only the built-in navigation and resize actions"
+	action_count == 4 and actions.cycle_focus and actions.pane_width and actions.ui_input and actions.ui_pick,
+	"load navigation, resize and generic prompt actions"
 )
 binding({ "cmd+e" }, "client.sidebar.toggle")
 for i = 1, 9 do

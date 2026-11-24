@@ -23,6 +23,23 @@
       ])
     (lib.splitString "\n" config.xdg.configFile."ghostty/config".text);
   themeFile = pkgs.writeText "rex-flair-theme" (lib.concatStringsSep "\n" themeLines + "\n");
+  # script.run has /dev/null stdio and the server's minimal PATH, not a shell's.
+  kbRunner = pkgs.writeShellScript "rex-kb-action" (import ./rex/kb-action.nix {
+    inherit lib;
+    binPath = lib.concatStringsSep ":" [
+      (lib.makeBinPath [pkgs.bash pkgs.coreutils pkgs.jq])
+      "${config.home.homeDirectory}/.local/bin"
+      "${config.home.profileDirectory}/bin"
+      "/usr/bin"
+      "/bin"
+    ];
+    profileBin = "${config.home.profileDirectory}/bin";
+    logDir = "${config.xdg.stateHome}/rex-whichkey";
+  });
+  whichkeyMenu = import ./rex/whichkey-menu.nix {
+    runner = kbRunner;
+    enableKb = config.ns.scripts.enable;
+  };
   initLua =
     builtins.replaceStrings
     ["@rex-whichkey-bin@"]
@@ -33,7 +50,7 @@ in {
 
   options.ns.terminals.rex.appPath = mkOption {
     type = types.str;
-    default = "/Applications/Rex Beta.app";
+    default = "/Applications/Rex.app";
     description = "Path to the separately installed Rex application bundle.";
   };
 
@@ -64,6 +81,7 @@ in {
     {
       programs.rex-whichkey.enable = true;
       xdg.configFile = {
+        "rex-whichkey/config.json".text = builtins.toJSON whichkeyMenu;
         "rex/init.lua" = {
           text = initLua;
           force = true;

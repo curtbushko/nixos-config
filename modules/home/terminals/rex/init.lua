@@ -11,6 +11,7 @@ rex.bind("cmd+space", function(ctx)
 	return whichkey.launch(ctx, {
 		width = 0.8,
 		height = 0.2,
+		config = config_home .. "/rex-whichkey/config.json",
 		-- GUI-started servers lack the Nix PATH. This option prepends one directory.
 		development_directory = "@rex-whichkey-bin@",
 	})
@@ -38,6 +39,20 @@ local function checked(result, err)
 		error(err, 0)
 	end
 	return result
+end
+
+-- CLI script actions cannot prompt; shell callers use these init.lua actions.
+for _, kind in ipairs({ "input", "pick" }) do
+	rex.action({
+		name = "ui_" .. kind,
+		title = "Show " .. kind .. " prompt",
+		args = { question = "string" },
+		run = function(_, args)
+			local question = checked(rex.json.decode(args.question))
+			local value, reason, detail = rex.ui[kind](question)
+			return { value = value, reason = reason, detail = detail }
+		end,
+	})
 end
 
 -- Never wait inside the app for a helper that may need that same app to act.

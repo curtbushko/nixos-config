@@ -1,0 +1,47 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Ensure the local notes session and daily tab exist without changing aliases.
+if [[ "${1:-}" == --help || "${1:-}" == -h ]]; then
+	printf 'Usage: kb-session\nEnsure the first local Rex session is kb and has a daily tab.\n'
+	exit 0
+fi
+if [[ $# -ne 0 ]]; then
+	printf 'Usage: kb-session\n' >&2
+	exit 1
+fi
+for tool in rex jq; do
+	if ! command -v "$tool" >/dev/null; then
+		printf 'kb-session: %s is required\n' "$tool" >&2
+		exit 1
+	fi
+done
+
+# Ignore inherited remote routing, then pin every operation to the local socket.
+unset REX_SERVER
+identity="$(rex whoami --json)"
+endpoint="$(jq -er 'select(.principal.transport == "unix") | .endpoint |
+	select(type == "string" and startswith("unix://"))' <<<"$identity")" || {
+	printf 'kb-session: Rex must connect to a local Unix socket\n' >&2
+	exit 1
+}
+rex_args=(-S "$endpoint")
+sessions="$(rex "${rex_args[@]}" ls --json)"
+matches="$(jq -ce '.sessions | select(type == "array") | map(select(.label == "kb"))' <<<"$sessions")"
+count="$(jq 'length' <<<"$matches")"
+if [[ "$count" == 0 ]]; then
+	# Name the initial tab instead of creating an extra shell tab.
+	created="$(rex "${rex_args[@]}" new kb --window daily --json)"
+	session="$(jq -er '.session_id | select(type == "string" and length > 0)' <<<"$created")"
+elif [[ "$count" != 1 ]]; then
+	printf 'kb-session: multiple local sessions named kb; rename duplicates first\n' >&2
+	exit 1
+else
+	session="$(jq -er '.[0].session_id | select(type == "string" and length > 0)' <<<"$matches")"
+	windows="$(rex "${rex_args[@]}" window ls -s "$session" --json)"
+	has_daily="$(jq -er '.windows | select(type == "array") | any(.label == "daily") | tostring' <<<"$windows")"
+	if [[ "$has_daily" == false ]]; then
+		rex "${rex_args[@]}" window new -s "$session" daily --json >/dev/null
+	fi
+fi
+rex "${rex_args[@]}" session move "$session" --index 1
