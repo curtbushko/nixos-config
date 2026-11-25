@@ -25,6 +25,10 @@ window)
 	esac
 	;;
 split) printf '%s\n' '{"block_ids":["block:calendar"]}' ;;
+block)
+	[[ "$*" == 'block call -s session:kb -b block:calendar size' || "$*" == 'block call -s session:kb -b block:editor size' ]]
+	printf '%s\n' '{"columns":29,"owner":"client:test"}'
+	;;
 do) [[ "$*" == 'do session.select session_id=session:kb window_id=window:calendar --json' ]] ;;
 *) exit 9 ;;
 esac
@@ -41,7 +45,7 @@ export PATH="$work/bin:$PATH"
 export CAL_WINDOWS='{"windows":[{"label":"calendar-other","window_id":"window:other"}]}'
 bash "$root/kb-calendar"
 jq -se --arg editor "$work/bin/nvim" --arg path "PATH=$PATH" '
-	map(select(.[2:4] != ["window","ls"])) as $calls |
+	map(select(.[2:4] != ["window","ls"] and .[2:4] != ["block","call"])) as $calls |
 	.[3] == ["-S","unix:///test/rex.sock","window","ls","-s","session:kb","--json"] and
 	($calls | .[1] == ["kb-session"] and
 	(.[3][2:8] == ["window","new","-s","session:kb","calendar","-c"]) and

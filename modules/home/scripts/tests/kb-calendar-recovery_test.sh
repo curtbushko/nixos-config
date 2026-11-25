@@ -14,6 +14,11 @@ jq -cn --args '$ARGS.positional' -- "$@" >>"$CAL_LOG"
 shift 2
 case "$1" in
 block)
+	if [[ "$2" == call ]]; then
+		[[ "$*" == 'block call -s session:kb -b block:calendar size' || "$*" == 'block call -s session:kb -b block:new size' ]]
+		printf '%s\n' '{"columns":29,"owner":"client:test"}'
+		exit
+	fi
 	[[ "$2" == ls ]]
 	case "$CAL_STATE" in
 	gone) printf '%s\n' '{"blocks":[{"block_id":"block:calendar","window_id":"window:calendar"}]}' ;;

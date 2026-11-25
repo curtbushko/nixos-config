@@ -18,6 +18,46 @@ calendar_hit() {
 	if ((day >= 1 && day <= days)); then printf '%s' "$day"; fi
 }
 
+# Rex stores split ratios, so calibrate the opening width from rendered cells.
+# Stop after opening: later manual border adjustments are left alone.
+calendar_set_width() {
+	local calendar_block="$1" notes_block="$2" sizes columns total target request attempt updates=0 ratio=0.25
+	local previous_columns=0 previous_notes=0
+	# Allow the newly selected split to replace the editor's old full-tab size.
+	sleep 0.5
+	for ((attempt = 0; attempt < 50; attempt++)); do
+		sizes="$(rex "${rex_args[@]}" block call -s "$session" -b "$calendar_block" size)" || return 1
+		sizes+=$'\n'
+		sizes+="$(rex "${rex_args[@]}" block call -s "$session" -b "$notes_block" size)" || return 1
+		jq -se 'length == 2 and all(.[]; .columns | type == "number" and . > 0)' <<<"$sizes" >/dev/null || return 1
+		# Newly selected tabs need a client layout before their sizes are useful.
+		if ! jq -se 'all(.[]; .owner != null)' <<<"$sizes" >/dev/null; then
+			sleep 0.1
+			continue
+		fi
+		read -r columns total target < <(jq -sr '[.[0].columns, (map(.columns) | add)] | . + [([29, ([28, (.[1] / 2 | floor)] | max), (.[1] - 1)] | min)] | @tsv' <<<"$sizes")
+		# The API acknowledges a ratio before the app updates either PTY. Never
+		# apply another correction until both sides reflect the previous one.
+		if ((updates > 0 && (columns == previous_columns || total - columns == previous_notes))); then
+			sleep 0.1
+			continue
+		fi
+		if ((columns >= target - 1 && columns <= target + 1 && columns >= 28)); then return 0; fi
+		if ((updates >= 3)); then return 1; fi
+		# Correct for pane padding using actual cells, rather than rounding to %.
+		request="$(jq -cn --arg before "$calendar_block" --arg after "$notes_block" \
+			--argjson ratio "$ratio" --argjson columns "$columns" --argjson total "$total" --argjson target "$target" '
+			{direction:"horizontal",before_block_id:$before,after_block_id:$after,
+			 ratio:([$ratio + ($target - $columns) / $total, 0.01] | max | [., 0.99] | min)}')" || return 1
+		rex "${rex_args[@]}" api call -s "$session" session.resize_pane "$request" >/dev/null || return 1
+		ratio="$(jq '.ratio' <<<"$request")"
+		previous_columns="$columns" previous_notes=$((total - columns))
+		updates=$((updates + 1))
+		sleep 0.1
+	done
+	return 1
+}
+
 calendar_recover_editor() {
 	# A refused RPC connection alone does not prove the editor pane is gone.
 	[[ "${recovery_uncertain:-false}" == false && -n "${REX_BLOCK:-}" ]] || return 1
@@ -36,6 +76,7 @@ calendar_recover_editor() {
 	next_block="$(jq -er '.block_ids | select(type == "array" and length == 1) | .[0] |
 		select(type == "string" and length > 0)' <<<"$created")" || return 1
 	socket="$next_socket" editor_block="$next_block" recovery_uncertain=false
+	calendar_set_width "$REX_BLOCK" "$editor_block" || printf 'kb-calendar: could not set opening width\n' >&2
 	local attempt
 	for ((attempt = 0; attempt < 50; attempt++)); do
 		[[ -S "$socket" ]] && return 0
@@ -231,8 +272,9 @@ calendar_main() {
 	pane="$(rex "${rex_args[@]}" split -s "$session" -b "$editor_block" --split=left --ratio 25 --label Calendar \
 		--shell=none --json -- "$(command -v env)" "PATH=$PATH" "$(command -v bash)" "$self" \
 		--pane "$socket" "$session" "$window" "$editor_block" "$endpoint" "$editor")"
-	jq -e '.block_ids | length > 0' <<<"$pane" >/dev/null
+	pane="$(jq -er '.block_ids[0] | select(type == "string" and length > 0)' <<<"$pane")"
 	rex "${rex_args[@]}" 'do' session.select "session_id=$session" "window_id=$window" --json >/dev/null
+	calendar_set_width "$pane" "$editor_block" || printf 'kb-calendar: could not set opening width\n' >&2
 }
 
 if [[ "${BASH_SOURCE[0]}" == "$0" ]]; then calendar_main "$@"; fi

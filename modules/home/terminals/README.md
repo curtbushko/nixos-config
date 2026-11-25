@@ -88,9 +88,14 @@ After applying the managed configuration, reload it with `rex config reload`.
 
 After applying Home Manager, run `kb-calendar` to select the existing **calendar**
 tab in the local `kb` session, or create it if missing. Existing panes and nvim
-buffers are left untouched. The left quarter is a mouse-enabled terminal calendar
-for the current month; the right side is one nvim instance. Widen the calendar
-if it reports that it needs at least 28 columns and 16 rows.
+buffers are left untouched. The left side is a mouse-enabled terminal calendar
+for the current month; the right side is one nvim instance. New layouts target
+29 calendar columns (within one column), independent of the window's opening
+width. Narrow windows target at least 28 columns when space permits. Rex stores
+ratios and applies terminal sizes asynchronously, so calibration waits for both
+panes to reflect each resize before correcting again. This runs after the tab is
+displayed, including when a missing editor is recreated; later window resizing
+and manual border adjustments are not overridden. The calendar needs at least 28 columns and 16 rows.
 
 - Green dates have notes; muted gray dates do not. Today has magenta brackets,
   while the keyboard-selected date uses reverse video, never underlining. Days
