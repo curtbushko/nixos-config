@@ -2,7 +2,8 @@
 let
   appPath = "/Applications/Rex.app";
   expected = "${appPath}/Contents/Helpers/Rex Server.rex/Contents/MacOS/rex";
-  mkModule = isDarwin: lanEnabled: listenAddress:
+  mkModule = mkModuleWithTools true;
+  mkModuleWithTools = toolsEnabled: isDarwin: lanEnabled: listenAddress:
     import ../rex.nix {
       config = {
         ns.terminals = {
@@ -17,6 +18,7 @@ let
           };
         };
         ns.scripts.enable = true;
+        ns.tools.enable = toolsEnabled;
         programs.rex-whichkey.package = "/test/whichkey";
         home.profileDirectory = "/test/profile";
         home.homeDirectory = "/test/home";
@@ -27,6 +29,10 @@ let
       };
       inputs = {
         rex-whichkey.homeManagerModules.default = {};
+        leaf = {
+          outPath = "/test/leaf-source";
+          packages.test-system.default = "/test/leaf-package";
+        };
       };
       lib = {
         mkIf = condition: value:
@@ -34,6 +40,10 @@ let
           then value
           else {};
         mkOption = value: value;
+        optionalString = condition: value:
+          if condition
+          then value
+          else "";
         mkMerge = builtins.foldl' (acc: next: acc // next) {};
         hm.dag.entryAfter = _: script: script;
         types = {
@@ -47,7 +57,10 @@ let
         makeBinPath = _: "/test/bin";
       };
       pkgs = {
-        stdenv.hostPlatform.isDarwin = isDarwin;
+        stdenv.hostPlatform = {
+          inherit isDarwin;
+          system = "test-system";
+        };
         writeText = _: _: "/test/theme";
         writeShellScript = name: _: "/nix/store/test-${name}";
         jq = "/test/jq";
@@ -58,6 +71,7 @@ let
     };
   module = mkModule true true "0.0.0.0:7297";
   localOnly = mkModule true false "0.0.0.0:7297";
+  withoutTools = mkModuleWithTools false true false "0.0.0.0:7297";
   custom = mkModule true true "192.0.2.1:8000";
   linux = mkModule false false "0.0.0.0:7297";
   workHome = import (../../../../homes/aarch64-darwin + "/curtbushko@curtbushko-K4W6XK6XND/default.nix") {
@@ -101,6 +115,12 @@ in
   assert builtins.elem "192.0.2.1:8000" custom.config.launchd.agents.rex-server.config.ProgramArguments;
   assert module.config.home.file.".local/bin/rex".source == expected;
   assert module.config.programs.rex-whichkey.enable;
+  assert contains ''dofile("/test/leaf-source/lua/leaf/init.lua").setup({'' module.config.xdg.configFile."rex/init.lua".text;
+  assert contains ''bin = { "/test/leaf-package/bin/leaf" }'' module.config.xdg.configFile."rex/init.lua".text;
+  assert contains "/test/profile/bin" module.config.xdg.configFile."rex/init.lua".text;
+  assert !contains "-- >>> leaf >>>" module.config.xdg.configFile."rex/init.lua".text;
+  assert !contains "/test/leaf-source" withoutTools.config.xdg.configFile."rex/init.lua".text;
+  assert contains "whichkey.launch(ctx" withoutTools.config.xdg.configFile."rex/init.lua".text;
   assert !(module.options.ns.terminals.rex ? whichkeyHelper);
   assert contains ''development_directory = "/test/whichkey/bin"'' module.config.xdg.configFile."rex/init.lua".text;
   assert !contains "@rex-whichkey-bin@" module.config.xdg.configFile."rex/init.lua".text;

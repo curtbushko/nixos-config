@@ -44,7 +44,20 @@
     builtins.replaceStrings
     ["@rex-whichkey-bin@"]
     ["${config.programs.rex-whichkey.package}/bin"]
-    (builtins.readFile ./rex/init.lua);
+    (builtins.readFile ./rex/init.lua)
+    + lib.optionalString (config.ns.tools.enable or false) ''
+
+      -- Load the pinned plugin without Leaf's mutable installer markers.
+      dofile(${builtins.toJSON "${inputs.leaf}/lua/leaf/init.lua"}).setup({
+        bin = { ${builtins.toJSON "${inputs.leaf.packages.${pkgs.stdenv.hostPlatform.system}.default}/bin/leaf"} },
+        path = ${builtins.toJSON (lib.concatStringsSep ":" [
+        "${config.home.homeDirectory}/.local/bin"
+        "${config.home.profileDirectory}/bin"
+        "/usr/bin"
+        "/bin"
+      ])},
+      })
+    '';
 in {
   imports = [inputs.rex-whichkey.homeManagerModules.default];
 

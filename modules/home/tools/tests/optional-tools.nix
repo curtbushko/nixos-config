@@ -1,7 +1,7 @@
 # Run with nix eval --impure --json --file modules/home/tools/tests/optional-tools.nix
 let
   root = ../../../..;
-  flake = builtins.getFlake (toString root);
+  flake = builtins.getFlake "git+file://${toString root}";
   lib = flake.inputs.nixpkgs.lib;
   pkgs = flake.inputs.nixpkgs.legacyPackages.x86_64-linux;
   tools = {config, ...}:
@@ -60,6 +60,8 @@ let
     && builtins.elem "sshuttle" (names individuallyDisabled)) (builtins.attrNames additionalTools);
 in
   assert additionalChecks;
+  assert builtins.elem "leaf-reader" (names defaults);
+  assert builtins.elem "leaf-reader" (names disabled);
   assert defaults.ns.tools.yt-dlp.enable;
   assert defaults.ns.tools.sshuttle.enable;
   assert !disabled.ns.tools.yt-dlp.enable;

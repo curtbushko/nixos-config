@@ -780,6 +780,27 @@
         "type": "sourcehut"
       }
     },
+    "leaf": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1795596460,
+        "narHash": "sha256-sYN9ukZxlUpgjATHIDF4UtyBV9u2KgXS9yQ1LJthyVg=",
+        "owner": "DeepanshuMishraa",
+        "repo": "leaf",
+        "rev": "67d60ee96c7f66cb22dd502cfbe3d465b10092cd",
+        "type": "github"
+      },
+      "original": {
+        "owner": "DeepanshuMishraa",
+        "ref": "v0.18.2",
+        "repo": "leaf",
+        "type": "github"
+      }
+    },
     "minecraft-servers": {
       "inputs": {
         "flake-utils": "flake-utils",
@@ -1304,6 +1325,7 @@
         "ghostty": "ghostty",
         "home-manager": "home-manager_2",
         "hunk": "hunk",
+        "leaf": "leaf",
         "minecraft-servers": "minecraft-servers",
         "mtn": "mtn",
         "neovim": "neovim",
