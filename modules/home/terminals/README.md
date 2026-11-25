@@ -86,9 +86,20 @@ After applying the managed configuration, reload it with `rex config reload`.
 
 ## Daily notes
 
-`kb-daily` opens today's note in a tab named `daily` in the local Rex `kb`
-session, creating missing daily, monthly and yearly notes from their templates without overwriting existing
-notes.
+`kb-session` ensures the local Rex `kb` session and its `daily` tab exist.
+`kb-daily` reuses that tab instead of creating a second one, creating missing
+daily, monthly and yearly notes from their templates without overwriting notes.
+On first use it adds a Neovim pane named `kb-daily` inside the existing tab and
+maximizes it; the original shell is retained behind it, never typed into or closed.
+Later calls reuse the editor over a private local RPC socket, opening today's
+note while retaining unsaved buffers (including when the day changes).
+
+If there are already multiple `daily` tabs, save work and rename duplicates before
+retrying. Ambiguous tabs or unavailable editors are not replaced automatically.
+Editor sockets live under `~/.cache/kb-daily/`; keep the managed pane's `kb-daily`
+label so it can be found again. A per-window lock prevents overlapping editor
+launches; if a killed launcher leaves a `.sock.lock` directory there, verify no launcher is
+still running before moving that lock aside.
 
 `kb-daily --ensure [YYYYMMDD]` only creates missing notes; no Rex tab is created
 or selected. With no date (or today's date), it keeps the monthly and yearly
@@ -291,6 +302,7 @@ nix shell --inputs-from . nixpkgs#lua5_4 -c lua modules/home/terminals/tests/rex
 nix shell --inputs-from . nixpkgs#lua5_4 -c lua modules/home/terminals/tests/rex_ui.lua
 bash modules/home/scripts/tests/rex-theme-install_test.sh
 bash modules/home/scripts/tests/kb-daily_test.sh
+bash modules/home/scripts/tests/kb-daily-session_test.sh
 nix-instantiate --eval --strict modules/home/scripts/tests/kb-scripts.nix
 nix-instantiate --eval --strict modules/home/terminals/tests/rex-cli.nix
 bash modules/home/terminals/tests/whichkey-kb-runner_test.sh

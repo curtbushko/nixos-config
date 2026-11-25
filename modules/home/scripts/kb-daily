@@ -16,7 +16,7 @@ elif [[ $# -ne 0 ]]; then
 fi
 tools=(jq date mkdir)
 if [[ "$ensure_only" == false ]]; then
-	tools+=(rex kb-session nvim)
+	tools+=(rex kb-session nvim mktemp mv sleep chmod timeout ps)
 fi
 for tool in "${tools[@]}"; do
 	if ! command -v "$tool" >/dev/null; then
@@ -103,7 +103,83 @@ rex_args=(-S "$endpoint")
 sessions="$(rex "${rex_args[@]}" ls --json)"
 session="$(jq -er '[.sessions[] | select(.label == "kb")] |
 	select(length == 1) | .[0].session_id | select(type == "string" and length > 0)' <<<"$sessions")"
-created="$(rex "${rex_args[@]}" window new -s "$session" daily \
-	-c "$kb" --shell=none --json -- "$editor" "$daily_filename")"
-window="$(jq -er '.window_id | select(type == "string" and length > 0)' <<<"$created")"
+windows="$(rex "${rex_args[@]}" window ls -s "$session" --json)"
+matches="$(jq -ce '.windows | select(type == "array") | map(select(.label == "daily"))' <<<"$windows")"
+if [[ "$(jq length <<<"$matches")" != 1 ]]; then
+	printf 'kb-daily: expected one daily tab; save work and rename duplicate daily tabs before retrying\n' >&2
+	exit 1
+fi
+window="$(jq -er '.[0].window_id | select(type == "string" and length > 0)' <<<"$matches")"
+window_key="${window#window:}"
+[[ "$window_key" =~ ^[[:alnum:]-]+$ ]] || exit 1
+umask 077
+runtime="$HOME/.cache/kb-daily"
+mkdir -p "$runtime"
+[[ -O "$runtime" && ! -L "$runtime" ]] || exit 1
+chmod 700 "$runtime"
+socket="$runtime/$window_key.sock"
+work="$(mktemp -d /tmp/kb-daily.XXXXXXXX)"
+lock_dir="$socket.lock"
+if ! mkdir "$lock_dir" 2>/dev/null; then
+	printf 'kb-daily: this daily tab is already opening; retry after it finishes\n' >&2
+	exit 1
+fi
+# Preserve runtime artifacts rather than deleting them during cleanup.
+trap 'mv "$lock_dir" "$work/finished-lock" 2>/dev/null || true' EXIT
+# Refresh under the lock so two callers cannot both start an editor.
+windows="$(rex "${rex_args[@]}" window ls -s "$session" --json)"
+window_info="$(jq -ce --arg window "$window" '[.windows[] | select(.window_id == $window and .label == "daily")] | select(length == 1) | .[0]' <<<"$windows")"
+editors="$(jq -ce '[.layers[].blocks[] | select(.label == "kb-daily")]' <<<"$window_info")"
+count="$(jq length <<<"$editors")"
+if [[ "$count" == 0 ]]; then
+	if [[ -e "$socket" || -S "$socket" ]]; then
+		printf 'kb-daily: an old editor socket remains at %s; verify its editor has exited before moving it aside\n' "$socket" >&2
+		exit 1
+	fi
+	anchor="$(jq -er '.focused_block_id | select(type == "string" and length > 0)' <<<"$window_info")"
+	# Reuse the window, not terminal input: retain its shell and any unsaved work.
+	created="$(rex "${rex_args[@]}" split -s "$session" -b "$anchor" --split=right --label kb-daily \
+		--shell=none --json -- "$editor" --listen "$socket" --cmd 'set hidden' "$daily_filename")"
+	block="$(jq -er '.block_ids[0] | select(type == "string" and length > 0)' <<<"$created")"
+elif [[ "$count" == 1 ]]; then
+	block="$(jq -er '.[0].block_id | select(type == "string" and length > 0)' <<<"$editors")"
+else
+	printf 'kb-daily: multiple managed editors in daily; save work and rename duplicate panes before retrying\n' >&2
+	exit 1
+fi
+pid=""
+for ((attempt = 0; attempt < 50; attempt++)); do
+	if pid="$(timeout 1 "$editor" --server "$socket" --remote-expr 'getpid()' 2>/dev/null)"; then break; fi
+	sleep 0.1
+done
+if [[ ! "$pid" =~ ^[0-9]+$ ]]; then
+	printf 'kb-daily: daily editor is unavailable; no replacement was started\n' >&2
+	exit 1
+fi
+# Do not route RPC edits to a different editor if the pane or socket was moved.
+process="$(rex "${rex_args[@]}" block call -s "$session" -b "$block" process)"
+cursor="$pid"
+matched=false
+# Neovim 0.12 may run its RPC server as a child of the terminal UI process.
+for ((depth = 0; depth < 16; depth++)); do
+	if jq -e --argjson pid "$cursor" '.child.pid == $pid or .foreground.pid == $pid' <<<"$process" >/dev/null; then
+		matched=true
+		break
+	fi
+	parent="$(ps -o ppid= -p "$cursor")" || break
+	cursor="${parent//[[:space:]]/}"
+	[[ "$cursor" =~ ^[0-9]+$ && "$cursor" != 0 ]] || break
+done
+if [[ "$matched" != true ]]; then
+	printf 'kb-daily: editor socket belongs to a different pane; no buffers changed\n' >&2
+	exit 1
+fi
+encoded="$(jq -cn --arg path "$daily_filename" '$path')"
+encoded="${encoded//\'/\'\'}"
+# :edit refuses a modified current note; switching to its existing buffer is safe.
+path_expression="json_decode('$encoded')"
+expression="execute('hide ' . (bufnr($path_expression) > 0 ? 'buffer ' . bufnr($path_expression) : 'edit ' . fnameescape($path_expression)))"
+timeout 5 "$editor" --server "$socket" --remote-expr "$expression" >/dev/null
+rex "${rex_args[@]}" focus -s "$session" "$block" >/dev/null
+rex "${rex_args[@]}" zoom -s "$session" "$block" --on >/dev/null
 rex "${rex_args[@]}" 'do' session.select "session_id=$session" "window_id=$window" --json >/dev/null

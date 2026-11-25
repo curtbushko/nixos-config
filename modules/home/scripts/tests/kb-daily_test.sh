@@ -47,9 +47,18 @@ window)
 	if [[ "${DAILY_NOTE_FAIL:-}" == invalid-window ]]; then
 		printf '{}\n'
 	else
-		printf '%s\n' '{"window_id":"window:daily","block_ids":["block:daily"]}'
+		printf '%s\n' '{"windows":[{"window_id":"window:daily","label":"daily","focused_block_id":"block:daily","layers":[{"blocks":[{"block_id":"block:daily","label":"kb-daily"}]}]}]}'
 	fi
 	;;
+block)
+	[[ "$*" == 'block call -s session:kb -b block:daily process' ]]
+	pid=42
+	if [[ "${DAILY_NOTE_CHILD:-}" == true ]]; then pid=41; fi
+	if [[ "${DAILY_NOTE_FAIL:-}" == wrong-pid ]]; then pid=43; fi
+	jq -cn --argjson pid "$pid" '{child:{pid:$pid,name:"nvim"},foreground:{pid:$pid,name:"nvim"}}'
+	;;
+focus) [[ "$*" == 'focus -s session:kb block:daily' ]] ;;
+zoom) [[ "$*" == 'zoom -s session:kb block:daily --on' ]] ;;
 do)
 	[[ "$*" == 'do session.select session_id=session:kb window_id=window:daily --json' ]] || exit 94
 	[[ "${DAILY_NOTE_FAIL:-}" != focus ]] || exit 9
@@ -58,7 +67,22 @@ do)
 *) exit 95 ;;
 esac
 MOCK
-printf '#!/usr/bin/env bash\nexit 96\n' >"$work/bin/nvim"
+cat >"$work/bin/nvim" <<'MOCK'
+#!/usr/bin/env bash
+set -euo pipefail
+jq -cn --args '$ARGS.positional' -- nvim "$@" >>"$DAILY_NOTE_LOG"
+[[ "$1" == --server && "$3" == --remote-expr ]]
+if [[ "$4" == 'getpid()' ]]; then
+	[[ "${DAILY_NOTE_FAIL:-}" != rpc ]] || exit 9
+	printf '42\n'
+fi
+MOCK
+cat >"$work/bin/ps" <<'MOCK'
+#!/usr/bin/env bash
+set -euo pipefail
+[[ "$*" == '-o ppid= -p 42' ]] || exit 9
+printf '41\n'
+MOCK
 chmod +x "$work/bin/"*
 export PATH="$work/bin:$PATH"
 setup_case() {
@@ -71,13 +95,18 @@ setup_case() {
 	: >"$DAILY_NOTE_LOG"
 }
 assert_navigation() {
-	jq -se --arg kb "$kb" --arg editor "$work/bin/nvim" '
-		map(select(.[0] != "whoami")) == [
+	jq -se --arg kb "$kb" '
+		(map(select(.[0] != "whoami" and .[0] != "nvim")) == [
 			["kb-session"],
 			["-S","unix:///test/rex.sock","ls","--json"],
-			["-S","unix:///test/rex.sock","window","new","-s","session:kb","daily","-c",$kb,"--shell=none","--json","--",$editor,($kb + "/daily/20261123.md")],
+			["-S","unix:///test/rex.sock","window","ls","-s","session:kb","--json"],
+			["-S","unix:///test/rex.sock","window","ls","-s","session:kb","--json"],
+			["-S","unix:///test/rex.sock","block","call","-s","session:kb","-b","block:daily","process"],
+			["-S","unix:///test/rex.sock","focus","-s","session:kb","block:daily"],
+			["-S","unix:///test/rex.sock","zoom","-s","session:kb","block:daily","--on"],
 			["-S","unix:///test/rex.sock","do","session.select","session_id=session:kb","window_id=window:daily","--json"]
-		]' "$DAILY_NOTE_LOG" >/dev/null
+		]) and
+		any(.[]; .[0] == "nvim" and (.[-1] | contains($kb + "/daily/20261123.md")))' "$DAILY_NOTE_LOG" >/dev/null
 }
 setup_case fresh
 bash "$script"
@@ -87,6 +116,11 @@ grep -qx 'yearly November 11 23 2026 2026-11-23 12:24' "$kb/daily/2026.md"
 for name in 20261123 202611 2026; do
 	grep -qx 'date: 2026-11-23 12:24' "$kb/daily/$name.md"
 done
+assert_navigation
+
+# Neovim 0.12's TUI can own a separate RPC server child process.
+setup_case editor-child
+DAILY_NOTE_CHILD=true bash "$script"
 assert_navigation
 
 # Each existing note is independently preserved; only missing notes need templates.
@@ -115,7 +149,7 @@ if bash "$script" >"$work/output" 2>&1; then exit 1; fi
 [[ ! -e "$kb/daily/20261123.md" ]]
 jq -se 'all(.[]; .[0] != "kb-session" and .[2] != "window")' "$DAILY_NOTE_LOG" >/dev/null
 
-for failure in session window focus invalid-window; do
+for failure in session window focus invalid-window wrong-pid rpc; do
 	setup_case "$failure"
 	if DAILY_NOTE_FAIL="$failure" bash "$script" >"$work/output" 2>&1; then exit 1; fi
 	[[ -f "$kb/daily/20261123.md" ]]
@@ -123,6 +157,10 @@ for failure in session window focus invalid-window; do
 	if [[ "$failure" != focus ]]; then
 		jq -se 'all(.[]; .[3] != "session.select")' "$DAILY_NOTE_LOG" >/dev/null
 	fi
+	if [[ "$failure" == wrong-pid || "$failure" == rpc ]]; then
+		jq -se 'all(.[]; .[0] != "nvim" or .[-1] == "getpid()")' "$DAILY_NOTE_LOG" >/dev/null
+	fi
+	[[ ! -d "$HOME/.cache/kb-daily/daily.sock.lock" ]]
 done
 # Creation-only mode ensures notes without creating or selecting a Rex tab.
 setup_case ensure-today
