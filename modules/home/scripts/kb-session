@@ -26,12 +26,13 @@ endpoint="$(jq -er 'select(.principal.transport == "unix") | .endpoint |
 	exit 1
 }
 rex_args=(-S "$endpoint")
+kb="$HOME/workspace/github.com/curtbushko/kb"
 sessions="$(rex "${rex_args[@]}" ls --json)"
 matches="$(jq -ce '.sessions | select(type == "array") | map(select(.label == "kb"))' <<<"$sessions")"
 count="$(jq 'length' <<<"$matches")"
 if [[ "$count" == 0 ]]; then
 	# Name the initial tab instead of creating an extra shell tab.
-	created="$(rex "${rex_args[@]}" new kb --window daily --json)"
+	created="$(rex "${rex_args[@]}" new kb --window daily -c "$kb" --json)"
 	session="$(jq -er '.session_id | select(type == "string" and length > 0)' <<<"$created")"
 elif [[ "$count" != 1 ]]; then
 	printf 'kb-session: multiple local sessions named kb; rename duplicates first\n' >&2
@@ -41,7 +42,7 @@ else
 	windows="$(rex "${rex_args[@]}" window ls -s "$session" --json)"
 	has_daily="$(jq -er '.windows | select(type == "array") | any(.label == "daily") | tostring' <<<"$windows")"
 	if [[ "$has_daily" == false ]]; then
-		rex "${rex_args[@]}" window new -s "$session" daily --json >/dev/null
+		rex "${rex_args[@]}" window new -s "$session" daily -c "$kb" --json >/dev/null
 	fi
 fi
 rex "${rex_args[@]}" session move "$session" --index 1

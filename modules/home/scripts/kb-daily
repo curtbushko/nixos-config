@@ -138,7 +138,7 @@ if [[ "$count" == 0 ]]; then
 	fi
 	anchor="$(jq -er '.focused_block_id | select(type == "string" and length > 0)' <<<"$window_info")"
 	# Reuse the window, not terminal input: retain its shell and any unsaved work.
-	created="$(rex "${rex_args[@]}" split -s "$session" -b "$anchor" --split=right --label kb-daily \
+	created="$(rex "${rex_args[@]}" split -s "$session" -b "$anchor" -c "$kb" --split=right --label kb-daily \
 		--shell=none --json -- "$editor" --listen "$socket" --cmd 'set hidden' "$daily_filename")"
 	block="$(jq -er '.block_ids[0] | select(type == "string" and length > 0)' <<<"$created")"
 elif [[ "$count" == 1 ]]; then

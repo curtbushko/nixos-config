@@ -43,21 +43,28 @@ shift 2
 shell_window='{"window_id":"window:daily","label":"daily","focused_block_id":"block:shell","layers":[{"blocks":[{"block_id":"block:shell","label":"shell"}]}]}'
 case "$*" in
 'ls --json') jq '{sessions}' "$KB_DAILY_STATE" ;;
-'new kb --window daily --json')
+"new kb --window daily -c $HOME/workspace/github.com/curtbushko/kb --json")
+	[[ $# == 7 && "$6" == "$HOME/workspace/github.com/curtbushko/kb" ]]
 	jq --argjson window "$shell_window" '.sessions += [{session_id:"session:kb",label:"kb"}] | .windows += [$window]' "$KB_DAILY_STATE" >"$KB_DAILY_STATE.next"
 	mv "$KB_DAILY_STATE.next" "$KB_DAILY_STATE"
 	printf '%s\n' '{"session_id":"session:kb"}'
 	;;
-'window new -s session:kb daily --json')
+"window new -s session:kb daily -c $HOME/workspace/github.com/curtbushko/kb --json")
+	[[ $# == 8 && "$7" == "$HOME/workspace/github.com/curtbushko/kb" ]]
 	jq --argjson window "$shell_window" '.windows += [$window]' "$KB_DAILY_STATE" >"$KB_DAILY_STATE.next"
 	mv "$KB_DAILY_STATE.next" "$KB_DAILY_STATE"
 	printf '%s\n' '{"window_id":"window:daily"}'
 	;;
 'window ls -s session:kb --json') jq '{windows}' "$KB_DAILY_STATE" ;;
 split\ *)
-	while [[ "$1" != -- ]]; do shift; done
+	cwd=""
+	while [[ "$1" != -- ]]; do
+		if [[ "$1" == -c ]]; then cwd="$2"; shift; fi
+		shift
+	done
 	shift
-	"$KB_DAILY_NVIM" --headless -u NONE -i NONE "${@:2}" </dev/null >"$KB_DAILY_WORK/editor.log" 2>&1 &
+	[[ "$cwd" == "$HOME/workspace/github.com/curtbushko/kb" ]]
+	(cd "$cwd"; exec "$KB_DAILY_NVIM" --headless -u NONE -i NONE "${@:2}") </dev/null >"$KB_DAILY_WORK/editor.log" 2>&1 &
 	pid=$!
 	printf '%s\n' "$pid" >>"$KB_DAILY_WORK/pids"
 	jq --argjson pid "$pid" '.editor_pid = $pid | .windows[] |= (if .label == "daily" then .layers[0].blocks += [{block_id:"block:editor",label:"kb-daily"}] else . end)' "$KB_DAILY_STATE" >"$KB_DAILY_STATE.next"
@@ -86,6 +93,7 @@ for scenario in missing-session existing-session existing-daily; do
 	: >"$KB_DAILY_CALLS"
 	bash "$root/kb-daily" >"$work/output"
 	socket="$HOME/.cache/kb-daily/daily.sock"
+	[[ "$("$KB_DAILY_NVIM" --server "$socket" --remote-expr 'getcwd()')" == "$(cd "$kb" && pwd -P)" ]]
 	"$KB_DAILY_NVIM" --server "$socket" --remote-expr 'execute("call setline(1, '\''Unsaved work'\'')")' >/dev/null
 	# Another day reuses the same editor and retains yesterday's modified buffer.
 	export KB_DAILY_DAY=20261124

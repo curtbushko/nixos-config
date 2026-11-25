@@ -875,11 +875,11 @@
         "plugin-wayfinder": "plugin-wayfinder"
       },
       "locked": {
-        "lastModified": 1795644422,
-        "narHash": "sha256-Sc+eMyAobNBpzwhxC2WdqCtWK6MyhjT+FkI+Nn0IOds=",
+        "lastModified": 1795649345,
+        "narHash": "sha256-ygj2GWivhm/zQvIqqQq2vxfalUHQJUXOiFVZjCDcaj0=",
         "owner": "curtbushko",
         "repo": "neovim-flake",
-        "rev": "ba330513489a3244bc8bcec30b270bd9b4bb5d5d",
+        "rev": "dc2ef2b83ca2d19848220a8ce8a0496bc7a3796d",
         "type": "github"
       },
       "original": {

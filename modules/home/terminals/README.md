@@ -87,6 +87,8 @@ After applying the managed configuration, reload it with `rex config reload`.
 ## Daily notes
 
 `kb-session` ensures the local Rex `kb` session and its `daily` tab exist.
+New shells and the daily Neovim pane start in
+`~/workspace/github.com/curtbushko/kb`; existing running panes are not retargeted.
 `kb-daily` reuses that tab instead of creating a second one, creating missing
 daily, monthly and yearly notes from their templates without overwriting notes.
 On first use it adds a Neovim pane named `kb-daily` inside the existing tab and
