@@ -6,7 +6,7 @@
 }: ''
   set -euo pipefail
   case "''${1:-}" in
-  kb-calendar | kb-daily | kb-note | kb-session) script="$1" ;;
+  kb-daily | kb-note | kb-session) script="$1" ;;
   *)
   	printf 'rex-whichkey: unsupported KB script\n' >&2
   	exit 1

@@ -133,9 +133,9 @@ in
   assert !contains expected module.config.xdg.configFile."rex/init.lua".text;
   assert builtins.attrNames module.config.xdg.configFile == ["rex-whichkey/config.json" "rex/cycle.lua" "rex/init.lua"];
   assert menu.version == 1;
-  assert builtins.map (entry: entry.keys) scripts == ["kc" "kd" "kn" "ks"];
-  assert builtins.map (entry: entry.args.args) scripts == [["kb-calendar"] ["kb-daily"] ["kb-note"] ["kb-session"]];
-  assert builtins.length menu.spec == 23;
+  assert builtins.map (entry: entry.keys) scripts == ["kd" "kn" "ks"];
+  assert builtins.map (entry: entry.args.args) scripts == [["kb-daily"] ["kb-note"] ["kb-session"]];
+  assert builtins.length menu.spec == 22;
   assert builtins.all (entry: builtins.substring 0 11 entry.args.path == "/nix/store/") scripts;
   assert builtins.length withoutKb.spec == 18;
   assert builtins.all (entry: (entry.action or "") != "script.run") withoutKb.spec;

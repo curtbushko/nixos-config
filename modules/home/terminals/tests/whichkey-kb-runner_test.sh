@@ -21,7 +21,7 @@ KB_TEST_PATH="$profile:/usr/bin:/bin" KB_TEST_PROFILE="$profile" KB_TEST_LOGS="$
 ' >"$work/body"
 printf '#!/usr/bin/env bash\n' >"$work/runner"
 while IFS= read -r line; do printf '%s\n' "$line"; done <"$work/body" >>"$work/runner"
-for name in kb-calendar kb-daily kb-note kb-session; do
+for name in kb-daily kb-note kb-session; do
 	cat >"$profile/$name" <<'MOCK'
 #!/usr/bin/env bash
 set -euo pipefail
@@ -36,6 +36,8 @@ MOCK
 	grep -q 'stderr captured' "$logs/$name.log"
 	[[ -n "$(find "$logs/$name.log" -type f -perm 600)" ]]
 done
+if /bin/bash "$work/runner" kb-calendar >"$work/output" 2>&1; then exit 1; fi
+grep -q 'unsupported KB script' "$work/output"
 if /bin/bash "$work/runner" arbitrary-command >"$work/output" 2>&1; then exit 1; fi
 if /bin/bash "$work/runner" >"$work/output" 2>&1; then exit 1; fi
 shellcheck "$work/runner"

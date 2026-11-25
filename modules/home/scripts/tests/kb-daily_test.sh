@@ -15,7 +15,6 @@ case "$1" in
 +%B) printf 'November\n' ;;
 +%m) printf '11\n' ;;
 +%d) printf '23\n' ;;
-+'%b %-d') printf 'Nov 23\n' ;;
 *) exit 90 ;;
 esac
 MOCK
@@ -67,7 +66,7 @@ setup_case() {
 	kb="$HOME/workspace/github.com/curtbushko/kb"
 	mkdir -p "$kb/templates"
 	for kind in daily monthly yearly; do
-		printf '%s {{date:MMMM}} {{date:MM}} {{date:DD}} {{date:YYYY}} {{date}} {{time}}\n' "$kind" >"$kb/templates/$kind.md"
+		printf '%s {{date:MMMM}} {{date:MM}} {{date:DD}} {{date:YYYY}} {{date}} {{time}}\ndate: {{date}} {{time}}\n' "$kind" >"$kb/templates/$kind.md"
 	done
 	: >"$DAILY_NOTE_LOG"
 }
@@ -76,15 +75,18 @@ assert_navigation() {
 		map(select(.[0] != "whoami")) == [
 			["kb-session"],
 			["-S","unix:///test/rex.sock","ls","--json"],
-			["-S","unix:///test/rex.sock","window","new","-s","session:kb","Nov 23","-c",$kb,"--shell=none","--json","--",$editor,($kb + "/daily/20261123.md")],
+			["-S","unix:///test/rex.sock","window","new","-s","session:kb","daily","-c",$kb,"--shell=none","--json","--",$editor,($kb + "/daily/20261123.md")],
 			["-S","unix:///test/rex.sock","do","session.select","session_id=session:kb","window_id=window:daily","--json"]
 		]' "$DAILY_NOTE_LOG" >/dev/null
 }
 setup_case fresh
 bash "$script"
-grep -qx 'daily November 11 23 2026 20261123 12:24' "$kb/daily/20261123.md"
-grep -qx 'monthly November 11 23 2026 20261123 12:24' "$kb/daily/202611.md"
-grep -qx 'yearly November 11 23 2026 20261123 12:24' "$kb/daily/2026.md"
+grep -qx 'daily November 11 23 2026 2026-11-23 12:24' "$kb/daily/20261123.md"
+grep -qx 'monthly November 11 23 2026 2026-11-23 12:24' "$kb/daily/202611.md"
+grep -qx 'yearly November 11 23 2026 2026-11-23 12:24' "$kb/daily/2026.md"
+for name in 20261123 202611 2026; do
+	grep -qx 'date: 2026-11-23 12:24' "$kb/daily/$name.md"
+done
 assert_navigation
 
 # Each existing note is independently preserved; only missing notes need templates.
@@ -122,14 +124,15 @@ for failure in session window focus invalid-window; do
 		jq -se 'all(.[]; .[3] != "session.select")' "$DAILY_NOTE_LOG" >/dev/null
 	fi
 done
-# Calendar callers ensure notes without creating or selecting a Rex tab.
+# Creation-only mode ensures notes without creating or selecting a Rex tab.
 setup_case ensure-today
 bash "$script" --ensure
 [[ -f "$kb/daily/20261123.md" && -f "$kb/daily/202611.md" && -f "$kb/daily/2026.md" ]]
 [[ ! -s "$DAILY_NOTE_LOG" ]]
 setup_case ensure-other
 bash "$script" --ensure 20240229
-grep -qx 'daily February 02 29 2024 20240229 12:24' "$kb/daily/20240229.md"
+grep -qx 'daily February 02 29 2024 2024-02-29 12:24' "$kb/daily/20240229.md"
+grep -qx 'date: 2024-02-29 12:24' "$kb/daily/20240229.md"
 [[ ! -f "$kb/daily/202402.md" && ! -f "$kb/daily/2024.md" ]]
 [[ ! -s "$DAILY_NOTE_LOG" ]]
 printf 'User edits\n' >"$kb/daily/20240229.md"

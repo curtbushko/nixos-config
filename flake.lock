@@ -871,14 +871,15 @@
         "neovim-nightly-overlay": "neovim-nightly-overlay",
         "nixpkgs": "nixpkgs_3",
         "nixvim": "nixvim",
+        "plugin-calendar": "plugin-calendar",
         "plugin-wayfinder": "plugin-wayfinder"
       },
       "locked": {
-        "lastModified": 1793238748,
-        "narHash": "sha256-NMKq82RPwSvvP60KZ9Lwve40qv/c71ZoZ96RH+0ER+I=",
+        "lastModified": 1795644422,
+        "narHash": "sha256-Sc+eMyAobNBpzwhxC2WdqCtWK6MyhjT+FkI+Nn0IOds=",
         "owner": "curtbushko",
         "repo": "neovim-flake",
-        "rev": "9d2e521a4ac4b178d2ba34d22c0c3678a7b0eace",
+        "rev": "ba330513489a3244bc8bcec30b270bd9b4bb5d5d",
         "type": "github"
       },
       "original": {
@@ -1257,6 +1258,22 @@
         "owner": "lukasl-dev",
         "repo": "pi.nix",
         "rev": "a8ce1745fcfae2cbb86b37f9e89f76941893d00e",
+        "type": "github"
+      }
+    },
+    "plugin-calendar": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1793283867,
+        "narHash": "sha256-RBmyiIxegOOcW9SVZa8Vdx1zjQy1gxldw73+WcBj6ac=",
+        "owner": "wsdjeg",
+        "repo": "calendar.nvim",
+        "rev": "a1a41cf60171a77b288a8e84ae08c5d4a4e6da38",
+        "type": "github"
+      },
+      "original": {
+        "owner": "wsdjeg",
+        "repo": "calendar.nvim",
         "type": "github"
       }
     },

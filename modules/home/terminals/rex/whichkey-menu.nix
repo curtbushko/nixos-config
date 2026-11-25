@@ -126,15 +126,6 @@
           group = "Knowledge Base";
         }
         {
-          keys = "kc";
-          desc = "Calendar";
-          action = "script.run";
-          args = {
-            path = runner;
-            args = ["kb-calendar"];
-          };
-        }
-        {
           keys = "kd";
           desc = "Today's daily note";
           action = "script.run";

@@ -1,4 +1,4 @@
-# Evaluate the script registration without building a host configuration.
+# Evaluate the KB script registration without building a host configuration.
 let
   module = import ../default.nix {
     config.ns.scripts.enable = true;
@@ -26,6 +26,7 @@ let
   packages = module.config.home.packages;
   named = name: builtins.head (builtins.filter (package: package.name == name) packages);
 in
-  assert (named "kb-calendar").text == builtins.readFile ../kb-calendar;
+  assert builtins.all (package: package.name != "kb-calendar") packages;
   assert (named "kb-daily").text == builtins.readFile ../kb-daily;
-  assert builtins.length (builtins.filter (package: package.name == "kb-calendar") packages) == 1; true
+  assert (named "kb-note").text == builtins.readFile ../kb-note;
+  assert (named "kb-session").text == builtins.readFile ../kb-session; true

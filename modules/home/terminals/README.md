@@ -84,63 +84,17 @@ Prompts must run in actions loaded from `init.lua`; CLI script files, including
 After applying the managed configuration, reload it with `rex config reload`.
 `kb-note` calls `ui_input` rather than loading a temporary Lua action.
 
-## Daily-note calendar (trial)
+## Daily notes
 
-After applying Home Manager, run `kb-calendar` to select the existing **calendar**
-tab in the local `kb` session, or create it if missing. Existing panes and nvim
-buffers are left untouched. The left side is a mouse-enabled terminal calendar
-for the current month; the right side is one nvim instance. New layouts target
-29 calendar columns (within one column), independent of the window's opening
-width. Narrow windows target at least 28 columns when space permits. Rex stores
-ratios and applies terminal sizes asynchronously, so calibration waits for both
-panes to reflect each resize before correcting again. This runs after the tab is
-displayed, including when a missing editor is recreated; later window resizing
-and manual border adjustments are not overridden. The calendar needs at least 28 columns and 16 rows.
+`kb-daily` opens today's note in a tab named `daily` in the local Rex `kb`
+session, creating missing daily, monthly and yearly notes from their templates without overwriting existing
+notes.
 
-- Green dates have notes; muted gray dates do not. Today has magenta brackets,
-  while the keyboard-selected date uses reverse video, never underlining. Days
-  are zero-padded (`01`, `02`, etc.); note existence uses colors only, with no dots.
-  Colors follow Rex's terminal palette;
-  bottom keyboard hints use the same muted gray as dates without notes.
-- Click a day, or use `h/j/k/l` and Enter. `t` selects today.
-- Today ensures the daily, monthly and yearly notes exist using `kb-daily`'s
-  templates. An existing note is never overwritten.
-- Another day opens `kb/daily/YYYYMMDD.md`. If missing, Rex asks **Create note**
-  or **Cancel**. Creation uses that day's template date, not today's; it creates
-  only that daily note, not historical monthly/yearly notes.
-- Each selection opens in the same nvim pane as another buffer. Use `:ls` and
-  `:buffer`/`:bnext` to navigate. Modified buffers are retained, with all saving
-  left to nvim. The calendar never types editor commands into the terminal.
-- `q` closes only the calendar pane. nvim and its buffers remain open. Quit nvim
-  normally when finished. If nvim exits and its pane disappears, selecting a date
-  recreates only the missing right-hand editor. An existing editor pane is never
-  replaced, even when RPC is unavailable or the pane was moved. An uncertain
-  creation result is not retried blindly. Other partial layouts require saving
-  edits and closing or renaming that tab before running `kb-calendar` again.
-  If there are duplicate `calendar` tabs,
-  the command reports the ambiguity; rename duplicates rather than guessing.
-
-A newly created layout gets a private nvim RPC socket beneath
-`/tmp/kb-cal.*`. Reusing a tab creates no editor or socket. No TCP listener is used. The empty temporary directory may remain
-after the editor exits. The calendar refreshes today's highlight automatically,
-but this trial has no previous/next-month navigation.
-
-The calendar uses the `ui_pick` action from the managed Rex `init.lua`, so both
-scripts and Lua configuration must be applied. A failed open leaves notes intact
-and permits retry. Diagnostics are written beside the editor socket with a `.log`
-suffix; use `:echo v:servername` in nvim to find that socket path. A cancelled
-creation makes no files and leaves the editor unchanged.
-
-`kb-daily --ensure [YYYYMMDD]` is the shared creation-only entry point: no Rex tab
-is created or selected. With no date (or today's date), it keeps the monthly and
-yearly checks; other dates create only the requested daily note. Plain `kb-daily`
-retains its standalone behavior.
-
-Offline layout/Rex mocks, pseudo-terminal mouse input and real headless nvim RPC
-are covered by tests. A temporary Nix build was also launched in the local Rex app:
-Enter opened today's existing note, an injected mouse event opened another existing
-date, and focus moved to the nvim pane. Physical mouse clicks and missing-note
-dialog interaction still need user trial verification.
+`kb-daily --ensure [YYYYMMDD]` only creates missing notes; no Rex tab is created
+or selected. With no date (or today's date), it keeps the monthly and yearly
+checks; other dates create only the requested daily note. Templates render
+`{{date}} {{time}}` as `YYYY-MM-DD HH:MM`; note filenames remain compact
+(`YYYYMMDD.md`). Existing notes are never rewritten.
 
 ## Remote access over the LAN
 
@@ -298,7 +252,6 @@ Cmd+Space binding. It preserves all upstream built-in entries and, when
 
 | Keys after Cmd+Space | Action |
 | --- | --- |
-| k c | `kb-calendar` |
 | k d | `kb-daily` |
 | k n | `kb-note` |
 | k s | `kb-session` |
@@ -337,12 +290,8 @@ nix shell --inputs-from . nixpkgs#lua5_4 -c lua modules/home/terminals/tests/rex
 nix shell --inputs-from . nixpkgs#lua5_4 -c lua modules/home/terminals/tests/rex_cycle.lua
 nix shell --inputs-from . nixpkgs#lua5_4 -c lua modules/home/terminals/tests/rex_ui.lua
 bash modules/home/scripts/tests/rex-theme-install_test.sh
-bash modules/home/scripts/tests/kb-calendar_test.sh
-bash modules/home/scripts/tests/kb-calendar-launch_test.sh
-bash modules/home/scripts/tests/kb-calendar-rpc_test.sh
-bash modules/home/scripts/tests/kb-calendar-recovery_test.sh
 bash modules/home/scripts/tests/kb-daily_test.sh
-nix-instantiate --eval --strict modules/home/scripts/tests/kb-calendar.nix
+nix-instantiate --eval --strict modules/home/scripts/tests/kb-scripts.nix
 nix-instantiate --eval --strict modules/home/terminals/tests/rex-cli.nix
 bash modules/home/terminals/tests/whichkey-kb-runner_test.sh
 nix-instantiate --eval --strict modules/nixos/services/rex/tests/config.nix

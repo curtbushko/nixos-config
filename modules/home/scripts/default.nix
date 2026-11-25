@@ -38,7 +38,6 @@
   helm-nuke = pkgs.writeScriptBin "helm-nuke" (builtins.readFile ./helm-nuke);
   hyprstart = pkgs.writeScriptBin "hyprstart" (builtins.readFile ./hyprstart);
   jira-ls = pkgs.writeScriptBin "jira-ls" (builtins.readFile ./jira-ls);
-  kb-calendar = pkgs.writeScriptBin "kb-calendar" (builtins.readFile ./kb-calendar);
   kb-daily = pkgs.writeScriptBin "kb-daily" (builtins.readFile ./kb-daily);
   kb-note = pkgs.writeScriptBin "kb-note" (builtins.readFile ./kb-note);
   kb-session = pkgs.writeScriptBin "kb-session" (builtins.readFile ./kb-session);
@@ -133,7 +132,6 @@ in {
         gotestwatcher
         helm-nuke
         jira-ls
-        kb-calendar
         kb-daily
         kb-note
         kb-session

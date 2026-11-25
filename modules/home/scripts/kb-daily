@@ -55,7 +55,6 @@ else
 fi
 month="${date:4:2}"
 day="${date:6:2}"
-title="$(date +'%b %-d')"
 daily_filename="$daily_dir/$date.md"
 monthly_filename="$daily_dir/$year$month.md"
 yearly_filename="$daily_dir/$year.md"
@@ -70,7 +69,7 @@ ensure_note() {
 		printf 'kb-daily: cannot read template: %s\n' "$template" >&2
 		return 1
 	fi
-	content="$(jq -Rrs --arg date "$date" --arg time "$time" --arg year "$year" \
+	content="$(jq -Rrs --arg date "$year-$month-$day" --arg time "$time" --arg year "$year" \
 		--arg month_name "$month_name" --arg month "$month" --arg day "$day" '
 		split("{{date:MMMM}}") | join($month_name) |
 		split("{{date:MM}}") | join($month) |
@@ -104,7 +103,7 @@ rex_args=(-S "$endpoint")
 sessions="$(rex "${rex_args[@]}" ls --json)"
 session="$(jq -er '[.sessions[] | select(.label == "kb")] |
 	select(length == 1) | .[0].session_id | select(type == "string" and length > 0)' <<<"$sessions")"
-created="$(rex "${rex_args[@]}" window new -s "$session" "$title" \
+created="$(rex "${rex_args[@]}" window new -s "$session" daily \
 	-c "$kb" --shell=none --json -- "$editor" "$daily_filename")"
 window="$(jq -er '.window_id | select(type == "string" and length > 0)' <<<"$created")"
 rex "${rex_args[@]}" 'do' session.select "session_id=$session" "window_id=$window" --json >/dev/null
