@@ -59,10 +59,14 @@ if not local_client or local_client.connection_state == "lost" then
 end
 local identity = local_client.info or {}
 local hosts, preferred = { home }, nil
+-- The detached CLI knows configured hosts, including disconnected ones. Only
+-- consider the app-connected snapshot supplied by the invoking action.
 for _, name in ipairs(rex.servers()) do
-	hosts[#hosts + 1] = { name = name, api = rex.server(name) }
-	if name == args.server then
-		preferred = hosts[#hosts]
+	if contains(args.servers, name) then
+		hosts[#hosts + 1] = { name = name, api = rex.server(name) }
+		if name == args.server then
+			preferred = hosts[#hosts]
+		end
 	end
 end
 -- Client IDs are per-server. Match the same app, not just any reachable server.

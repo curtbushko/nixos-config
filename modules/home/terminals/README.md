@@ -223,6 +223,10 @@ that same app has a connected client on the remote server. App matching requires
 a unique nonempty client label, name, and platform; use the same label, such as
 `m4-pro`, on the app's local and remote connections. Lost connections and failed
 hosts are excluded from the navigation list, which is rebuilt for each step.
+The action passes its app-connected host list to the detached helper. Configured
+but disconnected hosts are not probed, including when wrapping from the last
+session to the first or vice versa. A host that drops after that snapshot can
+still incur the request timeout.
 
 The helper rechecks the source and destination immediately before changing focus.
 A missing source, stale pane, or disconnected source connection results in no

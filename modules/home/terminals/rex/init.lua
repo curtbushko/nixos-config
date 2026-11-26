@@ -91,6 +91,8 @@ rex.action({
 				session_id = ctx.session_id,
 				block_id = ctx.block_id,
 				server = ctx.server,
+				-- Actions see app-connected hosts; CLI scripts see all configured hosts.
+				servers = rex.servers(),
 				client_id = ctx.client_id,
 				direction = args.direction,
 			})),

@@ -1,6 +1,7 @@
 local bindings, actions, calls = {}, {}, {}
 local view, resize_error
 local helper_running, spawn_error
+local connected_servers = { "Gamingrig" }
 local primary_cli = os.getenv("HOME") .. "/.local/bin/rex"
 local packaged_cli = "@rex-whichkey-bin@/rex"
 local cli_files = { [primary_cli] = true, [packaged_cli] = true }
@@ -15,6 +16,9 @@ io.open = function(path, mode)
 	return original_open(path, mode)
 end
 rex = {
+	servers = function()
+		return connected_servers
+	end,
 	json = {
 		encode = function(args)
 			return args
@@ -234,6 +238,7 @@ for _, direction in ipairs({ "left", "right" }) do
 	assert(argv[8] == "--args")
 	assert(argv[9].session_id == context.session_id and argv[9].server == context.server)
 	assert(argv[9].client_id == context.client_id and argv[9].direction == direction)
+	assert(argv[9].servers == connected_servers, "pass the app-connected hosts, not CLI configured hosts")
 	assert(options.detach and options.timeout == 5, "parent must return before the helper asks the app to act")
 	assert(options.stdout == false and options.stderr == false)
 	for _, key in ipairs({ "REX_SERVER", "REX_SESSION", "REX_BLOCK", "REX_CLIENT" }) do
@@ -243,6 +248,10 @@ for _, direction in ipairs({ "left", "right" }) do
 	actions.cycle_focus.run(context, { direction = direction })
 	assert(#calls == 1)
 end
+connected_servers = {}
+calls, helper_running = {}, false
+actions.cycle_focus.run(context, { direction = "right" })
+assert(calls[1].exec[9].servers == connected_servers, "preserve an explicitly empty connected-host list")
 calls, helper_running = {}, false
 actions.cycle_focus.run({}, { direction = "right" })
 assert(#calls == 0, "a disconnected context may have no source session")

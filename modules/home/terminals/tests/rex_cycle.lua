@@ -2,6 +2,7 @@ local calls, lists, views, list_error, focus_error, attached, stats
 local offline, disconnect_on_attach, disconnect_on_focus, throw_offline
 local remote_client_state, selection_error, lose_after_attach, disappear_source
 local remote_clients
+local connected_servers = { "Gamingrig" }
 local known_hosts = { "Gamingrig" }
 local function app_client(name)
 	return {
@@ -166,7 +167,14 @@ end
 local function cycle(id, direction, block_id, server)
 	calls, attached, stats =
 		{}, {}, { lists = 0, focuses = 0, attaches = {}, validated = {}, contacts = {}, session_lists = {} }
-	rex.args = { session_id = id, direction = direction, block_id = block_id, server = server, client_id = "local-app" }
+	rex.args = {
+		session_id = id,
+		direction = direction,
+		block_id = block_id,
+		server = server,
+		client_id = "local-app",
+		servers = connected_servers,
+	}
 	return dofile("modules/home/terminals/rex/cycle.lua")
 end
 -- Every pane, tab and session, including both remote tabs, in both directions.
@@ -198,6 +206,25 @@ assert(not stats.session_lists["local"], "remote adjacent sessions must not enum
 known_hosts = { "Gamingrig", "SlowHost" }
 cycle("local2", "right", "local2d")
 assert(calls[1].session_id == "remote1" and not stats.contacts.SlowHost)
+known_hosts = { "Gamingrig" }
+-- CLI-configured disconnected hosts must never be probed during wraparound.
+known_hosts = { "SlowHost", "Gamingrig" }
+connected_servers = {}
+for _, source in ipairs({
+	{ "local2", "right", "local2d", "local1a" },
+	{ "local1", "left", "local1a", "local2d" },
+}) do
+	cycle(source[1], source[2], source[3])
+	assert(calls[1].block_id == source[4])
+	assert(not stats.contacts.SlowHost and not stats.contacts.Gamingrig, "wraparound must not dial disconnected hosts")
+end
+connected_servers = { "Gamingrig" }
+cycle("local2", "right", "local2d")
+assert(calls[1].host == "Gamingrig" and not stats.contacts.SlowHost, "keep connected remote sessions in the ring")
+cycle("local1", "left", "local1a")
+assert(calls[1].block_id == "remote2d" and not stats.contacts.SlowHost)
+cycle("remote2", "right", "remote2d", "Gamingrig")
+assert(calls[1].block_id == "local1a" and not stats.contacts.SlowHost)
 known_hosts = { "Gamingrig" }
 -- Missing/disconnected sources must exit before attach, focus or activation.
 local saved_local = lists["local"]
