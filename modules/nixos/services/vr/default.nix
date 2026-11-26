@@ -95,7 +95,6 @@ in {
       openFirewall = true;
     };
 
-
     # create a wireless access point
     services.create_ap = {
       enable = false;

@@ -7,11 +7,6 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    direnv-instant = {
-      url = "github:Mic92/direnv-instant";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-
     leaf = {
       url = "github:DeepanshuMishraa/leaf/v0.18.2";
       inputs.nixpkgs.follows = "nixpkgs";
