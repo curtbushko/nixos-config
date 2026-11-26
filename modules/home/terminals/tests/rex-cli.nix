@@ -31,7 +31,6 @@ let
         rex-whichkey.homeManagerModules.default = {};
         leaf = {
           outPath = "/test/leaf-source";
-          packages.test-system.default = "/test/leaf-package";
         };
       };
       lib = {
@@ -57,6 +56,7 @@ let
         makeBinPath = _: "/test/bin";
       };
       pkgs = {
+        ns.leaf = "/test/leaf-package";
         stdenv.hostPlatform = {
           inherit isDarwin;
           system = "test-system";

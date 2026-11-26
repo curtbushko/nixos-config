@@ -182,68 +182,6 @@
               # Linux specific
               nixos-rebuild
             ];
-
-          shellHook = ''
-            # Terminal colors
-            BOLD='\033[1m'
-            BLUE='\033[0;34m'
-            GREEN='\033[0;32m'
-            YELLOW='\033[0;33m'
-            CYAN='\033[0;36m'
-            MAGENTA='\033[0;35m'
-            NC='\033[0m' # No Color
-
-            echo -e "''${BOLD}''${BLUE}NixOS Configuration Development Environment''${NC}"
-            echo -e "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
-            echo ""
-            echo -e "''${BOLD}Repository:''${NC} curtbushko/nixos-config"
-            echo -e "''${BOLD}Current host:''${NC} $(host="$(uname -n)"; printf '%s\n' "''${host%%.*}")"
-            echo -e "''${BOLD}System:''${NC} $(uname -m)-$(uname -s | tr '[:upper:]' '[:lower:]')"
-            echo ""
-
-            echo -e "''${BOLD}''${GREEN}Common Tasks:''${NC}"
-            echo "  task switch     - Build and apply configuration (default)"
-            echo "  task test       - Test configuration without switching"
-            echo "  task fmt        - Format all Nix files with alejandra"
-            echo "  task update-all - Update all flake inputs"
-            echo "  task gc         - Garbage collect old generations (3+ days)"
-            echo "  task -l         - List all available tasks"
-            echo ""
-
-            echo -e "''${BOLD}''${YELLOW}Repository Structure:''${NC}"
-            echo "  flake.nix       - Main entry point with inputs/outputs"
-            echo "  systems/        - Per-machine NixOS/Darwin configurations"
-            echo "  modules/home/   - Cross-platform home-manager modules"
-            echo "  modules/nixos/  - NixOS-specific modules"
-            echo "  modules/darwin/ - macOS-specific modules"
-            echo "  Taskfile.yml    - Task definitions (replaces Makefile)"
-            echo ""
-
-            echo -e "''${BOLD}''${CYAN}Available Tools:''${NC}"
-            echo "  alejandra       - Nix code formatter (opinionated)"
-            echo "  nixpkgs-fmt     - Nix code formatter (minimal)"
-            echo "  nixd            - Nix language server"
-            echo "  yamllint        - YAML linter"
-            echo "  sops/age        - Secrets management"
-            echo "  go-task         - Task runner (aliased as 'make')"
-            echo ""
-
-            echo -e "''${BOLD}''${MAGENTA}Quick Tips:''${NC}"
-            echo "  • Config layers: flake.nix → systems → modules/[nixos|darwin] → modules/home"
-            echo "  • Format before commit: task fmt"
-            echo "  • Test changes safely: task test"
-            echo "  • See README.md for architecture details"
-            echo "  • Snowfall lib provides the directory structure"
-            echo ""
-
-            echo -e "''${BOLD}''${BLUE}Documentation:''${NC}"
-            echo "  README.md                     - Repository overview and design"
-            echo "  modules/home/llm/claude/      - Claude skills and agents"
-            echo "  Taskfile.yml                  - All available tasks"
-            echo ""
-            echo -e "Run ''${BOLD}task''${NC} to build and switch your configuration"
-            echo ""
-          '';
         };
       });
 

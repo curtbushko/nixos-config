@@ -81,7 +81,7 @@ in {
         pkgs.gum
         pkgs.htop
         pkgs.jq
-        inputs.leaf.packages.${pkgs.stdenv.hostPlatform.system}.default
+        pkgs.ns.leaf
         pkgs.lsd
         pkgs.miller
         pkgs.mutagen

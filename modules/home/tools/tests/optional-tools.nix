@@ -3,7 +3,9 @@ let
   root = ../../../..;
   flake = builtins.getFlake "git+file://${toString root}";
   lib = flake.inputs.nixpkgs.lib;
-  pkgs = flake.inputs.nixpkgs.legacyPackages.x86_64-linux;
+  pkgs = flake.inputs.nixpkgs.legacyPackages.x86_64-linux.extend (_: prev: {
+    ns.leaf = prev.callPackage ../../../../packages/leaf {inputs = flake.inputs;};
+  });
   tools = {config, ...}:
     builtins.removeAttrs (import ../default.nix {
       inherit config lib pkgs;

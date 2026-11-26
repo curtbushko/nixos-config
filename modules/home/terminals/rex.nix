@@ -49,7 +49,7 @@
 
       -- Load the pinned plugin without Leaf's mutable installer markers.
       dofile(${builtins.toJSON "${inputs.leaf}/lua/leaf/init.lua"}).setup({
-        bin = { ${builtins.toJSON "${inputs.leaf.packages.${pkgs.stdenv.hostPlatform.system}.default}/bin/leaf"} },
+        bin = { ${builtins.toJSON "${pkgs.ns.leaf}/bin/leaf"} },
         path = ${builtins.toJSON (lib.concatStringsSep ":" [
         "${config.home.homeDirectory}/.local/bin"
         "${config.home.profileDirectory}/bin"
