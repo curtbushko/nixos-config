@@ -60,7 +60,6 @@
   # Packages
   #---------------------------------------------------------------------
   home.packages = [
-    inputs.mtn.packages.${pkgs.stdenv.hostPlatform.system}.default
     pkgs.crawl
     pkgs.crawlTiles
     pkgs.cachix

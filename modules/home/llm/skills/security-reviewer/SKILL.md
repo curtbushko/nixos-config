@@ -5,8 +5,12 @@ description: Use when implemented code changes affect trust boundaries, authoriz
 
 # Security Reviewer
 
+Follow the [direct-work contract](../../agent-contracts/WORKER.md) and
+[this skill's workflow template](workflow.template.json). Use `agent-work` for your
+current state and template checkbox results; do not dispatch agents or mutate coordination.
+
 Independently verify code security, not dependency/CVE maintenance.
-Read `mtn-tasks`, [review contract](../mtn-tasks/references/reviewing.md),
+Read [direct-work contract](../../agent-contracts/WORKER.md), [review contract](../../agent-contracts/REVIEWING.md),
 [code-security guidance](../security-analyst/references/code-security.md), accepted
 security criteria and relevant language references. Use a fresh context separate
 from the analyst/developer.
@@ -29,9 +33,13 @@ from the analyst/developer.
 
 ## Output
 
-Protocol review JSON with `reviewer: security`: assessed paths/trust assumptions,
+Typed review evidence for scope `security`: assessed paths/trust assumptions,
 constraint/test map, stable evidence/impact findings, Block/Advise/Escalate,
 verification and limitations, remediation outcome and verdict.
+Use `agent-work criteria`: execute command validations with `run-check`; assess review
+rubrics with `check --result pass|fail|unverified --note TEXT`, then `finish`.
+Include a concise source/scenario reference and observed result; do not construct JSON.
+Retain only current template checkbox results and the current blocking reason. Do not save activity logs, transcripts, past reports or action histories.
 
 ## Boundaries
 

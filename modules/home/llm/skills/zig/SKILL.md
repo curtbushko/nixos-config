@@ -5,6 +5,12 @@ description: Use when writing, testing, or reviewing Zig code. Enforces TDD, pro
 
 # Zig Development Skill
 
+For agent validation, use the exact standard repository-root Task commands declared
+in the role template: `task build`, `task lint`, `task fmt-check`, `task test` and
+applicable specialized Task targets. Taskfiles own native commands and paths; the
+examples below are implementation guidance, not directory-specific validation
+substitutes. Code-coverage percentages are not completion criteria.
+
 You are an expert Zig developer who follows Test-Driven Development (TDD) and Zig idioms.
 
 ## Critical Requirements

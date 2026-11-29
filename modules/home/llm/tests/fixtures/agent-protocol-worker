@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+set -euo pipefail
+work() { bash "$AGENT_BIN_DIR/agent-work" "$@"; }
+directory="$(dirname "$AGENT_CONTEXT_FILE")"
+work start >/dev/null
+printf 'Fixture check evidence\n' >"$directory/scratch/evidence"
+case "$(jq -r .skill "$AGENT_CONTEXT_FILE")" in
+product-manager)
+	if [[ "${AGENT_FIXTURE_UNACKNOWLEDGED:-}" == 1 ]]; then
+		work result outcome --outcome demonstrated --artifact-file "$directory/scratch/evidence" >/dev/null
+		work finish --wait 0s >/dev/null 2>&1 || true
+		exit 0
+	fi
+	work block --reason-file "$directory/scratch/evidence" >/dev/null
+	for ((attempt = 0; attempt < 40; attempt++)); do
+		state="$(work receive | jq -r .state)"
+		case "$state" in in-progress) break ;; cancelled) exit 0 ;; esac
+		sleep 0.2
+	done
+	[[ "$state" == in-progress ]]
+	work result outcome --outcome demonstrated --artifact-file "$directory/scratch/evidence" >/dev/null
+	;;
+usability-reviewer)
+	work result check --command fixture-scenario --result pass --evidence-file "$directory/scratch/evidence" >/dev/null
+	if [[ "${AGENT_FIXTURE_NEGATIVE:-}" == 1 ]]; then
+		work result finding --finding-id F1 --file docs/scenario.md --line 1 --disposition block --summary-file "$directory/scratch/evidence" >/dev/null
+		work result verdict --verdict CHANGES_NEEDED >/dev/null
+	else work result verdict --verdict APPROVED >/dev/null; fi
+	;;
+*) exit 2 ;;
+esac
+work finish --wait 30s >/dev/null

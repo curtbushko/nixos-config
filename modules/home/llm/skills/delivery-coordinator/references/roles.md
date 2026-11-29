@@ -6,6 +6,7 @@ intent is not proof of deployed behavior.
 
 | Role | Ownership | Independent verification |
 |---|---|---|
+| Dispatcher | Runtime supervision/messages for its coordinator only; no child registry/counts | Native provider identity and coordinator-level evidence |
 | Product manager | Discovery, scope/priority proposals, usability brief, accepted outcomes through delivery | Scenario evidence on integrated revision; acceptance recommendation, not technical waivers |
 | Code architect | Contracts, constraints, compatibility, operations, task-shaping design | Architecture reviewer |
 | Security analyst | Preventive coding-risk analysis, constraints and negative-test scenarios | Security reviewer; no CVE search role |
@@ -19,9 +20,8 @@ intent is not proof of deployed behavior.
 Product management leads discovery and consolidates specialist input before
 implementation. The coordinator handles dispatch mechanics. Specialists may turn
 approved requirements into concrete task constraints; new material scope remains
-proposed for user approval. Before a managed phase exists, do not fabricate one
-just to launch an advisor. Under the existing Rex launcher, authorized phase
-advisory work uses the planner transport role and exact specialist contract.
+proposed for user approval. Do not fabricate a milestone just to launch an advisor. Use a bounded direct-work
+assignment and its exact specialist workflow; the coordinator owns its task graph.
 
 Planning and review are separate skills with shared specialist knowledge.
 Reviewers use fresh contexts, not the planner/implementer's conversation.
@@ -60,6 +60,7 @@ implements infrastructure changes directly with the relevant language expertise;
 application changes remain with developers.
 
 Legacy builder/reviewer names remain compatibility entry points. New tasks require
-approved review plans and assigned scope keys. Preserve identities, completed
-summaries and historical evidence. Inspect/replan active legacy work before new
-dispatch; never silently migrate a live collection.
+approved review plans and assigned scope keys. Retain only current state and each
+role's current template checkbox results; do not create logs, transcripts or history
+archives. Existing legacy records remain untouched. Inspect active legacy work before new
+dispatch; never silently migrate or replace live work. See the [ownership commands](../../../agent-contracts/USAGE.md).

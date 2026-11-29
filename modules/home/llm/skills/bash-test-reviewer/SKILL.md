@@ -5,7 +5,11 @@ description: Use when independently assessing whether tests cover materially cha
 
 # Bash Test Reviewer
 
-Read `mtn-tasks`, [review contract](../mtn-tasks/references/reviewing.md), and
+Follow the [direct-work contract](../../agent-contracts/WORKER.md) and
+[this skill's workflow template](workflow.template.json). Use `agent-work` for your
+current state and template checkbox results; do not dispatch agents or mutate coordination.
+
+Read [direct-work contract](../../agent-contracts/WORKER.md), [review contract](../../agent-contracts/REVIEWING.md), and
 `bash` and the repository's supported shell/platform conventions. Preserve this role's separate language-specific judgment.
 
 ## Procedure
@@ -23,22 +27,27 @@ files. Inspect observable output/status/effects, not only command-call counts.
 4. Independently run the narrowest relevant tests in the allocated environment/
    resource budget. Record actual commands/results and missing platform access.
    Do not repeat unrelated suites solely to duplicate authentic evidence.
-5. Honor explicit project coverage gates, but impose no default percentage.
+5. Code-coverage percentages are not criteria. Validate observable behavior and
+   intended regression detection instead.
    Shared contract suites serve real consistency promises; ordinary tests may
    already establish behavior. Mocks alone do not prove real integration semantics.
    Do not create production hooks, interfaces or trivial assertions for a metric.
 
 ## Output
 
-Protocol review JSON with assigned `reviewer: bash:test`: behavior-to-test/
+Typed review evidence for assigned scope `bash:test`: behavior-to-test/
 assertion map, plausible-regression and concrete failure evidence, stable findings,
 Block/Advise/Escalate, actual validation, limitations and verdict.
 Missing required evidence remains unverified, not approved.
+Use `agent-work criteria`: execute command validations with `run-check`; assess review
+rubrics with `check --result pass|fail|unverified --note TEXT`, then `finish`.
+Include a concise source/scenario reference and observed result; do not construct JSON.
+Retain only current template checkbox results and the current blocking reason. Do not save activity logs, transcripts, past reports or action histories.
 
 ## Boundaries
 
 Developers/maintainers write delivered tests. Reviewers do not fix them or mutate
-the candidate, managed records or branch state. Diagnostic mutations require an
+the candidate, coordination records or branch state. Diagnostic mutations require an
 authorized disposable copy. No automatic activation, real-service side effects,
-workers, integration or completion. Code correctness is independently assessed by
+workers, integration or task acceptance. Code correctness is independently assessed by
 `bash-code-reviewer`; tests merely passing cannot substitute for either review.

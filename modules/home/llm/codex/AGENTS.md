@@ -38,7 +38,7 @@ For the complete workflow, see `~/.codex/skills/golang/references/tdd-workflow.m
 2. **PLAN** (features) / **REPRODUCE** (bugs) - Design API, identify test cases
 3. **TEST (RED)** - Write failing tests FIRST, confirm they FAIL
 4. **IMPLEMENT (GREEN)** - Write MINIMAL code to pass, confirm they PASS
-5. **VALIDATE** - Run ALL tests, lint, check coverage
+5. **VALIDATE** - Run tests and lint; verify behavioral assertions and regression detection
 6. **REFACTOR** - Clean up while keeping tests green
 
 ### Before Writing Code, Ask Yourself
@@ -63,10 +63,10 @@ Before starting ANY implementation task:
 
 Before considering any task complete:
 
-1. **Tests pass**: All tests must pass (`npm test`, `go test`, etc.)
-2. **Build succeeds**: Project must build without errors
-3. **Lint clean**: No linting errors or warnings
-4. **Coverage maintained**: Test coverage should not decrease
+1. **Tests pass**: Run the standard repository-root `task test`
+2. **Build succeeds**: Run the standard repository-root `task build`
+3. **Lint clean**: Run the standard repository-root `task lint` and non-mutating `task fmt-check`; Taskfiles own native tools and directory selection
+4. **Behavior verified**: Tests detect intended regressions and exercise relevant failure/recovery paths. Code-coverage percentages are not completion criteria.
 
 ## Repository Policy
 
@@ -84,9 +84,9 @@ mv <file> .trash/
 ```
 
 This applies to ALL files including:
-- Task files (`.tasks/*.yaml`)
-- Result files (`.tasks/result-*.yaml`)
-- Status files (`.tasks/status.yaml`)
+- Owner-scoped coordination and workflow records
+- Result/evidence artifacts and message receipts
+- Runtime/status observations
 - Code files (`.go`, `.ts`, `.js`, `.zig`, etc.)
 - Temporary files
 - Generated files

@@ -14,9 +14,10 @@ code-reviewer and test-reviewer skills own their respective work.
 - Use TDD: focused RED/GREEN/refactoring, required candidate build/lint/test gates,
   then planned broader checks on the integrated revision. Missing evidence is not a pass.
 - Test accepted behavior and relevant failure, cancellation and cleanup paths.
-  Untested behavior matters more than percentages; honor explicit project gates
-  but impose no default coverage number.
-- Preserve existing test/CLI frameworks and build-command surfaces. Taskfile,
+  Validate intended regression detection and relevant failures; code-coverage
+  percentages are not completion criteria.
+- Preserve existing test/CLI frameworks. Validation uses the exact standard root
+  Task commands declared in the role template; Taskfiles own native tools and paths.
   Cobra/Viper and testify are not mandatory.
 - Keep errors inspectable, cancellation propagated and resource ownership explicit.
 - Fix code rather than weakening lint rules. No emojis or `.gitkeep`; move removed
@@ -33,7 +34,7 @@ not acceptance criteria and do not justify changing an established stack.
 | `testify` | Assertion helpers/suites when appropriate | Added dependency; do not test mocks instead of behavior |
 | `cobra` | Subcommands, help and completion for larger CLIs | More framework structure than a simple CLI needs |
 | `viper` | Layered configuration where needed | Extra indirection; simpler explicit config may suffice |
-| Taskfile | Shared task orchestration in projects choosing it | Additional tool; Make/Nix/native scripts may already fit |
+| Taskfile | Required root validation surface | Owns native-tool, framework and directory selection |
 
 ## Load by need
 

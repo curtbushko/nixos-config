@@ -5,26 +5,18 @@ description: Comprehensive PRD (Product Requirements Document) writing skill bas
 
 # PRD (Product Requirements Document) Writing Skill
 
-Read `mtn-tasks` and its protocol, command and migration references before creating
-or updating a document. The invoking top-level agent is the document coordinator;
-delegated researchers return proposals without mutating the collection.
+Follow [this skill\'s workflow template](workflow.template.json).
 
-Store PRDs with `workflowKind: prd` at `prds/<slug>.md` in the repository-local
-`.tasks/` collection. Use `agent create` for literal prose/typed metadata and
-`agent describe` for approved updates. Never hand-edit frontmatter or keep a second
-authoritative document outside the collection. Existing project migration requires
-explicit approval. `to-prd` is the conversation-synthesis entry point to this same
-format, not a competing document system.
+Write a PRD artifact in the approved output scope; delegated `to-prd` workers follow
+[direct-work ownership](../../agent-contracts/WORKER.md) and return proposals.
+Do not initialize task storage, create raw record JSON or invent a schema version.
 
-Assign stable REQ-001-style identifiers and observable acceptance criteria. Keep
-requirements/why here; interfaces and implementation choices belong in an optional
-`rfc` design record, referenced by exact ref. Do not fabricate research or sign-off.
-A real approval is a protocol v1 `approval` event bound to the document fingerprint
-and actual user/stakeholder decision. Document status/checkboxes are not delivery
-state. Changes invalidate dependent plan approvals until impact review/reapproval.
-
-This skill supplies the content-quality guidance below. Planning maps requirement
-IDs to phases/tasks/tests under `to-phases` and the mtn delivery protocol.
+Assign stable REQ-001-style IDs and observable acceptance criteria. Keep what/why
+here; an optional `rfc` records how. Preserve actual approval sources and distinguish
+proposed requirements, accepted requirements and verified delivery. Do not fabricate
+research or sign-off. Document status/checklists are not delivery state. Changes
+require impact assessment; only material departures need a new user decision.
+`to-phases` maps accepted IDs to milestones/tasks/tests; the coordinator owns state.
 
 ## What is a PRD?
 

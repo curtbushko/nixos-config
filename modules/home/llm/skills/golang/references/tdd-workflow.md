@@ -80,7 +80,7 @@ For each feature or bugfix, follow these steps:
 ### Step 5: VALIDATE
 
 - Run ALL tests to ensure no regressions
-- Check code coverage
+- Verify meaningful assertions and relevant failure/recovery behavior
 - Run linter
 - Review error handling
 
@@ -287,14 +287,15 @@ If depends on side effects: Mock at LOWER level, not the method test depends on.
 ## Quality Gates
 
 Use focused tests during RED/GREEN/refactoring and review fixes. Before each
-candidate handoff, run its project-required build/lint/test gates using the supported
-command surface/environment; Taskfile is not required. Record actual commands,
-revision and results. Run planned broader checks against the integrated revision.
+candidate handoff, use the exact standard repository-root Task validations declared
+in the skill template. The Taskfile owns native tools and directory selection.
+Keep only current source-bound outcomes, not command histories. Run planned broader
+checks against the integrated revision.
 
-### Behavior Coverage
+### Behavioral Validation
 
-Prioritize important untested behavior and failure/recovery paths, not percentages.
-Honor explicit project coverage gates, but impose no universal number. Explain which
+Code-coverage percentages are not criteria. Prioritize important untested behavior
+and failure/recovery paths. Explain which
 plausible failure escapes the assertions. Do not add production hooks or trivial
 assertions to satisfy a metric. Seek concrete failure evidence for important changed
 behavior using genuine RED, pre-fix replay or safe targeted faults where practical.

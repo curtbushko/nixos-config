@@ -50,11 +50,6 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    mtn = {
-      url = "github:curtbushko/mdbase-tasknotes";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-
     neovim = {
       url = "github:curtbushko/neovim-flake";
       # Don't override nixpkgs - neovim-flake needs its own nixpkgs for nixvim compatibility

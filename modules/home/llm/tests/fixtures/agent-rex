@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+set -euo pipefail
+printf '%s\n' "$*" >>"$AGENT_REX_TRACE"
+[[ "$1" == --autostart=false ]]
+shift
+if [[ "${1:-}" == -S ]]; then
+	[[ "$2" == unix:///fixture ]]
+	shift 2
+fi
+case "${1:-}" in
+whoami)
+	# Private deterministic race: preflight observes the pin, launch sees a change.
+	if [[ -n "${AGENT_REX_PREFLIGHT_MARKER:-}" ]]; then
+		if [[ -f "$AGENT_REX_PREFLIGHT_MARKER" ]]; then export AGENT_REX_CHANGED=1; else printf observed >"$AGENT_REX_PREFLIGHT_MARKER"; fi
+	fi
+	host=fixture-host
+	[[ "${AGENT_REX_CHANGED:-0}" != 1 ]] || host=changed-host
+	jq -cn --arg host "$host" '{endpoint:"unix:///fixture",host_id:$host,instance_id:"fixture-instance",principal:{transport:"unix"}}'
+	;;
+new)
+	if [[ "${AGENT_REX_EXECUTE:-0}" == 1 ]]; then
+		while [[ "$1" != -- ]]; do shift; done
+		shift
+		# Model the GUI server, which does not inherit the invoking CLI PATH.
+		env -i HOME="$HOME" PATH=/usr/bin:/bin "$@" >"$AGENT_REX_BOOTSTRAP_LOG" 2>&1 </dev/null &
+	fi
+	printf '{"session_id":"fixture-session","initial_windows":[{"window_id":"fixture-window","block_ids":["fixture-block"]}]}\n'
+	;;
+block)
+	if [[ "${AGENT_REX_EXITED:-0}" == 1 ]]; then
+		printf '{"last_exit":{"exit_code":1}}\n'
+	else printf '{"last_exit":null,"child":{"pid":42,"user_id":99,"name":"bash"}}\n'; fi
+	;;
+window) printf '{"window_id":"child-window","block_ids":["child-block"]}\n' ;;
+*) exit 2 ;;
+esac

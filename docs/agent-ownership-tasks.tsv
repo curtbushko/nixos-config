@@ -1,0 +1,18 @@
+task_id	phase	area	prerequisites	requirements	deliverable	verification
+T01	P1	shared	-	R01,R05,R09,R11,R12,R13	Current field/skill ownership inventory and measured baseline	V01
+T02	P1	shared	T01	R01,R02,R03,R04,R05,R06,R07,R10,R13,R14	Approved field ownership, templates and finite transition contract	V02
+T03	P1	shared	T02	R08,R10,R11,R12	Communication contract, capability evidence and user transport/storage choices	V03
+T04	P2	shared	T03	R08,R10,R12	Approved communication adapter with replay and failure handling	V04
+T05	P2	shared	T02,T03	R06,R07,R10,R11	Shared command validation and guarded serialized state operations	V05
+T06	P3	dispatcher	T04,T05	R01,R02,R05,R06,R09,R10	Coordinator-only dispatcher script and runtime template	V06
+T07	P3	coordinator	T04,T05	R01,R03,R05,R07,R10,R14	Coordinator script, coordination template and readiness/completion guards	V07
+T08	P3	shared	T02,T05	R05,R06,R10,R13,R14	Per-skill template registry, field contracts and bounded generator	V08
+T09	P3	skill	T04,T05,T08	R04,R05,R06,R07,R10	Direct-work script and skill-specific typed result builders	V09
+T10	P4	coordinator	T06,T07,T09	R01,R02,R03,R04,R08,R10,R14	Hierarchical launcher integration, handoffs and explicit resource grants	V10
+T11	P4	coordinator	T10	R02,R03,R09,R10,R11	Separated compact queries and consumed-result collection	V11
+T12	P4	skill	T08,T10,T11	R01,R04,R05,R06,R08,R13,R14	Updated ownership, script, template and result instructions for every skill	V12
+T13	P4	shared	T10,T11	R03,R10,R12,R14	Approved historical artifact handling and coordinator-owned safe recovery	V13
+T14	P5	shared	T06,T07,T09,T10,T11,T13	R01,R02,R03,R04,R07,R08,R10,R11,R12,R14	Integrated deterministic fault drills and explicitly scoped behavioral evidence	V14
+T15	P5	shared	T06,T07,T09,T12,T13	R06,R11,R12,R13	Nix script packaging, Taskfile verification and source/wrapper checks	V15
+T16	P5	shared	T12,T14,T15	R09,R11,R12,R14	Frozen independent reviews and integrated efficiency/verification report	V16
+T17	P6	shared	T16	R01,R02,R10,R11,R12	Separately authorized activation and rollback demonstration	V17

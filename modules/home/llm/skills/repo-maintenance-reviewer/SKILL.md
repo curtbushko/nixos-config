@@ -5,8 +5,12 @@ description: Use when reviewing dependency automation, repository configuration,
 
 # Repository Maintenance Reviewer
 
-Independently verify the maintainer's implemented work. Read `mtn-tasks`,
-[review contract](../mtn-tasks/references/reviewing.md),
+Follow the [direct-work contract](../../agent-contracts/WORKER.md) and
+[this skill's workflow template](workflow.template.json). Use `agent-work` for your
+current state and template checkbox results; do not dispatch agents or mutate coordination.
+
+Independently verify the maintainer's implemented work. Read [direct-work contract](../../agent-contracts/WORKER.md),
+[review contract](../../agent-contracts/REVIEWING.md),
 [maintenance guidance](../repo-maintainer/references/maintenance.md), and relevant
 `nix`/`bash` or package-manager guidance. Do not reuse the maintainer's context.
 
@@ -30,9 +34,13 @@ Independently verify the maintainer's implemented work. Read `mtn-tasks`,
 
 ## Output
 
-Protocol review JSON with `reviewer: maintenance`: accepted constraints ->
+Typed review evidence for scope `maintenance`: accepted constraints ->
 configuration/artifact evidence; stable findings and consequences;
 Block/Advise/Escalate; actual checks, limitations and verdict.
+Use `agent-work criteria`: execute command validations with `run-check`; assess review
+rubrics with `check --result pass|fail|unverified --note TEXT`, then `finish`.
+Include a concise source/scenario reference and observed result; do not construct JSON.
+Retain only current template checkbox results and the current blocking reason. Do not save activity logs, transcripts, past reports or action histories.
 
 ## Boundaries
 

@@ -62,7 +62,8 @@ in {
 
     # Deploy Agent Skills from the canonical, host-neutral source directory.
     # The same ./skills tree is also consumed by Claude Code (see claude.nix).
-    home.file.".codex/skills".source = ./skills;
+    home.file.".codex/skills".source = "${import ./agent-contracts/resources.nix {inherit pkgs;}}/skills";
+    home.file.".codex/agent-contracts".source = "${import ./agent-contracts/resources.nix {inherit pkgs;}}/agent-contracts";
 
     # Deploy Codex command approval rules.
     home.file.".codex/rules".source = ./codex/rules;

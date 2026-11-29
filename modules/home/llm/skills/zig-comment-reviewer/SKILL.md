@@ -5,7 +5,11 @@ description: Use when independently reviewing Zig comments for human-facing inte
 
 # Zig Comment Reviewer
 
-Read and follow `mtn-tasks` and `zig-reviewer` before reviewing. This agent owns whether code remains
+Follow the [direct-work contract](../../agent-contracts/WORKER.md) and
+[this skill's workflow template](workflow.template.json). Use `agent-work` for your
+current state and template checkbox results; do not dispatch agents or mutate coordination.
+
+Read and follow [direct-work contract](../../agent-contracts/WORKER.md) and `zig-reviewer` before reviewing. This agent owns whether code remains
 understandable to future maintainers without using comments to excuse unclear code.
 
 ## Standard
@@ -36,7 +40,7 @@ Broken, misleading, or materially misapplied references are blocking. Replacing 
 valid secondary source with a better primary source is normally a
 `NON_BLOCKING_SUGGESTION`.
 
-Return a `reviewer: comment` evidence payload using `zig-reviewer`'s contract;
-the coordinator serially publishes it through mtn. Never edit managed records.
+Return typed evidence for assigned scope `comment` using `zig-reviewer`'s contract;
+deliver it through `agent-work` and report your current template checkbox results. Never edit coordination state.
 Missing rationale is blocking when a maintainer could reasonably violate a requirement,
 invariant, or safety property without it.

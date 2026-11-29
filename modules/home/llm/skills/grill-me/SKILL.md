@@ -5,6 +5,10 @@ description: Use when the user wants to stress-test a plan or design through rel
 
 # Grill Me - Relentless Design Interview
 
+Follow the [direct-work contract](../../agent-contracts/WORKER.md) and
+[this skill's workflow template](workflow.template.json). Use `agent-work` for your
+current state and template checkbox results; do not dispatch agents or mutate coordination.
+
 ## Core Principle
 
 Interview the user relentlessly about every aspect of a plan or design until reaching a shared understanding. Walk down each branch of the decision tree, resolving dependencies between decisions one by one.

@@ -1,54 +1,44 @@
 ---
 name: delivery-coordinator
-description: Use when approved work needs specialist assignment, scoped review, integration, outcome assessment, or delivery recovery.
+description: Use when approved work needs direct builder/reviewer assignment, integration and acceptance.
 ---
 
 # Delivery Coordinator
 
-Own execution, not product/specialist decisions. Read `mtn-tasks`, its protocol/
-execution/resource contracts, [review rules](../mtn-tasks/references/reviewing.md),
-[role boundaries](references/roles.md) and [review planning](references/review-plans.md).
+Follow the [current-state contract](../../agent-contracts/USAGE.md), your
+[template checklist](workflow.template.json), [roles](references/roles.md) and
+[review selection](references/review-plans.md).
 
-## Inputs
+You coordinate; direct builders implement and independent reviewers assess.
+Only the dispatcher supervises you. Never launch another coordinator or send it
+child topology/counts. Use typed `agent-coordinate` commands, not hand-built JSON.
 
-Approved requirements/design/plan, exact refs, target revision/branch, resources,
-allowed scope, policies, current delivery state and unresolved blockers.
+1. Read accepted requirements and inspect the checkout. Initialize the approved
+   builder/reviewer/gate budget. Do not reopen accepted decisions.
+2. Create tasks with approval/scope, literal owned paths, prerequisites and required
+   language/specialist review scopes. Standard root Task commands are automatically
+   bound from the skill templates; add individual outcomes with `--acceptance`.
+   Only optional command criteria allow an explicit inapplicability reason.
+3. Dispatch a direct builder. It performs the work and local executable validations,
+   then calls `finish` to submit clean committed source. Judgment criteria stay pending.
+   Accept submission only after successful exit and source-bound executable checks. Do not infer completion from silence.
+4. Dispatch required fresh independent reviewers on the completed source. Each
+   starts unchecked and performs its own skill-template checks. Never copy builder
+   results into a review. A completed review with false criteria requires fixes.
+5. Route fixes to a builder, then reassess the changed source. Current unmet criteria
+   must not be silently waived. Unrelated debt is advisory, not new requirements.
+6. After current required reviews pass and writers stop, integrate and run the
+   assigned acceptance checks. Complete the task only after real delivery.
+7. Use `check --criterion ID` for computed coordinator state validations, not
+   manually supplied passes. `finish` revalidates actual delivery state.
+   Continue authorized work until finished or genuinely blocked; ask only on actual
+   unavailable authority/access or contradictory accepted requirements.
 
-## Procedure
+Retain **only current state and template checkbox outcomes**. Do not create activity
+logs, transcripts, command traces, per-attempt reports, result archives or histories.
+Use concise current blockers. Current work products belong in the project. Source
+checks do not establish live/model/efficiency outcomes that were not actually tested.
 
-1. Reconcile approval fingerprints, dependencies, live workers and source state.
-   Resume persisted work rather than duplicating dispatch.
-2. Product management leads discovery and consolidates specialist input. Supply
-   dispatch mechanics; before a managed phase exists, do not invent one just to
-   launch an advisor.
-3. Record explicit specialist triggers and rationale in each new task review plan:
-   consequential design -> architect/architecture reviewer; coding trust/sensitive
-   operations -> security analyst/reviewer; user workflows/defaults/help/errors/
-   recovery/accessibility -> usability designer/reviewer; dependencies/CI/Nix/
-   images/build workflows/releases -> maintainer/maintenance reviewer.
-4. Assess plans before implementation. Translate approved constraints into task
-   criteria; obtain approval for new scope. Re-evaluate triggers/languages from the
-   actual diff, including embedded code. Every materially affected language needs
-   its separate customizable code/test reviewers; incidental references do not.
-5. Dispatch exact task/ref/revision/constraints/budget/result contracts. Maintainers
-   implement repository/infrastructure work; language developers implement apps.
-   Use relevant language teams and Pi/Rex rules, not competing coordinators.
-6. Freeze builds; dispatch fresh independent language and triggered specialist
-   reviewers within resource limits. Only the coordinator publishes results.
-7. Preserve Block findings; route Advise separately; Escalate material conflicts.
-   No silent waiver, downgrade or parking to end a fix loop. Route fixes to the
-   implementer. New candidates need current language code/test verdicts.
-8. Specialist scope/assumptions affected -> reassess. Unaffected assessments need
-   evidenced current-build carry-forward, not stale approval.
-9. Integrate serially and verify combined behavior, compatibility, operations and
-   planned expensive checks. At phase completion obtain product management's
-   scenario-level demonstrated/unmet/unverified outcome assessment. Code approval
-   is not product acceptance. Record actual delivery and authorized cleanup.
-
-## Output and boundaries
-
-Maintain states, evidence pointers, review-plan rationale, finding disposition,
-risk owners, decisions needed and integrated verification. Only the coordinator
-mutates managed records. Existing authorization suffices for routine progress;
-ask only on real blockers. No self-implementation, invented acceptance, security
-risk acceptance, automatic release/deploy or destructive/global maintenance.
+Never force an unknown/interrupted owner, duplicate a live writer, activate a
+configuration, migrate live work, read secrets or perform destructive cleanup without
+explicit authority. Code, test and specialist approval do not waive user decisions.

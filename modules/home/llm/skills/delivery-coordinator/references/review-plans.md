@@ -1,80 +1,37 @@
-# Task Review Plans
+# Current review selection and acceptance
 
-Record `implementation.reviewPlan` in new task specifications, before plan approval.
-It is part of the semantic fingerprint. The following is an illustrative shape;
-paths and rationale must reflect the actual approved task:
+Select materially affected languages with `task add --language LANGUAGE`; each
+requires separate code/test judgments. Select specialist scopes with
+`--require-review architecture|security|usability|maintenance` and explain the
+trigger in the task brief. Selection is based on actual behavior, not filenames
+alone. Go/Node/Zig/Bash/Nix implementation and embedded code need their relevant
+customizable reviewers; incidental references do not add a language automatically.
 
-```json
-{
-  "languages": [
-    {"language":"go","paths":["cmd/import"]},
-    {"language":"bash","paths":["scripts/import-fixture.sh"]}
-  ],
-  "specialists": {
-    "architecture":{"required":false,"reason":"No consequential contract/design change"},
-    "security":{"required":true,"reason":"Untrusted file paths reach filesystem writes"},
-    "usability":{"required":true,"reason":"CLI failure and recovery behavior changes"},
-    "maintenance":{"required":false,"reason":"No environment/dependency/build change"}
-  }
-}
-```
+| Specialist | Trigger |
+|---|---|
+| architecture | Consequential interfaces, persistence, cross-component/operational design |
+| security | Trust, permissions, untrusted input, sensitive operations/data |
+| usability | Human/automation task completion, errors/recovery, accessibility |
+| maintenance | Dependencies, repository configuration, CI, packaging/build/release |
 
-## Selection and task shaping
+A builder completes its own template checklist. The coordinator accepts its current
+completion after successful actual writer exit, then assigns independent reviewers.
+Each reviewer starts with a fresh unchecked checklist and assesses the exact current
+candidate. Passing builder boxes are not reviewer evidence or automatic approval.
+A completed review may have false boxes; those unmet criteria block acceptance.
 
-Every specialist has a required boolean and concrete reason, including false.
-Triggers are consequential interfaces/persistence/cross-component/operations
-(architecture); coding trust/sensitive-data/permission paths (security); user or
-automation workflows/defaults/help/errors/recovery/accessibility (usability);
-dependencies, Renovate, CI, Nix tooling/dev shells, Nix-built images, Makefiles/
-Taskfiles, packaging/upgrades/releases (maintenance).
+Route fixes to the builder, never reviewers. A new candidate invalidates old review
+acceptance. Reassess only the actual current scope; do not turn advisory unrelated
+work into required criteria or invent approval. Real integration and assigned
+acceptance checks follow current passing reviews and stopped writers.
 
-Planning specialists establish constraints, tests and evidence before implementation.
-Accepted constraints can be made concrete in tasks; new scope needs user approval.
-The maintainer plans and implements repository/infrastructure changes, loading Nix/
-Bash guidance. It cannot review its own output. Application changes use language
-developers. Product management leads discovery and owns outcome criteria.
+Retain current state and current template checkbox results only. No action histories,
+old verdict lists, report archives, transcripts, log files or receipt journals.
+Record a concise current unmet criterion/reason, not a narrative of past activity.
+Required judgments remain independent; no history archive is needed to prove that
+both builder and reviewer performed their own current checks.
 
-List every materially affected language and bounded paths, including embedded
-scripts. Do not infer scope from the primary language alone. Incidental references,
-generated output and trivial metadata need no automatic extra pair; still examine
-the generation source/consumer contract when relevant. The coordinator and reviewers
-must inspect the actual diff to validate selection. Structural guards cannot infer
-semantic risk or honesty from a reason string.
-
-## Review keys and routing
-
-Go, Node, Zig, Nix and Bash each have separate code/test reviewer skills. Keys in
-new plans are `go:code`, `go:test`, `node:code`, etc. Keep their criteria independently
-customizable; share only transport/evidence/safety contracts. Existing Lua/docs
-source-only routing remains `lua:combined`/`docs:combined`, not Go policy.
-
-Triggered specialist keys are `architecture`, `security`, `usability` and
-`maintenance`, routed to their matching reviewer skills. There is no default
-comment-review seat: code reviewers own implementation/API docs, usability reviewers
-own user docs, architecture reviewers own design consistency.
-
-All required scopes approve the same build/attempt/head/tree/specHash. Reviewers
-receive the exact assigned key. Unqualified legacy verdicts cannot satisfy a
-declared language-scoped plan. Every integration references all current required
-review IDs, not just the primary-language pair.
-
-## Changes and historical records
-
-Re-evaluate selection after actual changes. A review-plan change alters specHash
-and needs the existing plan-impact/approval process; do not quietly broaden or
-weaken a reviewed task. Explicit user-approved constraints are authoritative.
-Adding a triggered review within the already accepted policy is routine coordination,
-not a new product decision. Refresh fingerprints/attempts and record the governing
-bounded authorization; never invent a new explicit user approval. Material scope,
-public-contract/security decisions or weakening an accepted gate still require
-user approval. The fingerprint change prevents stale verdict reuse; it does not
-itself turn every dispatch adjustment into a human approval gate.
-
-Historical records without a review plan retain their original unscoped inspection
-policy (including old combined or Zig four-specialty proof); installing skills does
-not reinterpret completed history. New dispatch publication requires a valid task
-review plan; only identical existing dispatch retries can retain legacy idempotency.
-This is not permission to dispatch new work without one. Preserve completed
-summaries and original identities; inspect/replan active legacy work rather than
-inventing triggers or rewriting old approvals. No live collection migration is
-authorized merely by installing updated skills.
+Use focused independent checks and measured command budgets. Broad candidate and
+integration gates remain required when assigned, but do not repeat a broad suite
+per reviewer or confuse a bounded collect wait with a command timeout. No routine
+phase permission gate; material scope/security changes retain user authority.

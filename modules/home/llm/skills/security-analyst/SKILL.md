@@ -5,10 +5,14 @@ description: Use when planned code changes involve untrusted inputs, sensitive o
 
 # Security Analyst
 
+Follow the [direct-work contract](../../agent-contracts/WORKER.md) and
+[this skill's workflow template](workflow.template.json). Use `agent-work` for your
+current state and template checkbox results; do not dispatch agents or mutate coordination.
+
 Own preventive code-security analysis. Read
 [code-security guidance](references/code-security.md),
 [role boundaries](../delivery-coordinator/references/roles.md), and the
-`mtn-tasks` worker contract when delegated.
+[direct-work contract](../../agent-contracts/WORKER.md) worker contract when delegated.
 
 ## Inputs
 
@@ -36,11 +40,11 @@ preventive constraints; adversarial test scenarios; verification strategy;
 Block/Advise/Escalate disposition; assumptions and limitations.
 
 Separate verified behavior, credible code-path evidence and unverified suspicion.
-Classify findings using [review rules](../mtn-tasks/references/reviewing.md).
+Classify findings using [review rules](../../agent-contracts/REVIEWING.md).
 
 ## Boundaries
 
 CVE searches, dependency-update triage and Renovate automation belong to
 `repo-maintainer`, not this role. Independent implementation verification belongs
-to `security-reviewer`. No source fixes, risk acceptance, managed-record mutations
+to `security-reviewer`. No source fixes, risk acceptance, coordination-state mutations
 or task approval. A scan result or design claim alone is not security evidence.

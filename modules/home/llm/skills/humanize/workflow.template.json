@@ -1,0 +1,63 @@
+{
+  "skill": "humanize",
+  "mode": "dispatchable",
+  "activity": "editing",
+  "profile": "text-editing",
+  "common": "../../agent-contracts/workflow-common.template.json",
+  "criteria": {
+    "meaning": {
+      "description": "Preserve intended meaning and factual claims without inventing sources or quotations",
+      "validation": {
+        "kind": "review",
+        "method": "Compare the edited artifact with the supplied original and inspect the final prose for the named writing defect",
+        "passWhen": "The independent assessment establishes this outcome without an unmet accepted requirement: Preserve intended meaning and factual claims without inventing sources or quotations"
+      }
+    },
+    "voice": {
+      "description": "Match the requested tone and retain a natural human voice",
+      "validation": {
+        "kind": "review",
+        "method": "Compare the edited artifact with the supplied original and inspect the final prose for the named writing defect",
+        "passWhen": "The independent assessment establishes this outcome without an unmet accepted requirement: Match the requested tone and retain a natural human voice"
+      }
+    },
+    "patterns": {
+      "description": "Remove relevant inflated symbolism, promotional filler, vague attribution, AI vocabulary and mechanical rhetorical patterns",
+      "validation": {
+        "kind": "review",
+        "method": "Compare the edited artifact with the supplied original and inspect the final prose for the named writing defect",
+        "passWhen": "The independent assessment establishes this outcome without an unmet accepted requirement: Remove relevant inflated symbolism, promotional filler, vague attribution, AI vocabulary and mechanical rhetorical patterns"
+      }
+    },
+    "specificity": {
+      "description": "Prefer concrete support and direct language over unsupported significance or hedging",
+      "validation": {
+        "kind": "review",
+        "method": "Compare the edited artifact with the supplied original and inspect the final prose for the named writing defect",
+        "passWhen": "The independent assessment establishes this outcome without an unmet accepted requirement: Prefer concrete support and direct language over unsupported significance or hedging"
+      }
+    },
+    "rhythm": {
+      "description": "Vary rhythm naturally and avoid formulaic lists, contrasts and conclusions",
+      "validation": {
+        "kind": "review",
+        "method": "Compare the edited artifact with the supplied original and inspect the final prose for the named writing defect",
+        "passWhen": "The independent assessment establishes this outcome without an unmet accepted requirement: Vary rhythm naturally and avoid formulaic lists, contrasts and conclusions"
+      }
+    },
+    "final-audit": {
+      "description": "Perform the required second audit and final rewrite for remaining AI-writing patterns",
+      "validation": {
+        "kind": "review",
+        "method": "Compare the edited artifact with the supplied original and inspect the final prose for the named writing defect",
+        "passWhen": "The independent assessment establishes this outcome without an unmet accepted requirement: Perform the required second audit and final rewrite for remaining AI-writing patterns"
+      }
+    }
+  },
+  "finish": {
+    "state": "completed",
+    "requires": "Required local executable checks pass on committed clean source; judgment criteria remain pending for independent reviewers",
+    "doesNotMean": "Coordinator acceptance or another role's checks"
+  },
+  "command": "agent-work"
+}

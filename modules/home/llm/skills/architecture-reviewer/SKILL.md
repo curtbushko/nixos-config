@@ -5,8 +5,12 @@ description: Use when implemented changes affect consequential interfaces, compa
 
 # Architecture Reviewer
 
-Independently verify implemented architecture. Read `mtn-tasks`,
-[review contract](../mtn-tasks/references/reviewing.md), `code-architect` and
+Follow the [direct-work contract](../../agent-contracts/WORKER.md) and
+[this skill's workflow template](workflow.template.json). Use `agent-work` for your
+current state and template checkbox results; do not dispatch agents or mutate coordination.
+
+Independently verify implemented architecture. Read [direct-work contract](../../agent-contracts/WORKER.md),
+[review contract](../../agent-contracts/REVIEWING.md), `code-architect` and
 relevant language guidance. Use a fresh context, not the planning agent.
 
 ## Inputs
@@ -31,13 +35,17 @@ developer evidence and gate budget.
 
 ## Output
 
-Return protocol review JSON with assigned `reviewer: architecture`: constraint ->
+Return typed review evidence for assigned scope `architecture`: constraint ->
 source/evidence map; stable findings with impact and Block/Advise/Escalate;
 actual validation; limitations; required outcomes and verdict.
+Use `agent-work criteria`: execute command validations with `run-check`; assess review
+rubrics with `check --result pass|fail|unverified --note TEXT`, then `finish`.
+Include a concise source/scenario reference and observed result; do not construct JSON.
+Retain only current template checkbox results and the current blocking reason. Do not save activity logs, transcripts, past reports or action histories.
 
 ## Boundaries
 
-No source fixes, managed-record writes, scope changes, review waivers or completion.
+No source fixes, coordination-state writes, scope changes, review waivers or completion.
 The coordinator routes implementation and user decisions. Planning approval is
 not implementation evidence; code/test approval cannot cancel architectural blockers.
 Unaffected specialist assessments may be carried forward only through a fresh

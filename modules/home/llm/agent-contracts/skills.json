@@ -1,0 +1,267 @@
+{
+  "architecture-reviewer": {
+    "mode": "dispatchable",
+    "activity": "reviewing",
+    "profile": "architecture-review",
+    "reviewKey": "architecture"
+  },
+  "bash": {
+    "mode": "reference",
+    "canonical": "repo-maintainer"
+  },
+  "bash-code-reviewer": {
+    "mode": "dispatchable",
+    "activity": "reviewing",
+    "profile": "bash-code-review",
+    "reviewKey": "bash:code"
+  },
+  "bash-test-reviewer": {
+    "mode": "dispatchable",
+    "activity": "reviewing",
+    "profile": "bash-test-review",
+    "reviewKey": "bash:test"
+  },
+  "code-architect": {
+    "mode": "dispatchable",
+    "activity": "planning",
+    "profile": "technical-design"
+  },
+  "delivery-coordinator": {
+    "mode": "dispatchable",
+    "activity": "coordinating",
+    "profile": "delivery-coordination"
+  },
+  "go-builder": {
+    "mode": "alias",
+    "canonical": "go-developer"
+  },
+  "go-code-review": {
+    "mode": "alias",
+    "canonical": "go-code-reviewer"
+  },
+  "go-code-reviewer": {
+    "mode": "dispatchable",
+    "activity": "reviewing",
+    "profile": "go-code-review",
+    "reviewKey": "go:code"
+  },
+  "go-developer": {
+    "mode": "dispatchable",
+    "activity": "coding",
+    "profile": "go-development"
+  },
+  "go-reviewer": {
+    "mode": "reference",
+    "canonical": "go-code-reviewer",
+    "requiresSpecialty": true
+  },
+  "go-team": {
+    "mode": "entrypoint",
+    "canonical": "delivery-coordinator"
+  },
+  "go-test-reviewer": {
+    "mode": "dispatchable",
+    "activity": "reviewing",
+    "profile": "go-test-review",
+    "reviewKey": "go:test"
+  },
+  "godot": {
+    "mode": "dispatchable",
+    "activity": "coding",
+    "profile": "godot-development"
+  },
+  "godot-csharp": {
+    "mode": "dispatchable",
+    "activity": "coding",
+    "profile": "godot-csharp-development"
+  },
+  "golang": {
+    "mode": "reference",
+    "canonical": "go-developer"
+  },
+  "grill-me": {
+    "mode": "dispatchable",
+    "activity": "discovery",
+    "profile": "design-interview"
+  },
+  "helios-design": {
+    "mode": "reference",
+    "canonical": "usability-designer"
+  },
+  "humanize": {
+    "mode": "dispatchable",
+    "activity": "editing",
+    "profile": "text-editing"
+  },
+  "minecraft-mods": {
+    "mode": "dispatchable",
+    "activity": "maintenance",
+    "profile": "minecraft-maintenance"
+  },
+  "nix": {
+    "mode": "reference",
+    "canonical": "repo-maintainer"
+  },
+  "nix-code-reviewer": {
+    "mode": "dispatchable",
+    "activity": "reviewing",
+    "profile": "nix-code-review",
+    "reviewKey": "nix:code"
+  },
+  "nix-test-reviewer": {
+    "mode": "dispatchable",
+    "activity": "reviewing",
+    "profile": "nix-test-review",
+    "reviewKey": "nix:test"
+  },
+  "node-builder": {
+    "mode": "alias",
+    "canonical": "node-developer"
+  },
+  "node-code-reviewer": {
+    "mode": "dispatchable",
+    "activity": "reviewing",
+    "profile": "node-code-review",
+    "reviewKey": "node:code"
+  },
+  "node-developer": {
+    "mode": "dispatchable",
+    "activity": "coding",
+    "profile": "node-development"
+  },
+  "node-reviewer": {
+    "mode": "reference",
+    "canonical": "node-code-reviewer",
+    "requiresSpecialty": true
+  },
+  "node-team": {
+    "mode": "entrypoint",
+    "canonical": "delivery-coordinator"
+  },
+  "node-test-reviewer": {
+    "mode": "dispatchable",
+    "activity": "reviewing",
+    "profile": "node-test-review",
+    "reviewKey": "node:test"
+  },
+  "prd": {
+    "mode": "dispatchable",
+    "activity": "planning",
+    "profile": "requirements-document"
+  },
+  "product-manager": {
+    "mode": "dispatchable",
+    "activity": "discovery",
+    "profile": "product-outcomes"
+  },
+  "repo-maintainer": {
+    "mode": "dispatchable",
+    "activity": "maintenance",
+    "profile": "repository-maintenance"
+  },
+  "repo-maintenance-reviewer": {
+    "mode": "dispatchable",
+    "activity": "reviewing",
+    "profile": "repository-maintenance-review",
+    "reviewKey": "maintenance"
+  },
+  "rex": {
+    "mode": "reference",
+    "canonical": "delivery-coordinator"
+  },
+  "rfc": {
+    "mode": "dispatchable",
+    "activity": "planning",
+    "profile": "technical-proposal"
+  },
+  "security-analyst": {
+    "mode": "dispatchable",
+    "activity": "planning",
+    "profile": "security-analysis"
+  },
+  "security-reviewer": {
+    "mode": "dispatchable",
+    "activity": "reviewing",
+    "profile": "security-review",
+    "reviewKey": "security"
+  },
+  "skill-creation": {
+    "mode": "dispatchable",
+    "activity": "authoring",
+    "profile": "skill-authoring"
+  },
+  "to-phases": {
+    "mode": "dispatchable",
+    "activity": "planning",
+    "profile": "phase-decomposition"
+  },
+  "to-prd": {
+    "mode": "dispatchable",
+    "activity": "planning",
+    "profile": "requirements-synthesis"
+  },
+  "usability-designer": {
+    "mode": "dispatchable",
+    "activity": "planning",
+    "profile": "usability-design"
+  },
+  "usability-reviewer": {
+    "mode": "dispatchable",
+    "activity": "reviewing",
+    "profile": "usability-review",
+    "reviewKey": "usability"
+  },
+  "write-phase": {
+    "mode": "dispatchable",
+    "activity": "planning",
+    "profile": "phase-capture"
+  },
+  "zig": {
+    "mode": "reference",
+    "canonical": "zig-developer"
+  },
+  "zig-architecture-reviewer": {
+    "mode": "alias",
+    "canonical": "architecture-reviewer"
+  },
+  "zig-builder": {
+    "mode": "alias",
+    "canonical": "zig-developer"
+  },
+  "zig-code-review": {
+    "mode": "reference",
+    "canonical": "zig-code-reviewer"
+  },
+  "zig-code-reviewer": {
+    "mode": "dispatchable",
+    "activity": "reviewing",
+    "profile": "zig-code-review",
+    "reviewKey": "zig:code"
+  },
+  "zig-comment-reviewer": {
+    "mode": "dispatchable",
+    "activity": "reviewing",
+    "profile": "zig-comment-review",
+    "reviewKey": "comment"
+  },
+  "zig-developer": {
+    "mode": "dispatchable",
+    "activity": "coding",
+    "profile": "zig-development"
+  },
+  "zig-reviewer": {
+    "mode": "reference",
+    "canonical": "zig-code-reviewer",
+    "requiresSpecialty": true
+  },
+  "zig-team": {
+    "mode": "entrypoint",
+    "canonical": "delivery-coordinator"
+  },
+  "zig-test-reviewer": {
+    "mode": "dispatchable",
+    "activity": "reviewing",
+    "profile": "zig-test-review",
+    "reviewKey": "zig:test"
+  }
+}

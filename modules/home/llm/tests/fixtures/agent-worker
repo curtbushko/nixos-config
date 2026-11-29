@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+set -euo pipefail
+work() { bash "$AGENT_BIN_DIR/agent-work" "$@"; }
+work start >/dev/null
+skill="$(jq -r .skill "$AGENT_CONTEXT_FILE")"
+case "$skill" in
+*reviewer)
+	work result verdict --verdict APPROVED >/dev/null
+	;;
+*)
+	mkdir -p src
+	printf 'Scoped fixture implementation\n' >src/result.txt
+	git add src/result.txt
+	git commit -qm 'Scoped fixture implementation'
+	work result revision --commit "$(git rev-parse HEAD)" --tree "$(git rev-parse 'HEAD^{tree}')" >/dev/null
+	;;
+esac
+work result check --command 'git status --porcelain --untracked-files=no' --result pass --evidence-file plan.md >/dev/null
+work finish --wait 30s >/dev/null
+printf 'Result artifact delivered\n'

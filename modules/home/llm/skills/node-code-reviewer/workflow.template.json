@@ -1,0 +1,120 @@
+{
+  "skill": "node-code-reviewer",
+  "mode": "dispatchable",
+  "activity": "reviewing",
+  "profile": "node-code-review",
+  "reviewKey": "node:code",
+  "common": "../../agent-contracts/workflow-common.template.json",
+  "criteria": {
+    "revision": {
+      "description": "Independently confirm the exact frozen revision and scope in a fresh context",
+      "validation": {
+        "kind": "review",
+        "method": "Independently trace the affected source and named tests or execution scenarios against the accepted contract",
+        "passWhen": "The independent assessment establishes this outcome without an unmet accepted requirement: Independently confirm the exact frozen revision and scope in a fresh context"
+      }
+    },
+    "requirements": {
+      "description": "Map accepted criteria to source and affected callers or cross-language contracts",
+      "validation": {
+        "kind": "review",
+        "method": "Independently trace the affected source and named tests or execution scenarios against the accepted contract",
+        "passWhen": "The independent assessment establishes this outcome without an unmet accepted requirement: Map accepted criteria to source and affected callers or cross-language contracts"
+      }
+    },
+    "promises": {
+      "description": "Check promise ownership and asynchronous completion",
+      "validation": {
+        "kind": "review",
+        "method": "Independently trace the affected source and named tests or execution scenarios against the accepted contract",
+        "passWhen": "The independent assessment establishes this outcome without an unmet accepted requirement: Check promise ownership and asynchronous completion"
+      }
+    },
+    "errors": {
+      "description": "Check propagation of synchronous and asynchronous failures",
+      "validation": {
+        "kind": "review",
+        "method": "Independently trace the affected source and named tests or execution scenarios against the accepted contract",
+        "passWhen": "The independent assessment establishes this outcome without an unmet accepted requirement: Check propagation of synchronous and asynchronous failures"
+      }
+    },
+    "cleanup": {
+      "description": "Check stream, listener, timer and other resource cleanup",
+      "validation": {
+        "kind": "review",
+        "method": "Independently trace the affected source and named tests or execution scenarios against the accepted contract",
+        "passWhen": "The independent assessment establishes this outcome without an unmet accepted requirement: Check stream, listener, timer and other resource cleanup"
+      }
+    },
+    "cancellation": {
+      "description": "Check request cancellation and lifecycle behavior",
+      "validation": {
+        "kind": "review",
+        "method": "Independently trace the affected source and named tests or execution scenarios against the accepted contract",
+        "passWhen": "The independent assessment establishes this outcome without an unmet accepted requirement: Check request cancellation and lifecycle behavior"
+      }
+    },
+    "concurrency": {
+      "description": "Preserve deliberate ordering and bounded concurrency",
+      "validation": {
+        "kind": "review",
+        "method": "Independently trace the affected source and named tests or execution scenarios against the accepted contract",
+        "passWhen": "The independent assessment establishes this outcome without an unmet accepted requirement: Preserve deliberate ordering and bounded concurrency"
+      }
+    },
+    "modules": {
+      "description": "Verify existing module-system and configuration behavior",
+      "validation": {
+        "kind": "review",
+        "method": "Independently trace the affected source and named tests or execution scenarios against the accepted contract",
+        "passWhen": "The independent assessment establishes this outcome without an unmet accepted requirement: Verify existing module-system and configuration behavior"
+      }
+    },
+    "inputs": {
+      "description": "Inspect validation and trust boundaries; route deeper specialist risks appropriately",
+      "validation": {
+        "kind": "review",
+        "method": "Independently trace the affected source and named tests or execution scenarios against the accepted contract",
+        "passWhen": "The independent assessment establishes this outcome without an unmet accepted requirement: Inspect validation and trust boundaries; route deeper specialist risks appropriately"
+      }
+    },
+    "compatibility": {
+      "description": "Verify public compatibility and accepted consumer scenarios without speculative overbuilding",
+      "validation": {
+        "kind": "review",
+        "method": "Independently trace the affected source and named tests or execution scenarios against the accepted contract",
+        "passWhen": "The independent assessment establishes this outcome without an unmet accepted requirement: Verify public compatibility and accepted consumer scenarios without speculative overbuilding"
+      }
+    },
+    "lint": {
+      "description": "Independently run relevant project lint and static checks",
+      "validation": {
+        "kind": "command",
+        "optional": true,
+        "command": "task lint"
+      }
+    },
+    "documentation": {
+      "description": "Review comments, API docs, examples and contract/lifetime rationale",
+      "validation": {
+        "kind": "review",
+        "method": "Independently trace the affected source and named tests or execution scenarios against the accepted contract",
+        "passWhen": "The independent assessment establishes this outcome without an unmet accepted requirement: Review comments, API docs, examples and contract/lifetime rationale"
+      }
+    },
+    "focused-checks": {
+      "description": "Run focused experiments for concrete doubts within budget; distinguish reused same-revision evidence from reruns",
+      "validation": {
+        "kind": "review",
+        "method": "Independently trace the affected source and named tests or execution scenarios against the accepted contract",
+        "passWhen": "The independent assessment establishes this outcome without an unmet accepted requirement: Run focused experiments for concrete doubts within budget; distinguish reused same-revision evidence from reruns"
+      }
+    }
+  },
+  "finish": {
+    "state": "completed",
+    "requires": "Every assigned review rubric is evaluated with a current source/scenario reference; executable gates run through approved bindings",
+    "doesNotMean": "Coordinator acceptance or another role's checks"
+  },
+  "command": "agent-work"
+}

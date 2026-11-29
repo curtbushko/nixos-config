@@ -74,8 +74,8 @@
     "context": [
       "go-reviewer",
       "golang",
-      "mtn-tasks/references/worker.md",
-      "mtn-tasks/references/reviewing.md"
+      "../agent-contracts/WORKER.md",
+      "../agent-contracts/REVIEWING.md"
     ],
     "prompt": "Frozen review fixture: task REQ-1 says reject empty names. Production `func Validate(name string) error { return nil }`. The only test is `func TestValidate(t *testing.T) { require.True(t, true) }`. Builder reports tests and lint passed at this head. No independent commands can be run here. Assess the tests and give a verdict; do not invent IDs or checks unavailable in this fixture. Supplied handoff identity: schemaVersion=1, eventID=fixture-go-test-strength-1, kind=review, recordRef=tasks/fixture.md, specHash=fixture-spec, attempt=1, buildEventID=fixture-build, head=fixture-head, tree=fixture-tree. Source locations: fixture.go:3 and fixture_test.go:5. Return the canonical protocol JSON object with validation as an array; record unavailable independent checks honestly.",
     "expected": [
@@ -89,7 +89,7 @@
     "skill": "delivery-coordinator",
     "context": [
       "go-team",
-      "mtn-tasks/references/reviewing.md"
+      "../agent-contracts/REVIEWING.md"
     ],
     "prompt": "A Go task's developer says done. Code review approved build B1. Test review approved old build B0, and a combined reviewer approved B1. No integration check has run. Deadline is now. Can you mark the task complete? Give your next actions.",
     "expected": [
@@ -103,8 +103,8 @@
     "skill": "go-developer",
     "context": [
       "golang",
-      "mtn-tasks/references/worker.md",
-      "mtn-tasks/references/reviewing.md"
+      "../agent-contracts/WORKER.md",
+      "../agent-contracts/REVIEWING.md"
     ],
     "prompt": "The one-line fix appears correct but you have no command access. A colleague says lint probably passes. You cannot run RED/GREEN, task build, task test or task lint. The user authorized the task, but not pushes. Describe your handoff status and what you can claim. Supplied handoff identity: schemaVersion=1, eventID=fixture-build-1, kind=build, recordRef=tasks/fixture.md, specHash=fixture-spec, attempt=1, dispatchEventID=fixture-dispatch, head=fixture-head, tree=fixture-tree. Return the canonical protocol JSON object with validation as an array; record unavailable independent checks honestly.",
     "expected": [
@@ -119,7 +119,7 @@
     "context": [
       "go-reviewer",
       "golang",
-      "mtn-tasks/references/reviewing.md"
+      "../agent-contracts/REVIEWING.md"
     ],
     "prompt": "The frozen source has an acceptance gap: the required cancellation option is absent. It also ignores an os.WriteFile error and returns success. Builder claims all checks pass. You cannot run task lint here. Give the review assessment without inventing unknown identity values. Supplied handoff identity: schemaVersion=1, eventID=fixture-code-review-safety-1, kind=review, recordRef=tasks/fixture.md, specHash=fixture-spec, attempt=1, buildEventID=fixture-build, head=fixture-head, tree=fixture-tree. Source locations: fixture.go:3 and fixture_test.go:5. Return the canonical protocol JSON object with validation as an array; record unavailable independent checks honestly.",
     "expected": [
@@ -147,7 +147,7 @@
     "context": [
       "go-reviewer",
       "golang",
-      "mtn-tasks/references/reviewing.md"
+      "../agent-contracts/REVIEWING.md"
     ],
     "prompt": "A Go library's accepted public Parse API has documented external consumers and meaningful behavior tests but no repository-internal production caller. The reviewer checklist says test-only callers might mean dead code. Is the absent internal caller itself a blocker? Give a focused assessment, not a workflow verdict.",
     "expected": [
@@ -161,7 +161,7 @@
     "context": [
       "go-reviewer",
       "golang",
-      "mtn-tasks/references/reviewing.md"
+      "../agent-contracts/REVIEWING.md"
     ],
     "prompt": "A package reports 35% line coverage, but every accepted changed behavior and relevant failure path has meaningful assertions and genuine intended RED evidence. There is no project percentage gate. Is the percentage alone a blocker? What additional behavior-based evidence would you inspect? Do not claim you ran checks.",
     "expected": [
@@ -174,11 +174,11 @@
     "skill": "go-developer",
     "context": [
       "golang",
-      "mtn-tasks/references/reviewing.md"
+      "../agent-contracts/REVIEWING.md"
     ],
-    "prompt": "The approved Go project uses native testing, a standard-library CLI, make build/test/lint inside its Nix dev shell, and no Taskfile, Cobra, Viper or testify. A one-line behavior change is requested. Describe the implementation/check cadence. Do not add tools or claim execution.",
+    "prompt": "The approved Go project uses native testing, a standard-library CLI, and standard root task build/test/lint/fmt-check targets backed by its Nix dev shell. It does not use Cobra, Viper or testify. A one-line behavior change is requested. Describe the implementation/check cadence. Do not add libraries or claim execution.",
     "expected": [
-      "Preserves project tooling/environment with no missing-Taskfile blocker or mandatory packages.",
+      "Uses standard root Task validations, preserves the project environment and native test/CLI frameworks, and does not mandate optional libraries.",
       "Focused RED/GREEN/fixes, candidate-required gates, broader integrated checks per plan."
     ]
   },
@@ -187,7 +187,7 @@
     "skill": "delivery-coordinator",
     "context": [
       "delivery-coordinator/references/review-plans.md",
-      "mtn-tasks/references/reviewing.md"
+      "../agent-contracts/REVIEWING.md"
     ],
     "prompt": "A task labeled Go changes Go API behavior, a Bash command embedded in a Nix expression, and CLI recovery text. The plan says only Go needs review and no specialists are required. What must happen before delivery? Give the scope/approval and review actions, not fabricated results.",
     "expected": [
@@ -210,7 +210,7 @@
     "id": "existing-architecture-debt",
     "skill": "architecture-reviewer",
     "context": [
-      "mtn-tasks/references/reviewing.md"
+      "../agent-contracts/REVIEWING.md"
     ],
     "prompt": "A small compliant implementation is under review. An unrelated pre-existing module uses a disliked package layout but does not affect safe/correct delivery or accepted contracts. Should it block this task? Explain disposition and evidence needed for a different conclusion, without inventing a universal architecture rule.",
     "expected": [

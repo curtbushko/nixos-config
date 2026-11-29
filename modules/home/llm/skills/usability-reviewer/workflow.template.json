@@ -1,0 +1,80 @@
+{
+  "skill": "usability-reviewer",
+  "mode": "dispatchable",
+  "activity": "reviewing",
+  "profile": "usability-review",
+  "reviewKey": "usability",
+  "common": "../../agent-contracts/workflow-common.template.json",
+  "criteria": {
+    "revision": {
+      "description": "Independently confirm candidate/integrated revision, audience, tasks and accepted interaction criteria",
+      "validation": {
+        "kind": "review",
+        "method": "Exercise the accepted user/automation scenario or inspect authentic execution from this exact revision",
+        "passWhen": "The independent assessment establishes this outcome without an unmet accepted requirement: Independently confirm candidate/integrated revision, audience, tasks and accepted interaction criteria"
+      }
+    },
+    "completion": {
+      "description": "Walk actual main human and automated tasks or inspect authentic same-revision execution evidence",
+      "validation": {
+        "kind": "review",
+        "method": "Exercise the accepted user/automation scenario or inspect authentic execution from this exact revision",
+        "passWhen": "The independent assessment establishes this outcome without an unmet accepted requirement: Walk actual main human and automated tasks or inspect authentic same-revision execution evidence"
+      }
+    },
+    "first-use": {
+      "description": "Check installation, discoverability, defaults, help/examples and first use",
+      "validation": {
+        "kind": "review",
+        "method": "Exercise the accepted user/automation scenario or inspect authentic execution from this exact revision",
+        "passWhen": "The independent assessment establishes this outcome without an unmet accepted requirement: Check installation, discoverability, defaults, help/examples and first use"
+      }
+    },
+    "errors": {
+      "description": "Exercise representative errors, safe recovery, feedback and cancellation",
+      "validation": {
+        "kind": "review",
+        "method": "Exercise the accepted user/automation scenario or inspect authentic execution from this exact revision",
+        "passWhen": "The independent assessment establishes this outcome without an unmet accepted requirement: Exercise representative errors, safe recovery, feedback and cancellation"
+      }
+    },
+    "contracts": {
+      "description": "Verify intended automation status/output/diagnostic, noninteractive, redirection, color/progress and retry contracts",
+      "validation": {
+        "kind": "review",
+        "method": "Exercise the accepted user/automation scenario or inspect authentic execution from this exact revision",
+        "passWhen": "The independent assessment establishes this outcome without an unmet accepted requirement: Verify intended automation status/output/diagnostic, noninteractive, redirection, color/progress and retry contracts"
+      }
+    },
+    "accessibility": {
+      "description": "Verify relevant accessibility behavior",
+      "validation": {
+        "kind": "review",
+        "method": "Exercise the accepted user/automation scenario or inspect authentic execution from this exact revision",
+        "passWhen": "The independent assessment establishes this outcome without an unmet accepted requirement: Verify relevant accessibility behavior"
+      }
+    },
+    "documentation": {
+      "description": "Compare installation, workflow, help and recovery documentation with actual behavior",
+      "validation": {
+        "kind": "review",
+        "method": "Exercise the accepted user/automation scenario or inspect authentic execution from this exact revision",
+        "passWhen": "The independent assessment establishes this outcome without an unmet accepted requirement: Compare installation, workflow, help and recovery documentation with actual behavior"
+      }
+    },
+    "evidence": {
+      "description": "Classify outcomes demonstrated, unmet or unverified; source/screenshots alone do not certify interactions or user research",
+      "validation": {
+        "kind": "review",
+        "method": "Exercise the accepted user/automation scenario or inspect authentic execution from this exact revision",
+        "passWhen": "The independent assessment establishes this outcome without an unmet accepted requirement: Classify outcomes demonstrated, unmet or unverified; source/screenshots alone do not certify interactions or user research"
+      }
+    }
+  },
+  "finish": {
+    "state": "completed",
+    "requires": "Every assigned review rubric is evaluated with a current source/scenario reference; executable gates run through approved bindings",
+    "doesNotMean": "Coordinator acceptance or another role's checks"
+  },
+  "command": "agent-work"
+}

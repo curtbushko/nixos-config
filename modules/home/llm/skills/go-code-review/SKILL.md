@@ -3,12 +3,11 @@ name: go-code-review
 description: Use when an existing Go review request names go-code-review or needs its mistake-pattern references.
 ---
 
-# Go Review Knowledge Compatibility Entry
+# Compatibility Alias
 
-For a dispatched implementation review, follow `go-code-reviewer` and its
-`mtn-tasks` handoff. Do not issue a second review from this compatibility name.
+Resolve this name to [go-code-reviewer](../go-code-reviewer/SKILL.md) and its canonical workflow.
+The local [template declaration](workflow.template.json) records that relationship;
+it does not define another result format, review scope or execution.
 
-For standalone Go questions, consult [mistake patterns](knowledge-base.md) and
-[production patterns](real-world-patterns.md) as needed. Give evidence-based
-findings; do not imply a workflow APPROVED verdict without the exact task,
-revision and required independent checks.
+Use the canonical skill for new dispatches. Do not run a second reviewer or copy
+workflow fields. Historical knowledge references remain reference material only.

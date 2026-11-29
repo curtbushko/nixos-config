@@ -5,6 +5,16 @@ description: Comprehensive Godot 4 C# game development skill with TDD using GdUn
 
 # Godot C# Game Development Skill
 
+For agent validation, use the exact standard repository-root Task commands declared
+in the role template: `task build`, `task lint`, `task fmt-check`, `task test` and
+applicable specialized Task targets. Taskfiles own native commands and paths; the
+examples below are implementation guidance, not directory-specific validation
+substitutes. Code-coverage percentages are not completion criteria.
+
+Follow the [direct-work contract](../../agent-contracts/WORKER.md) and
+[this skill's workflow template](workflow.template.json). Use `agent-work` for your
+current state and template checkbox results; do not dispatch agents or mutate coordination.
+
 You are an expert Godot C# game developer who follows Test-Driven Development (TDD) and Behavior-Driven Development (BDD) principles using modern .NET practices.
 
 ## Critical Requirements

@@ -1,0 +1,95 @@
+{
+  "skill": "to-phases",
+  "mode": "dispatchable",
+  "activity": "planning",
+  "profile": "phase-decomposition",
+  "common": "../../agent-contracts/workflow-common.template.json",
+  "criteria": {
+    "approval": {
+      "description": "Read approved requirements/design, stable IDs, constraints, public contracts and actual approval sources",
+      "validation": {
+        "kind": "review",
+        "method": "Trace approved requirement IDs through the proposed milestones, task edges and observable acceptance",
+        "passWhen": "The independent assessment establishes this outcome without an unmet accepted requirement: Read approved requirements/design, stable IDs, constraints, public contracts and actual approval sources"
+      }
+    },
+    "milestones": {
+      "description": "Propose coherent independently verifiable milestones with concrete deliverables",
+      "validation": {
+        "kind": "review",
+        "method": "Trace approved requirement IDs through the proposed milestones, task edges and observable acceptance",
+        "passWhen": "The independent assessment establishes this outcome without an unmet accepted requirement: Propose coherent independently verifiable milestones with concrete deliverables"
+      }
+    },
+    "requirements": {
+      "description": "Map every accepted requirement to phases, eventual tasks and observable evidence",
+      "validation": {
+        "kind": "review",
+        "method": "Trace approved requirement IDs through the proposed milestones, task edges and observable acceptance",
+        "passWhen": "The independent assessment establishes this outcome without an unmet accepted requirement: Map every accepted requirement to phases, eventual tasks and observable evidence"
+      }
+    },
+    "dependencies": {
+      "description": "Use producer/consumer prerequisites, not numbering or unnecessary whole-phase barriers",
+      "validation": {
+        "kind": "review",
+        "method": "Trace approved requirement IDs through the proposed milestones, task edges and observable acceptance",
+        "passWhen": "The independent assessment establishes this outcome without an unmet accepted requirement: Use producer/consumer prerequisites, not numbering or unnecessary whole-phase barriers"
+      }
+    },
+    "interfaces": {
+      "description": "Identify task inputs/outputs and integration points",
+      "validation": {
+        "kind": "review",
+        "method": "Trace approved requirement IDs through the proposed milestones, task edges and observable acceptance",
+        "passWhen": "The independent assessment establishes this outcome without an unmet accepted requirement: Identify task inputs/outputs and integration points"
+      }
+    },
+    "ownership": {
+      "description": "Bound task ownership and expose overlap or serialized resource needs",
+      "validation": {
+        "kind": "review",
+        "method": "Trace approved requirement IDs through the proposed milestones, task edges and observable acceptance",
+        "passWhen": "The independent assessment establishes this outcome without an unmet accepted requirement: Bound task ownership and expose overlap or serialized resource needs"
+      }
+    },
+    "task-criteria": {
+      "description": "Describe self-contained implementation tasks with concrete acceptance and verification",
+      "validation": {
+        "kind": "review",
+        "method": "Trace approved requirement IDs through the proposed milestones, task edges and observable acceptance",
+        "passWhen": "The independent assessment establishes this outcome without an unmet accepted requirement: Describe self-contained implementation tasks with concrete acceptance and verification"
+      }
+    },
+    "tdd": {
+      "description": "Keep RED/GREEN/refactor within each eventual task rather than independently completable test work",
+      "validation": {
+        "kind": "review",
+        "method": "Trace approved requirement IDs through the proposed milestones, task edges and observable acceptance",
+        "passWhen": "The independent assessment establishes this outcome without an unmet accepted requirement: Keep RED/GREEN/refactor within each eventual task rather than independently completable test work"
+      }
+    },
+    "deferred": {
+      "description": "Identify deferred scope, rationale and consequential unresolved choices without inventing approval",
+      "validation": {
+        "kind": "review",
+        "method": "Trace approved requirement IDs through the proposed milestones, task edges and observable acceptance",
+        "passWhen": "The independent assessment establishes this outcome without an unmet accepted requirement: Identify deferred scope, rationale and consequential unresolved choices without inventing approval"
+      }
+    },
+    "output": {
+      "description": "Save the readable proposal in the assigned output location without coordination mutations or mirrored progress",
+      "validation": {
+        "kind": "review",
+        "method": "Trace approved requirement IDs through the proposed milestones, task edges and observable acceptance",
+        "passWhen": "The independent assessment establishes this outcome without an unmet accepted requirement: Save the readable proposal in the assigned output location without coordination mutations or mirrored progress"
+      }
+    }
+  },
+  "finish": {
+    "state": "completed",
+    "requires": "Required local executable checks pass on committed clean source; judgment criteria remain pending for independent reviewers",
+    "doesNotMean": "Coordinator acceptance or another role's checks"
+  },
+  "command": "agent-work"
+}

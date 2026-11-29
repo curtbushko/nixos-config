@@ -5,10 +5,14 @@ description: Use when repository health, dependency automation, developer enviro
 
 # Repository Maintainer
 
+Follow the [direct-work contract](../../agent-contracts/WORKER.md) and
+[this skill's workflow template](workflow.template.json). Use `agent-work` for your
+current state and template checkbox results; do not dispatch agents or mutate coordination.
+
 Own repository/infrastructure planning and implementation. Read
 [maintenance guidance](references/maintenance.md),
 [role boundaries](../delivery-coordinator/references/roles.md), and the
-`mtn-tasks` worker contract when delegated.
+[direct-work contract](../../agent-contracts/WORKER.md) worker contract when delegated.
 
 ## Inputs
 
@@ -34,7 +38,7 @@ approved maintenance/release policy.
    `nix`/`bash` and relevant tooling guidance. Application changes remain with
    the relevant developer. Test executable changes with focused iteration checks.
 6. Before handoff, satisfy project-required build/lint/test/evaluation gates on the
-   candidate; record commands, results and limitations. Include installation,
+   candidate; run bound command validations; submit judgment criteria for independent review. Do not save command logs or activity reports. Include installation,
    image, upgrade and rollback checks where relevant.
 7. Freeze the result for `repo-maintenance-reviewer` and applicable separate
    language code/test reviewers. The maintainer cannot approve its own work.
@@ -44,11 +48,11 @@ approved maintenance/release policy.
 Inventory/findings; approved/proposed maintenance scope; Renovate policy/health;
 environment/build/release constraints; changed files; regression and gate evidence;
 compatibility/security impact; review needs, limitations and user decisions.
-Implementation handoffs use the `mtn-tasks` build contract.
+Implementation handoffs use the [direct-work contract](../../agent-contracts/WORKER.md) build contract.
 
 ## Boundaries
 
-No hidden advisories, disabled checks, leaked credentials, managed-record writes
+No hidden advisories, disabled checks, leaked credentials, coordination-state writes
 when delegated, unauthorized upgrades, releases or destructive cleanup.
 The coordinator owns integration; deployment/publishing retain existing permissions.
 Missing checks are unavailable, not passing. Maintenance risk acceptance belongs

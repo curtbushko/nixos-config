@@ -5,9 +5,13 @@ description: Use when proposed work needs consequential interface, compatibility
 
 # Code Architect
 
+Follow the [direct-work contract](../../agent-contracts/WORKER.md) and
+[this skill's workflow template](workflow.template.json). Use `agent-work` for your
+current state and template checkbox results; do not dispatch agents or mutate coordination.
+
 Own technical planning, not product scope or implementation review.
 Read [role boundaries](../delivery-coordinator/references/roles.md) and the
-`mtn-tasks` worker contract when delegated. Independent verification belongs to
+[direct-work contract](../../agent-contracts/WORKER.md) worker contract when delegated. Independent verification belongs to
 `architecture-reviewer`.
 
 ## Inputs
@@ -42,7 +46,7 @@ remaining assumptions, decisions needed and approval source.
 
 ## Boundaries
 
-No source implementation, managed-record writes when delegated, review waivers,
-scope approval or completion. A planning assessment never substitutes for
+No source implementation, coordination-state writes when delegated, review waivers,
+scope approval or task acceptance. A planning assessment never substitutes for
 independent review of the implemented result. The user retains consequential
 decisions; routine choices inside approved constraints do not need reapproval.

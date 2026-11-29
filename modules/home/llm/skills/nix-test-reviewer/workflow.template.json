@@ -1,0 +1,96 @@
+{
+  "skill": "nix-test-reviewer",
+  "mode": "dispatchable",
+  "activity": "reviewing",
+  "profile": "nix-test-review",
+  "reviewKey": "nix:test",
+  "common": "../../agent-contracts/workflow-common.template.json",
+  "criteria": {
+    "revision": {
+      "description": "Independently confirm frozen identity and assigned test-review scope",
+      "validation": {
+        "kind": "review",
+        "method": "Independently trace the affected source and named tests or execution scenarios against the accepted contract",
+        "passWhen": "The independent assessment establishes this outcome without an unmet accepted requirement: Independently confirm frozen identity and assigned test-review scope"
+      }
+    },
+    "requirements": {
+      "description": "Map accepted behavior to named tests and observable assertions",
+      "validation": {
+        "kind": "review",
+        "method": "Independently trace the affected source and named tests or execution scenarios against the accepted contract",
+        "passWhen": "The independent assessment establishes this outcome without an unmet accepted requirement: Map accepted behavior to named tests and observable assertions"
+      }
+    },
+    "regressions": {
+      "description": "Verify intended failure detection with genuine RED, pre-fix replay or authorized targeted faults",
+      "validation": {
+        "kind": "review",
+        "method": "Independently trace the affected source and named tests or execution scenarios against the accepted contract",
+        "passWhen": "The independent assessment establishes this outcome without an unmet accepted requirement: Verify intended failure detection with genuine RED, pre-fix replay or authorized targeted faults"
+      }
+    },
+    "evaluation": {
+      "description": "Check evaluation behavior separately from parse and formatting results",
+      "validation": {
+        "kind": "command",
+        "optional": false,
+        "command": "task check"
+      }
+    },
+    "build": {
+      "description": "Assess required derivation builds separately from evaluation",
+      "validation": {
+        "kind": "command",
+        "optional": true,
+        "command": "task build"
+      }
+    },
+    "runtime": {
+      "description": "Verify relevant package, image or environment runtime behavior without inferring it from a build",
+      "validation": {
+        "kind": "command",
+        "optional": true,
+        "command": "task test:runtime"
+      }
+    },
+    "option-cases": {
+      "description": "Assess enable, disable and default option cases",
+      "validation": {
+        "kind": "review",
+        "method": "Independently trace the affected source and named tests or execution scenarios against the accepted contract",
+        "passWhen": "The independent assessment establishes this outcome without an unmet accepted requirement: Assess enable, disable and default option cases"
+      }
+    },
+    "platforms": {
+      "description": "Assess supported platform cases and identify unavailable platform evidence",
+      "validation": {
+        "kind": "review",
+        "method": "Independently trace the affected source and named tests or execution scenarios against the accepted contract",
+        "passWhen": "The independent assessment establishes this outcome without an unmet accepted requirement: Assess supported platform cases and identify unavailable platform evidence"
+      }
+    },
+    "fallbacks": {
+      "description": "Verify required impurity and user-local-file fallback behavior",
+      "validation": {
+        "kind": "review",
+        "method": "Independently trace the affected source and named tests or execution scenarios against the accepted contract",
+        "passWhen": "The independent assessment establishes this outcome without an unmet accepted requirement: Verify required impurity and user-local-file fallback behavior"
+      }
+    },
+    "focused-tests": {
+      "description": "Independently run narrow relevant safe tests within budget; activation and secrets are not implicit permissions",
+      "validation": {
+        "kind": "command",
+        "optional": false,
+        "command": "task test"
+      }
+    }
+  },
+  "finish": {
+    "state": "completed",
+    "requires": "Every assigned review rubric is evaluated with a current source/scenario reference; executable gates run through approved bindings",
+    "doesNotMean": "Coordinator acceptance or another role's checks"
+  },
+  "command": "agent-work"
+}

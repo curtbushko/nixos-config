@@ -1,0 +1,28 @@
+{
+  "owner": "skill",
+  "fields": {
+    "runID": null,
+    "recordRef": null,
+    "skill": null,
+    "state": "pending",
+    "stage": null,
+    "criteria": {},
+    "issue": null,
+    "revision": null
+  },
+  "generatedFields": ["runID", "recordRef", "skill"],
+  "states": ["pending", "in-progress", "blocked", "completed", "failed", "cancelled"],
+  "criteria": {
+    "source": "Assigned skill validation definitions plus independent producing-skill/task acceptance rubrics",
+    "values": [null, false, true, "not-applicable"],
+    "meaning": "Unchecked or unverified; unmet; validated; explicitly inapplicable optional command",
+    "binding": "Current committed source, immutable assignment/template and exact approved command or independent assessment reason",
+    "update": "Replace the current checkbox, never append a report"
+  },
+  "completion": {
+    "builder": "Clean committed source submitted after required local executable validations; judgment criteria remain pending for independent review",
+    "reviewer": "Every own, producing-skill and task criterion evaluated; approval requires true or explicitly bound optional-command inapplicability",
+    "coordinator": "Required current builder, independent review and integration checks pass"
+  },
+  "retention": "Current state and template checkbox results only; no agent activity history"
+}

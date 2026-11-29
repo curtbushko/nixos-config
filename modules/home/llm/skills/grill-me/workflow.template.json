@@ -1,0 +1,71 @@
+{
+  "skill": "grill-me",
+  "mode": "dispatchable",
+  "activity": "discovery",
+  "profile": "design-interview",
+  "common": "../../agent-contracts/workflow-common.template.json",
+  "criteria": {
+    "branches": {
+      "description": "Map major technical, process, tradeoff and assumption branches",
+      "validation": {
+        "kind": "review",
+        "method": "Compare the delivered source or requested artifact with the accepted brief and the referenced skill requirement",
+        "passWhen": "The independent assessment establishes this outcome without an unmet accepted requirement: Map major technical, process, tradeoff and assumption branches"
+      }
+    },
+    "code-exploration": {
+      "description": "Inspect the codebase before asking questions it can answer",
+      "validation": {
+        "kind": "review",
+        "method": "Compare the delivered source or requested artifact with the accepted brief and the referenced skill requirement",
+        "passWhen": "The independent assessment establishes this outcome without an unmet accepted requirement: Inspect the codebase before asking questions it can answer"
+      }
+    },
+    "one-question": {
+      "description": "Ask one question at a time and wait for the user's answer",
+      "validation": {
+        "kind": "review",
+        "method": "Compare the delivered source or requested artifact with the accepted brief and the referenced skill requirement",
+        "passWhen": "The independent assessment establishes this outcome without an unmet accepted requirement: Ask one question at a time and wait for the user's answer"
+      }
+    },
+    "recommendations": {
+      "description": "Include a reasoned recommended answer with each question",
+      "validation": {
+        "kind": "review",
+        "method": "Compare the delivered source or requested artifact with the accepted brief and the referenced skill requirement",
+        "passWhen": "The independent assessment establishes this outcome without an unmet accepted requirement: Include a reasoned recommended answer with each question"
+      }
+    },
+    "dependencies": {
+      "description": "Resolve foundational dependencies before dependent choices",
+      "validation": {
+        "kind": "review",
+        "method": "Compare the delivered source or requested artifact with the accepted brief and the referenced skill requirement",
+        "passWhen": "The independent assessment establishes this outcome without an unmet accepted requirement: Resolve foundational dependencies before dependent choices"
+      }
+    },
+    "assumptions": {
+      "description": "Expose relevant edge cases, feasibility, failure and scale assumptions",
+      "validation": {
+        "kind": "review",
+        "method": "Compare the delivered source or requested artifact with the accepted brief and the referenced skill requirement",
+        "passWhen": "The independent assessment establishes this outcome without an unmet accepted requirement: Expose relevant edge cases, feasibility, failure and scale assumptions"
+      }
+    },
+    "agreement": {
+      "description": "Distinguish explicit agreement from recommendations; if stopped, identify unexplored critical decisions",
+      "validation": {
+        "kind": "review",
+        "method": "Compare the delivered source or requested artifact with the accepted brief and the referenced skill requirement",
+        "passWhen": "The independent assessment establishes this outcome without an unmet accepted requirement: Distinguish explicit agreement from recommendations; if stopped, identify unexplored critical decisions"
+      }
+    }
+  },
+  "finish": {
+    "state": "completed",
+    "requires": "Required local executable checks pass on committed clean source; judgment criteria remain pending for independent reviewers",
+    "doesNotMean": "Coordinator acceptance or another role's checks"
+  },
+  "command": "agent-work"
+}

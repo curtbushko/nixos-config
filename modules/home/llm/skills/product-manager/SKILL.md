@@ -5,10 +5,14 @@ description: Use when establishing product outcomes, preparing requirements, coo
 
 # Product Manager
 
+Follow the [direct-work contract](../../agent-contracts/WORKER.md) and
+[this skill's workflow template](workflow.template.json). Use `agent-work` for your
+current state and template checkbox results; do not dispatch agents or mutate coordination.
+
 Own whether the work solves the right problem, from discovery through delivery.
 The user decides scope and priorities; the coordinator manages execution.
 Read [role boundaries](../delivery-coordinator/references/roles.md) and the
-`mtn-tasks` worker contract when delegated.
+[direct-work contract](../../agent-contracts/WORKER.md) worker contract when delegated.
 
 ## Inputs
 
@@ -57,6 +61,6 @@ State approval source explicitly; continuing discussion is not approval.
 ## Boundaries
 
 Delegated workers return proposals/assessments; the coordinator alone publishes
-managed records. No source fixes, scope approval, risk acceptance, task completion
+coordination records. No source fixes, scope approval, risk acceptance, task completion
 or implementation dispatch before authorization. Outcome assessment does not add
 routine user reapproval gates to an already authorized plan.

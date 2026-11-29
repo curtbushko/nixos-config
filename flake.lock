@@ -779,26 +779,6 @@
         "type": "github"
       }
     },
-    "mtn": {
-      "inputs": {
-        "nixpkgs": [
-          "nixpkgs"
-        ]
-      },
-      "locked": {
-        "lastModified": 1793276082,
-        "narHash": "sha256-hRDq9pwf4uBBDJjn12o9Z3zsn3Iz6FP8OCn9b7e2nIA=",
-        "owner": "curtbushko",
-        "repo": "mdbase-tasknotes",
-        "rev": "48ee3994bdad87ab93543b98c37a7c2c27532aa5",
-        "type": "github"
-      },
-      "original": {
-        "owner": "curtbushko",
-        "repo": "mdbase-tasknotes",
-        "type": "github"
-      }
-    },
     "naersk": {
       "inputs": {
         "fenix": "fenix",
@@ -1300,7 +1280,6 @@
         "hunk": "hunk",
         "leaf": "leaf",
         "minecraft-servers": "minecraft-servers",
-        "mtn": "mtn",
         "neovim": "neovim",
         "niri": "niri",
         "nixpkgs": "nixpkgs_4",

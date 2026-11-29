@@ -1,0 +1,13 @@
+{
+  "owner": "supervising parent",
+  "fields": {
+    "runID": null,
+    "pid": null,
+    "startIdentity": null,
+    "processState": "unlaunched",
+    "exitCode": null
+  },
+  "processStates": ["unlaunched", "starting", "running", "exited", "unknown"],
+  "retention": "Current process identity and observation only; no logs, transcripts or activity history",
+  "dispatcherBoundary": "The dispatcher stores and observes only its current coordinator, never children or counts"
+}

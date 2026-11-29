@@ -1,0 +1,95 @@
+{
+  "skill": "skill-creation",
+  "mode": "dispatchable",
+  "activity": "authoring",
+  "profile": "skill-authoring",
+  "common": "../../agent-contracts/workflow-common.template.json",
+  "criteria": {
+    "role": {
+      "description": "Identify role, inputs, owned decisions, procedure and output; separate accountability from language references",
+      "validation": {
+        "kind": "review",
+        "method": "Inspect the delivered skill and actual evaluation limits against the authoring contract",
+        "passWhen": "The independent assessment establishes this outcome without an unmet accepted requirement: Identify role, inputs, owned decisions, procedure and output; separate accountability from language references"
+      }
+    },
+    "trigger": {
+      "description": "Describe when to load the skill with a Use when discovery description",
+      "validation": {
+        "kind": "review",
+        "method": "Inspect the delivered skill and actual evaluation limits against the authoring contract",
+        "passWhen": "The independent assessment establishes this outcome without an unmet accepted requirement: Describe when to load the skill with a Use when discovery description"
+      }
+    },
+    "boundaries": {
+      "description": "Preserve user authority, role boundaries and repository safety rules",
+      "validation": {
+        "kind": "review",
+        "method": "Inspect the delivered skill and actual evaluation limits against the authoring contract",
+        "passWhen": "The independent assessment establishes this outcome without an unmet accepted requirement: Preserve user authority, role boundaries and repository safety rules"
+      }
+    },
+    "word-budget": {
+      "description": "Keep role SKILL.md under 500 words and move substantial detail to references",
+      "validation": {
+        "kind": "command",
+        "optional": false,
+        "command": "task lint"
+      }
+    },
+    "references": {
+      "description": "Check links and retain critical authority/completion rules in the main entry",
+      "validation": {
+        "kind": "command",
+        "optional": false,
+        "command": "task lint"
+      }
+    },
+    "contracts": {
+      "description": "Run the established contracts_test.sh structure checks and inspect source diffs",
+      "validation": {
+        "kind": "command",
+        "optional": false,
+        "command": "task lint"
+      }
+    },
+    "baseline": {
+      "description": "For behavioral changes, assess an unchanged/no-guidance baseline before edits or explicitly identify unavailable evaluation",
+      "validation": {
+        "kind": "review",
+        "method": "Inspect the delivered skill and actual evaluation limits against the authoring contract",
+        "passWhen": "The independent assessment establishes this outcome without an unmet accepted requirement: For behavioral changes, assess an unchanged/no-guidance baseline before edits or explicitly identify unavailable evaluation"
+      }
+    },
+    "behavioral-evaluation": {
+      "description": "For behavioral claims, compare same-scenario candidate runs in fresh contexts; static checks do not prove compliance",
+      "validation": {
+        "kind": "review",
+        "method": "Inspect the delivered skill and actual evaluation limits against the authoring contract",
+        "passWhen": "The independent assessment establishes this outcome without an unmet accepted requirement: For behavioral claims, compare same-scenario candidate runs in fresh contexts; static checks do not prove compliance"
+      }
+    },
+    "limitations": {
+      "description": "Report observed results and unresolved failures honestly without saving agent histories or fictional passes",
+      "validation": {
+        "kind": "review",
+        "method": "Inspect the delivered skill and actual evaluation limits against the authoring contract",
+        "passWhen": "The independent assessment establishes this outcome without an unmet accepted requirement: Report observed results and unresolved failures honestly without saving agent histories or fictional passes"
+      }
+    },
+    "deployment": {
+      "description": "Distinguish canonical-source edits from deployed or already loaded agent behavior",
+      "validation": {
+        "kind": "review",
+        "method": "Inspect the delivered skill and actual evaluation limits against the authoring contract",
+        "passWhen": "The independent assessment establishes this outcome without an unmet accepted requirement: Distinguish canonical-source edits from deployed or already loaded agent behavior"
+      }
+    }
+  },
+  "finish": {
+    "state": "completed",
+    "requires": "Required local executable checks pass on committed clean source; judgment criteria remain pending for independent reviewers",
+    "doesNotMean": "Coordinator acceptance or another role's checks"
+  },
+  "command": "agent-work"
+}

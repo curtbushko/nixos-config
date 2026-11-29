@@ -174,7 +174,8 @@
         });
 
         # Pi consumes the exact canonical skill tree used by Claude and Codex.
-        ".pi/agent/skills".source = ../skills;
+        ".pi/agent/skills".source = "${import ../agent-contracts/resources.nix {inherit pkgs;}}/skills";
+        ".pi/agent/agent-contracts".source = "${import ../agent-contracts/resources.nix {inherit pkgs;}}/agent-contracts";
 
         # Custom theme using flair/stylix colors (base16 scheme)
         # Pi requires ALL 51 color tokens to be defined

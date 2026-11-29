@@ -1,0 +1,79 @@
+{
+  "skill": "product-manager",
+  "mode": "dispatchable",
+  "activity": "discovery",
+  "profile": "product-outcomes",
+  "common": "../../agent-contracts/workflow-common.template.json",
+  "criteria": {
+    "requirements": {
+      "description": "Preserve accepted requirements, scope, stable IDs and actual approval sources",
+      "validation": {
+        "kind": "review",
+        "method": "Compare the delivered source or requested artifact with the accepted brief and the referenced skill requirement",
+        "passWhen": "The independent assessment establishes this outcome without an unmet accepted requirement: Preserve accepted requirements, scope, stable IDs and actual approval sources"
+      }
+    },
+    "audience": {
+      "description": "Identify users, tasks, current difficulty, desired outcomes, goals and non-goals",
+      "validation": {
+        "kind": "review",
+        "method": "Compare the delivered source or requested artifact with the accepted brief and the referenced skill requirement",
+        "passWhen": "The independent assessment establishes this outcome without an unmet accepted requirement: Identify users, tasks, current difficulty, desired outcomes, goals and non-goals"
+      }
+    },
+    "usability-brief": {
+      "description": "Supply user experience, environment, accessibility constraints and existing conventions",
+      "validation": {
+        "kind": "review",
+        "method": "Compare the delivered source or requested artifact with the accepted brief and the referenced skill requirement",
+        "passWhen": "The independent assessment establishes this outcome without an unmet accepted requirement: Supply user experience, environment, accessibility constraints and existing conventions"
+      }
+    },
+    "priorities": {
+      "description": "Map prioritized requirements to observable acceptance, including relevant failure/recovery scenarios",
+      "validation": {
+        "kind": "review",
+        "method": "Compare the delivered source or requested artifact with the accepted brief and the referenced skill requirement",
+        "passWhen": "The independent assessment establishes this outcome without an unmet accepted requirement: Map prioritized requirements to observable acceptance, including relevant failure/recovery scenarios"
+      }
+    },
+    "specialists": {
+      "description": "Consolidate relevant architecture, security, usability and maintenance input without silently discarding risks",
+      "validation": {
+        "kind": "review",
+        "method": "Compare the delivered source or requested artifact with the accepted brief and the referenced skill requirement",
+        "passWhen": "The independent assessment establishes this outcome without an unmet accepted requirement: Consolidate relevant architecture, security, usability and maintenance input without silently discarding risks"
+      }
+    },
+    "decisions": {
+      "description": "Keep facts, assumptions and proposals distinct; request decisions only for new evidence or consequential unanswered choices",
+      "validation": {
+        "kind": "review",
+        "method": "Compare the delivered source or requested artifact with the accepted brief and the referenced skill requirement",
+        "passWhen": "The independent assessment establishes this outcome without an unmet accepted requirement: Keep facts, assumptions and proposals distinct; request decisions only for new evidence or consequential unanswered choices"
+      }
+    },
+    "outcomes": {
+      "description": "For delivery assessment, compare each accepted scenario with actual integrated-revision execution or suitable end-to-end evidence",
+      "validation": {
+        "kind": "review",
+        "method": "Compare the delivered source or requested artifact with the accepted brief and the referenced skill requirement",
+        "passWhen": "The independent assessment establishes this outcome without an unmet accepted requirement: For delivery assessment, compare each accepted scenario with actual integrated-revision execution or suitable end-to-end evidence"
+      }
+    },
+    "limitations": {
+      "description": "Label outcomes demonstrated, unmet or unverified; do not treat code approval as outcome evidence or waive technical blockers",
+      "validation": {
+        "kind": "review",
+        "method": "Compare the delivered source or requested artifact with the accepted brief and the referenced skill requirement",
+        "passWhen": "The independent assessment establishes this outcome without an unmet accepted requirement: Label outcomes demonstrated, unmet or unverified; do not treat code approval as outcome evidence or waive technical blockers"
+      }
+    }
+  },
+  "finish": {
+    "state": "completed",
+    "requires": "Required local executable checks pass on committed clean source; judgment criteria remain pending for independent reviewers",
+    "doesNotMean": "Coordinator acceptance or another role's checks"
+  },
+  "command": "agent-work"
+}

@@ -5,6 +5,12 @@ description: Comprehensive Nix best practices for flakes, NixOS, home-manager, n
 
 # Nix Best Practices Skill
 
+For agent validation, use the exact standard repository-root Task commands declared
+in the role template: `task build`, `task lint`, `task fmt-check`, `task test` and
+applicable specialized Task targets. Taskfiles own native commands and paths; the
+examples below are implementation guidance, not directory-specific validation
+substitutes. Code-coverage percentages are not completion criteria.
+
 This skill provides best practices and patterns for working with Nix, including flakes, NixOS, home-manager, nix-darwin, and development environments.
 
 ## Quick Reference
@@ -73,7 +79,7 @@ environment.systemPackages = let p = pkgs; in [ p.git p.vim p.wget ];
 
 ## Agent Environment and Disk Budget
 
-For multi-agent work, follow `mtn-tasks` resource/environment lifecycle guidance.
+For delegated work, follow the [shared resource contract](../../agent-contracts/WORKER.md).
 Reuse the approved pinned dev shell; do not create persistent per-agent/per-attempt
 profiles or copy nix-direnv/devenv roots into worktrees. Check repository and Nix-store
 free space before preparation/builds, and stop new heavy work on disk pressure.

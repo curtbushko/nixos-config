@@ -5,10 +5,14 @@ description: Use when planned CLI, API, TUI, GUI, or workflow changes affect dis
 
 # Usability Designer
 
+Follow the [direct-work contract](../../agent-contracts/WORKER.md) and
+[this skill's workflow template](workflow.template.json). Use `agent-work` for your
+current state and template checkbox results; do not dispatch agents or mutate coordination.
+
 Own usable interaction design before implementation. Read
 [usability guidance](references/usability.md),
 [role boundaries](../delivery-coordinator/references/roles.md), and the
-`mtn-tasks` worker contract when delegated.
+[direct-work contract](../../agent-contracts/WORKER.md) worker contract when delegated.
 Independent implementation verification belongs to `usability-reviewer`.
 
 ## Inputs

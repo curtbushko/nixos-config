@@ -5,7 +5,11 @@ description: Use when independently assessing whether a Go task's tests detect m
 
 # Go Test Reviewer
 
-Read `go-reviewer`, the `mtn-tasks` worker contract, `golang`, and relevant portions of
+Follow the [direct-work contract](../../agent-contracts/WORKER.md) and
+[this skill's workflow template](workflow.template.json). Use `agent-work` for your
+current state and template checkbox results; do not dispatch agents or mutate coordination.
+
+Read `go-reviewer`, the [direct-work contract](../../agent-contracts/WORKER.md) worker contract, `golang`, and relevant portions of
 [TDD guidance](../golang/references/tdd-workflow.md) and
 [contract testing](../golang/references/contract-testing.md).
 
@@ -40,12 +44,16 @@ The developer writes the tests. The code reviewer owns implementation correctnes
 
 ## Output
 
-Return a protocol review payload with assigned `reviewer: go:test`: REQ-to-test/assertion map;
+Return typed review evidence for assigned scope `go:test`: REQ-to-test/assertion map;
 plausible-regression evidence; actual commands/results; stable blocking findings;
 nonblocking suggestions; limitations; verdict.
+Use `agent-work criteria`: execute command validations with `run-check`; assess review
+rubrics with `check --result pass|fail|unverified --note TEXT`, then `finish`.
+Include a concise source/scenario reference and observed result; do not construct JSON.
+Retain only current template checkbox results and the current blocking reason. Do not save activity logs, transcripts, past reports or action histories.
 
-Untested behavior matters more than coverage percentages; honor explicit project
-coverage gates but invent no universal threshold. Use shared contract suites only
+Code-coverage percentages are not criteria. Validate observable behavior and
+intended regression detection. Use shared contract suites only
 for real consistency promises; ordinary tests may already prove behavior. Validate
 real database/filesystem/service semantics with suitable integration checks when
 correctness depends on them, rather than mocks alone. Do not create interfaces,

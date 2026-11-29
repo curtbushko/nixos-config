@@ -1,0 +1,104 @@
+{
+  "skill": "repo-maintenance-reviewer",
+  "mode": "dispatchable",
+  "activity": "reviewing",
+  "profile": "repository-maintenance-review",
+  "reviewKey": "maintenance",
+  "common": "../../agent-contracts/workflow-common.template.json",
+  "criteria": {
+    "revision": {
+      "description": "Independently confirm revision, approved scope, platforms, review key and budget",
+      "validation": {
+        "kind": "review",
+        "method": "Independently trace the affected source and named tests or execution scenarios against the accepted contract",
+        "passWhen": "The independent assessment establishes this outcome without an unmet accepted requirement: Independently confirm revision, approved scope, platforms, review key and budget"
+      }
+    },
+    "configuration": {
+      "description": "Map accepted constraints to actual repository configuration and artifacts",
+      "validation": {
+        "kind": "review",
+        "method": "Independently trace the affected source and named tests or execution scenarios against the accepted contract",
+        "passWhen": "The independent assessment establishes this outcome without an unmet accepted requirement: Map accepted constraints to actual repository configuration and artifacts"
+      }
+    },
+    "renovate": {
+      "description": "Assess affected Renovate scope, cadence, supported managers, advisory sources, credentials and bounded PR/update-health policy",
+      "validation": {
+        "kind": "review",
+        "method": "Independently trace the affected source and named tests or execution scenarios against the accepted contract",
+        "passWhen": "The independent assessment establishes this outcome without an unmet accepted requirement: Assess affected Renovate scope, cadence, supported managers, advisory sources, credentials and bounded PR/update-health policy"
+      }
+    },
+    "advisories": {
+      "description": "Verify advisory applicability and remediation evidence where relevant, not merely a newer version",
+      "validation": {
+        "kind": "review",
+        "method": "Independently trace the affected source and named tests or execution scenarios against the accepted contract",
+        "passWhen": "The independent assessment establishes this outcome without an unmet accepted requirement: Verify advisory applicability and remediation evidence where relevant, not merely a newer version"
+      }
+    },
+    "compatibility": {
+      "description": "Verify compatibility, lockfile consistency, required checks and documented exceptions",
+      "validation": {
+        "kind": "review",
+        "method": "Independently trace the affected source and named tests or execution scenarios against the accepted contract",
+        "passWhen": "The independent assessment establishes this outcome without an unmet accepted requirement: Verify compatibility, lockfile consistency, required checks and documented exceptions"
+      }
+    },
+    "reproducibility": {
+      "description": "Verify pinned developer environments, tools, CI, packaging and supported platforms",
+      "validation": {
+        "kind": "review",
+        "method": "Independently trace the affected source and named tests or execution scenarios against the accepted contract",
+        "passWhen": "The independent assessment establishes this outcome without an unmet accepted requirement: Verify pinned developer environments, tools, CI, packaging and supported platforms"
+      }
+    },
+    "evaluation": {
+      "description": "Examine actual relevant evaluation evidence separately from formatting",
+      "validation": {
+        "kind": "command",
+        "optional": true,
+        "command": "task check"
+      }
+    },
+    "build": {
+      "description": "Examine actual relevant tool/image/build evidence without treating formatting as proof",
+      "validation": {
+        "kind": "command",
+        "optional": true,
+        "command": "task build"
+      }
+    },
+    "artifacts": {
+      "description": "Assess affected installation, upgrade and rollback behavior",
+      "validation": {
+        "kind": "review",
+        "method": "Independently trace the affected source and named tests or execution scenarios against the accepted contract",
+        "passWhen": "The independent assessment establishes this outcome without an unmet accepted requirement: Assess affected installation, upgrade and rollback behavior"
+      }
+    },
+    "safe-checks": {
+      "description": "Independently perform relevant safe checks within budget; language code/test judgments remain separate",
+      "validation": {
+        "kind": "command",
+        "optional": false,
+        "command": "task check"
+      }
+    },
+    "preservation": {
+      "description": "Preserve frozen source, secrets, risk-acceptance, activation, publication and cleanup boundaries",
+      "validation": {
+        "kind": "review",
+        "method": "Independently trace the affected source and named tests or execution scenarios against the accepted contract",
+        "passWhen": "The independent assessment establishes this outcome without an unmet accepted requirement: Preserve frozen source, secrets, risk-acceptance, activation, publication and cleanup boundaries"
+      }
+    }
+  },
+  "finish": {
+    "state": "completed",
+    "requires": "Every assigned review rubric is evaluated with a current source/scenario reference; executable gates run through approved bindings",
+    "doesNotMean": "Coordinator acceptance or another role's checks"
+  },
+  "command": "agent-work"
+}

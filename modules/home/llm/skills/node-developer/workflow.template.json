@@ -1,0 +1,127 @@
+{
+  "skill": "node-developer",
+  "mode": "dispatchable",
+  "activity": "coding",
+  "profile": "node-development",
+  "common": "../../agent-contracts/workflow-common.template.json",
+  "criteria": {
+    "assignment": {
+      "description": "Inspect exact source, owned paths, criteria, review scopes, gate budget and commit policy",
+      "validation": {
+        "kind": "review",
+        "method": "Compare the delivered source or requested artifact with the accepted brief and the referenced skill requirement",
+        "passWhen": "The independent assessment establishes this outcome without an unmet accepted requirement: Inspect exact source, owned paths, criteria, review scopes, gate budget and commit policy"
+      }
+    },
+    "requirements": {
+      "description": "Implement accepted behavior while preserving established packages, module system and conventions",
+      "validation": {
+        "kind": "review",
+        "method": "Compare the delivered source or requested artifact with the accepted brief and the referenced skill requirement",
+        "passWhen": "The independent assessment establishes this outcome without an unmet accepted requirement: Implement accepted behavior while preserving established packages, module system and conventions"
+      }
+    },
+    "regressions": {
+      "description": "Prove the intended RED failure first, then GREEN and refactor with passing tests",
+      "validation": {
+        "kind": "review",
+        "method": "Compare the delivered source or requested artifact with the accepted brief and the referenced skill requirement",
+        "passWhen": "The independent assessment establishes this outcome without an unmet accepted requirement: Prove the intended RED failure first, then GREEN and refactor with passing tests"
+      }
+    },
+    "formatting": {
+      "description": "Satisfy project-required formatting checks through the approved command surface",
+      "validation": {
+        "kind": "command",
+        "optional": false,
+        "command": "task fmt-check"
+      }
+    },
+    "lint": {
+      "description": "Satisfy project-required lint and static checks before each candidate",
+      "validation": {
+        "kind": "command",
+        "optional": true,
+        "command": "task lint"
+      }
+    },
+    "unit-tests": {
+      "description": "Run required unit tests using the established runner",
+      "validation": {
+        "kind": "command",
+        "optional": false,
+        "command": "task test"
+      }
+    },
+    "build": {
+      "description": "Satisfy required build gates before each candidate",
+      "validation": {
+        "kind": "command",
+        "optional": false,
+        "command": "task build"
+      }
+    },
+    "integration": {
+      "description": "Satisfy assigned integration gates at their specified boundary",
+      "validation": {
+        "kind": "command",
+        "optional": true,
+        "command": "task test:integration"
+      }
+    },
+    "promises": {
+      "description": "Own promises and propagate asynchronous errors without hiding rejections",
+      "validation": {
+        "kind": "review",
+        "method": "Compare the delivered source or requested artifact with the accepted brief and the referenced skill requirement",
+        "passWhen": "The independent assessment establishes this outcome without an unmet accepted requirement: Own promises and propagate asynchronous errors without hiding rejections"
+      }
+    },
+    "lifetime": {
+      "description": "Preserve resource cleanup, cancellation, streams, listeners and timers where affected",
+      "validation": {
+        "kind": "review",
+        "method": "Compare the delivered source or requested artifact with the accepted brief and the referenced skill requirement",
+        "passWhen": "The independent assessment establishes this outcome without an unmet accepted requirement: Preserve resource cleanup, cancellation, streams, listeners and timers where affected"
+      }
+    },
+    "inputs": {
+      "description": "Validate untrusted input at actual trust boundaries",
+      "validation": {
+        "kind": "review",
+        "method": "Compare the delivered source or requested artifact with the accepted brief and the referenced skill requirement",
+        "passWhen": "The independent assessment establishes this outcome without an unmet accepted requirement: Validate untrusted input at actual trust boundaries"
+      }
+    },
+    "sensitive-output": {
+      "description": "Prevent sensitive output and preserve accepted human and automation contracts",
+      "validation": {
+        "kind": "review",
+        "method": "Compare the delivered source or requested artifact with the accepted brief and the referenced skill requirement",
+        "passWhen": "The independent assessment establishes this outcome without an unmet accepted requirement: Prevent sensitive output and preserve accepted human and automation contracts"
+      }
+    },
+    "candidate": {
+      "description": "Freeze the candidate for independent Node code/test and triggered specialist reviews; fixes require current reviews",
+      "validation": {
+        "kind": "review",
+        "method": "Compare the delivered source or requested artifact with the accepted brief and the referenced skill requirement",
+        "passWhen": "The independent assessment establishes this outcome without an unmet accepted requirement: Freeze the candidate for independent Node code/test and triggered specialist reviews; fixes require current reviews"
+      }
+    },
+    "scope": {
+      "description": "Preserve assigned ownership, existing work and authorization boundaries",
+      "validation": {
+        "kind": "review",
+        "method": "Compare the delivered source or requested artifact with the accepted brief and the referenced skill requirement",
+        "passWhen": "The independent assessment establishes this outcome without an unmet accepted requirement: Preserve assigned ownership, existing work and authorization boundaries"
+      }
+    }
+  },
+  "finish": {
+    "state": "completed",
+    "requires": "Required local executable checks pass on committed clean source; judgment criteria remain pending for independent reviewers",
+    "doesNotMean": "Coordinator acceptance or another role's checks"
+  },
+  "command": "agent-work"
+}

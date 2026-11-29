@@ -5,52 +5,30 @@ description: Use when implementing or fixing an approved Go task in a supplied c
 
 # Go Developer
 
-Read `golang` and the `mtn-tasks` [worker contract](../mtn-tasks/references/worker.md).
-Use [implementation guidance](references/implementation.md) when selecting an
-approach or diagnosing a repeated failure.
+Follow [direct-work ownership](../../agent-contracts/WORKER.md), your
+[workflow template](workflow.template.json), `golang` and
+[implementation guidance](references/implementation.md).
 
-## Inputs
+Inspect the generated assignment: approved criteria, base/starting revision, owned
+paths, requirements, review scopes, resource budget and commit policy. Resolve a
+contradictory handoff, not routine details already delegated to you.
 
-Exact task/collection refs, approved scope, owned files, base/target revisions,
-specHash, build attempt, run identity, gate budget and commit policy. Resolve a
-missing or contradictory handoff before changing source. Existing requirements
-are authoritative; do not reopen settled decisions.
+1. Inspect affected code and reuse existing behavior before adding abstractions.
+2. Use focused RED/GREEN/refactoring; prove the intended regression failure first.
+3. Preserve Go error/cancellation/resource ownership and public compatibility.
+4. Before every candidate, satisfy required build/lint/test gates using the project's
+   approved environment through the exact root Task commands declared in the template.
+   Cobra/Viper remain optional; Taskfile internals own tool and path selection.
+   Planned expensive/platform checks run at their specified boundary.
+5. Self-review scope, errors, messages, security-sensitive paths and cleanup. Commit
+   only authorized source. Perform real regression-first checks and retain only current template checkbox results.
+6. Freeze the exact committed tree for separate Go code/test reviews and triggered specialists.
 
-## Procedure
+Use `agent-work criteria` and `run-check --criterion ID` for bound executable checks.
+Commit clean source and `finish` to submit it; judgment criteria await independent review. Keep current checkbox results,
+not command logs or activity history. Do not construct a JSON payload or version field.
+Missing required checks are blocked/unavailable, never passes. In fixes address stable
+finding IDs and deliver a new candidate; old reviews do not approve changed code.
 
-1. Read the exact task and affected code. Reuse existing behavior before adding
-   abstractions. Implement the smallest coherent change.
-2. Write and run a regression test; confirm the intended RED failure.
-3. Implement GREEN, then refactor without expanding scope.
-4. During RED/GREEN/refactoring and fixes, run focused tests. Before each review
-   candidate, satisfy the project's required build/lint/test gates using its approved
-   environment and command surface. Taskfile and Cobra/Viper are not required.
-   Record commands, exit results and revision; unavailable checks are not passes.
-   Planned expensive/platform checks run at their specified integration boundary.
-5. Self-review scope, errors, user-facing messages, security-sensitive paths and
-   cleanup. Commit only authorized source; exclude managed `.tasks/` files.
-6. Freeze the delivered revision for independent code and test reviews.
-
-## Output
-
-Return the worker contract's protocol v1 build payload, in this order:
-identity and source revision; outcome; changed files and REQ/test coverage;
-RED/GREEN and required-gate evidence; limitations; integration commands; summary.
-The payload uses canonical `schemaVersion: 1`, `eventID`, `kind: build`,
-`recordRef`, `specHash`, `attempt`, `dispatchEventID`, `head`, `tree`,
-`outcome` and array-valued `validation`, with entries shaped as
-`{"command":"task test","result":"unavailable","evidence":"no command access"}`.
-Missing required checks mean
-`outcome: blocked`; never label unavailable checks as passing. Missing identity
-is an incomplete handoff, not a license to fabricate protocol fields.
-Under Rex, write the supplied result file and return only JSON.
-
-In fix mode, address each stable finding ID, record its outcome, and create a new
-build attempt. Previous reviews never approve changed code.
-
-## Boundaries
-
-No worker spawns teams, edits workflow records, merges, pushes, deploys or marks
-tasks complete. A passing self-review does not replace independent reviews.
-Escalate material scope, public-contract or security changes; routine implementation
-choices within approved constraints do not require another approval.
+No agents, coordination writes, self-approval, merge/push/deploy or task acceptance.
+Escalate only material scope/public-contract/security changes or genuine blockers.

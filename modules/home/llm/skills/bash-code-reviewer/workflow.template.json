@@ -1,0 +1,104 @@
+{
+  "skill": "bash-code-reviewer",
+  "mode": "dispatchable",
+  "activity": "reviewing",
+  "profile": "bash-code-review",
+  "reviewKey": "bash:code",
+  "common": "../../agent-contracts/workflow-common.template.json",
+  "criteria": {
+    "revision": {
+      "description": "Independently confirm the exact frozen revision and scope in a fresh context",
+      "validation": {
+        "kind": "review",
+        "method": "Independently trace the affected source and named tests or execution scenarios against the accepted contract",
+        "passWhen": "The independent assessment establishes this outcome without an unmet accepted requirement: Independently confirm the exact frozen revision and scope in a fresh context"
+      }
+    },
+    "requirements": {
+      "description": "Map accepted criteria to source and inspect affected callers and embedded shell snippets",
+      "validation": {
+        "kind": "review",
+        "method": "Independently trace the affected source and named tests or execution scenarios against the accepted contract",
+        "passWhen": "The independent assessment establishes this outcome without an unmet accepted requirement: Map accepted criteria to source and inspect affected callers and embedded shell snippets"
+      }
+    },
+    "quoting": {
+      "description": "Verify quoting, arrays, option boundaries, external-command checks and injection safety",
+      "validation": {
+        "kind": "review",
+        "method": "Independently trace the affected source and named tests or execution scenarios against the accepted contract",
+        "passWhen": "The independent assessment establishes this outcome without an unmet accepted requirement: Verify quoting, arrays, option boundaries, external-command checks and injection safety"
+      }
+    },
+    "status": {
+      "description": "Verify exit-status propagation, pipefail and trap behavior",
+      "validation": {
+        "kind": "review",
+        "method": "Independently trace the affected source and named tests or execution scenarios against the accepted contract",
+        "passWhen": "The independent assessment establishes this outcome without an unmet accepted requirement: Verify exit-status propagation, pipefail and trap behavior"
+      }
+    },
+    "stdin": {
+      "description": "Verify stdin ownership and pipeline behavior",
+      "validation": {
+        "kind": "review",
+        "method": "Independently trace the affected source and named tests or execution scenarios against the accepted contract",
+        "passWhen": "The independent assessment establishes this outcome without an unmet accepted requirement: Verify stdin ownership and pipeline behavior"
+      }
+    },
+    "cleanup": {
+      "description": "Verify subprocess lifetimes, traps and safe temporary-file cleanup",
+      "validation": {
+        "kind": "review",
+        "method": "Independently trace the affected source and named tests or execution scenarios against the accepted contract",
+        "passWhen": "The independent assessment establishes this outcome without an unmet accepted requirement: Verify subprocess lifetimes, traps and safe temporary-file cleanup"
+      }
+    },
+    "portability": {
+      "description": "Check the supported shell and platform conventions",
+      "validation": {
+        "kind": "review",
+        "method": "Independently trace the affected source and named tests or execution scenarios against the accepted contract",
+        "passWhen": "The independent assessment establishes this outcome without an unmet accepted requirement: Check the supported shell and platform conventions"
+      }
+    },
+    "shellcheck": {
+      "description": "Independently run ShellCheck on affected shell code without hiding failures",
+      "validation": {
+        "kind": "command",
+        "optional": false,
+        "command": "task lint"
+      }
+    },
+    "shfmt": {
+      "description": "Independently verify shfmt reports no formatting diff",
+      "validation": {
+        "kind": "command",
+        "optional": false,
+        "command": "task fmt-check"
+      }
+    },
+    "documentation": {
+      "description": "Check comments, help, API examples and supported consumer contracts",
+      "validation": {
+        "kind": "review",
+        "method": "Independently trace the affected source and named tests or execution scenarios against the accepted contract",
+        "passWhen": "The independent assessment establishes this outcome without an unmet accepted requirement: Check comments, help, API examples and supported consumer contracts"
+      }
+    },
+    "focused-checks": {
+      "description": "Perform focused experiments for concrete doubts within the assigned budget; do not claim reruns of reused evidence",
+      "validation": {
+        "kind": "review",
+        "method": "Independently trace the affected source and named tests or execution scenarios against the accepted contract",
+        "passWhen": "The independent assessment establishes this outcome without an unmet accepted requirement: Perform focused experiments for concrete doubts within the assigned budget; do not claim reruns of reused evidence"
+      }
+    }
+  },
+  "finish": {
+    "state": "completed",
+    "requires": "Every assigned review rubric is evaluated with a current source/scenario reference; executable gates run through approved bindings",
+    "doesNotMean": "Coordinator acceptance or another role's checks"
+  },
+  "command": "agent-work"
+}

@@ -1,0 +1,87 @@
+{
+  "skill": "write-phase",
+  "mode": "dispatchable",
+  "activity": "planning",
+  "profile": "phase-capture",
+  "common": "../../agent-contracts/workflow-common.template.json",
+  "criteria": {
+    "approval": {
+      "description": "Preserve agreed requirements/design, stable IDs, decisions, approval sources and non-goals",
+      "validation": {
+        "kind": "review",
+        "method": "Compare the phase proposal with the agreed conversation, approved requirements and concrete task acceptance",
+        "passWhen": "The independent assessment establishes this outcome without an unmet accepted requirement: Preserve agreed requirements/design, stable IDs, decisions, approval sources and non-goals"
+      }
+    },
+    "phase-scope": {
+      "description": "Capture one coherent phase with context and deliverable, not a whole project",
+      "validation": {
+        "kind": "review",
+        "method": "Compare the phase proposal with the agreed conversation, approved requirements and concrete task acceptance",
+        "passWhen": "The independent assessment establishes this outcome without an unmet accepted requirement: Capture one coherent phase with context and deliverable, not a whole project"
+      }
+    },
+    "acceptance": {
+      "description": "Extract concrete numbered observable acceptance criteria",
+      "validation": {
+        "kind": "review",
+        "method": "Compare the phase proposal with the agreed conversation, approved requirements and concrete task acceptance",
+        "passWhen": "The independent assessment establishes this outcome without an unmet accepted requirement: Extract concrete numbered observable acceptance criteria"
+      }
+    },
+    "files": {
+      "description": "Identify known affected files, interfaces and ownership constraints",
+      "validation": {
+        "kind": "review",
+        "method": "Compare the phase proposal with the agreed conversation, approved requirements and concrete task acceptance",
+        "passWhen": "The independent assessment establishes this outcome without an unmet accepted requirement: Identify known affected files, interfaces and ownership constraints"
+      }
+    },
+    "verification": {
+      "description": "Define TDD/observable verification with each task's own test/implementation/refactor loop",
+      "validation": {
+        "kind": "review",
+        "method": "Compare the phase proposal with the agreed conversation, approved requirements and concrete task acceptance",
+        "passWhen": "The independent assessment establishes this outcome without an unmet accepted requirement: Define TDD/observable verification with each task's own test/implementation/refactor loop"
+      }
+    },
+    "dependencies": {
+      "description": "Identify actual producer/consumer prerequisites rather than numbering",
+      "validation": {
+        "kind": "review",
+        "method": "Compare the phase proposal with the agreed conversation, approved requirements and concrete task acceptance",
+        "passWhen": "The independent assessment establishes this outcome without an unmet accepted requirement: Identify actual producer/consumer prerequisites rather than numbering"
+      }
+    },
+    "parallelism": {
+      "description": "Identify safe parallelization boundaries",
+      "validation": {
+        "kind": "review",
+        "method": "Compare the phase proposal with the agreed conversation, approved requirements and concrete task acceptance",
+        "passWhen": "The independent assessment establishes this outcome without an unmet accepted requirement: Identify safe parallelization boundaries"
+      }
+    },
+    "preservation": {
+      "description": "Preserve occupied artifact paths and existing evidence; keep new requirements proposed",
+      "validation": {
+        "kind": "review",
+        "method": "Compare the phase proposal with the agreed conversation, approved requirements and concrete task acceptance",
+        "passWhen": "The independent assessment establishes this outcome without an unmet accepted requirement: Preserve occupied artifact paths and existing evidence; keep new requirements proposed"
+      }
+    },
+    "output": {
+      "description": "Save the phase proposal in assigned output scope without coordination writes or duplicated progress",
+      "validation": {
+        "kind": "review",
+        "method": "Compare the phase proposal with the agreed conversation, approved requirements and concrete task acceptance",
+        "passWhen": "The independent assessment establishes this outcome without an unmet accepted requirement: Save the phase proposal in assigned output scope without coordination writes or duplicated progress"
+      }
+    }
+  },
+  "finish": {
+    "state": "completed",
+    "requires": "Required local executable checks pass on committed clean source; judgment criteria remain pending for independent reviewers",
+    "doesNotMean": "Coordinator acceptance or another role's checks"
+  },
+  "command": "agent-work"
+}

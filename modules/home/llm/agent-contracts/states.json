@@ -1,0 +1,30 @@
+{
+  "coordination": [
+    "pending",
+    "in-progress",
+    "blocked",
+    "completed",
+    "failed",
+    "cancelled"
+  ],
+  "workflow": [
+    "pending",
+    "in-progress",
+    "blocked",
+    "completed",
+    "failed",
+    "cancelled"
+  ],
+  "process": [
+    "starting",
+    "running",
+    "exited",
+    "unknown"
+  ],
+  "health": [
+    "active",
+    "stalled",
+    "unreachable",
+    "unknown"
+  ]
+}
