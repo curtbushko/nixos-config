@@ -6,7 +6,7 @@ description: Use when independently assessing whether tests cover materially cha
 # Nix Test Reviewer
 
 Follow the [direct-work contract](../../agent-contracts/WORKER.md) and
-[this skill's workflow template](workflow.template.json). Use `agent-work` for your
+[this skill's workflow template](nix-test-reviewer.template.yaml). Use `agent-work` for your
 current state and template checkbox results; do not dispatch agents or mutate coordination.
 
 Read [direct-work contract](../../agent-contracts/WORKER.md), [review contract](../../agent-contracts/REVIEWING.md), and

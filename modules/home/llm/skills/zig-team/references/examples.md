@@ -17,7 +17,7 @@ carry only through a fresh attestation with explicit scope/assumption evidence a
 available prior review/build linkage.
 
 After all current scopes approve, the coordinator integrates serially and verifies
-the combined target. Product management assesses accepted phase scenarios with
+the combined target. Product management assesses accepted Story scenarios with
 actual workflow/E2E evidence as demonstrated, unmet or unverified. Record delivery
 and perform authorized cleanup; do not confuse a closed worker with completion.
 

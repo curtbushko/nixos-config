@@ -1,0 +1,320 @@
+skill: godot-csharp
+mode: dispatchable
+activity: coding
+profile: agent
+common: ../../agent-contracts/workflow-common.template.yaml
+criteria:
+  requirements:
+    description: Implement assigned behavior within owned scope and established Godot C# conventions
+    validation:
+      kind: review
+      method: Compare the delivered source or requested artifact with the accepted brief and the referenced skill requirement
+      passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Implement assigned behavior within owned scope and established Godot C# conventions'
+  regressions:
+    description: Write the intended failing test first; implement minimal GREEN and refactor with tests passing
+    validation:
+      kind: review
+      method: Compare the delivered source or requested artifact with the accepted brief and the referenced skill requirement
+      passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Write the intended failing test first; implement minimal GREEN and refactor with tests passing'
+  build:
+    description: Verify dotnet build succeeds without errors
+    validation:
+      kind: command
+      optional: false
+      command: task build
+  editor-runtime:
+    description: Verify the project runs in the Godot editor without errors
+    validation:
+      kind: command
+      optional: false
+      command: task test:runtime
+  unit-tests:
+    description: Run required GdUnit4 or xUnit/NUnit unit tests and confirm they pass
+    validation:
+      kind: command
+      optional: false
+      command: task test
+  bdd:
+    description: Run project BDD scenarios and confirm they pass where present
+    validation:
+      kind: command
+      optional: true
+      command: task test:bdd
+  nullable:
+    description: Handle nullable reference types and exported node references safely
+    validation:
+      kind: review
+      method: Compare the delivered source or requested artifact with the accepted brief and the referenced skill requirement
+      passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Handle nullable reference types and exported node references safely'
+  signals:
+    description: Connect and disconnect signals according to resource lifetime
+    validation:
+      kind: review
+      method: Compare the delivered source or requested artifact with the accepted brief and the referenced skill requirement
+      passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Connect and disconnect signals according to resource lifetime'
+  async:
+    description: Await asynchronous operations correctly
+    validation:
+      kind: review
+      method: Compare the delivered source or requested artifact with the accepted brief and the referenced skill requirement
+      passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Await asynchronous operations correctly'
+  resources:
+    description: Use Resources for data-driven game data
+    validation:
+      kind: review
+      method: Compare the delivered source or requested artifact with the accepted brief and the referenced skill requirement
+      passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Use Resources for data-driven game data'
+  components:
+    description: Keep components reusable and single-responsibility
+    validation:
+      kind: review
+      method: Compare the delivered source or requested artifact with the accepted brief and the referenced skill requirement
+      passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Keep components reusable and single-responsibility'
+  text-output:
+    description: Keep code, comments, documentation and output free of emojis
+    validation:
+      kind: review
+      method: Compare the delivered source or requested artifact with the accepted brief and the referenced skill requirement
+      passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Keep code, comments, documentation and output free of emojis'
+  node-cache:
+    description: Cache node references where appropriate
+    validation:
+      kind: review
+      method: Compare the delivered source or requested artifact with the accepted brief and the referenced skill requirement
+      passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Cache node references where appropriate'
+  configuration:
+    description: Use constants or exports instead of hardcoded magic numbers
+    validation:
+      kind: review
+      method: Compare the delivered source or requested artifact with the accepted brief and the referenced skill requirement
+      passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Use constants or exports instead of hardcoded magic numbers'
+  solid:
+    description: Check applicable SOLID principles without mandatory speculative scaffolding
+    validation:
+      kind: review
+      method: Compare the delivered source or requested artifact with the accepted brief and the referenced skill requirement
+      passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Check applicable SOLID principles without mandatory speculative scaffolding'
+finish:
+  state: completed
+  requires: Required local executable checks pass on committed clean source; judgment criteria remain pending for independent reviewers
+  doesNotMean: Coordinator acceptance or another role's checks
+command: agent-work
+id: godot-csharp
+version: 2
+specialty: godot-csharp-development
+role: builder
+inputs:
+  workItem:
+    type: work-item
+    optional: false
+  sourceRevision:
+    type: source-revision
+    optional: false
+  feedback:
+    type: list
+    optional: true
+  previousCandidate:
+    type: source-revision
+    optional: true
+steps:
+  - id: work
+    kind: agent
+    needs: []
+    inputs: {}
+    action:
+      skill: godot-csharp
+    criteria:
+      - Submit a clean committed candidate; implementation acceptance belongs to independent reviewers
+    outputs:
+      revision:
+        type: source-revision
+        requiredOn:
+          - pass
+      findings:
+        type: findings
+        requiredOn:
+          - fail
+  - id: build
+    kind: command
+    needs:
+      - work
+    inputs:
+      sourceRevision:
+        ref: steps.work.outputs.revision
+    action:
+      command: task build
+    criteria:
+      - Verify dotnet build succeeds without errors
+    outputs:
+      result:
+        type: result
+        requiredOn:
+          - pass
+          - fail
+      findings:
+        type: findings
+        requiredOn:
+          - fail
+  - id: editor-runtime
+    kind: command
+    needs:
+      - work
+    inputs:
+      sourceRevision:
+        ref: steps.work.outputs.revision
+    action:
+      command: task test:runtime
+    criteria:
+      - Verify the project runs in the Godot editor without errors
+    outputs:
+      result:
+        type: result
+        requiredOn:
+          - pass
+          - fail
+      findings:
+        type: findings
+        requiredOn:
+          - fail
+  - id: unit-tests
+    kind: command
+    needs:
+      - work
+    inputs:
+      sourceRevision:
+        ref: steps.work.outputs.revision
+    action:
+      command: task test
+    criteria:
+      - Run required GdUnit4 or xUnit/NUnit unit tests and confirm they pass
+    outputs:
+      result:
+        type: result
+        requiredOn:
+          - pass
+          - fail
+      findings:
+        type: findings
+        requiredOn:
+          - fail
+  - id: bdd
+    kind: command
+    needs:
+      - work
+    inputs:
+      sourceRevision:
+        ref: steps.work.outputs.revision
+    action:
+      command: task test:bdd
+    criteria:
+      - Run project BDD scenarios and confirm they pass where present
+    outputs:
+      result:
+        type: result
+        requiredOn:
+          - pass
+          - fail
+      findings:
+        type: findings
+        requiredOn:
+          - fail
+completion:
+  requires:
+    - step: work
+      outcome: pass
+    - step: build
+      outcome: pass
+    - step: editor-runtime
+      outcome: pass
+    - step: unit-tests
+      outcome: pass
+    - step: bdd
+      outcome: pass
+outputs:
+  findings:
+    type: findings
+    requiredOn:
+      - fail
+    value:
+      - ref: steps.work
+      - ref: steps.build
+      - ref: steps.editor-runtime
+      - ref: steps.unit-tests
+      - ref: steps.bdd
+  revision:
+    type: source-revision
+    requiredOn:
+      - pass
+    value:
+      ref: steps.work.outputs.revision
+  criteria:
+    type: result
+    requiredOn:
+      - pass
+    value:
+      requirements:
+        description: Implement assigned behavior within owned scope and established Godot C# conventions
+        validation:
+          kind: review
+          method: Compare the delivered source or requested artifact with the accepted brief and the referenced skill requirement
+          passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Implement assigned behavior within owned scope and established Godot C# conventions'
+      regressions:
+        description: Independently verify meaningful regression detection and current GREEN behavior
+        validation:
+          kind: review
+          method: Assess authentic failure evidence, pre-fix replay or safe targeted faults against observable assertions, then verify the current candidate passes
+          passWhen: Relevant assertions detect the intended defect and current required behavior passes. Historical execution order is not a reviewer gate; producer claims alone do not prove test effectiveness.
+      nullable:
+        description: Handle nullable reference types and exported node references safely
+        validation:
+          kind: review
+          method: Compare the delivered source or requested artifact with the accepted brief and the referenced skill requirement
+          passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Handle nullable reference types and exported node references safely'
+      signals:
+        description: Connect and disconnect signals according to resource lifetime
+        validation:
+          kind: review
+          method: Compare the delivered source or requested artifact with the accepted brief and the referenced skill requirement
+          passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Connect and disconnect signals according to resource lifetime'
+      async:
+        description: Await asynchronous operations correctly
+        validation:
+          kind: review
+          method: Compare the delivered source or requested artifact with the accepted brief and the referenced skill requirement
+          passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Await asynchronous operations correctly'
+      resources:
+        description: Use Resources for data-driven game data
+        validation:
+          kind: review
+          method: Compare the delivered source or requested artifact with the accepted brief and the referenced skill requirement
+          passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Use Resources for data-driven game data'
+      components:
+        description: Keep components reusable and single-responsibility
+        validation:
+          kind: review
+          method: Compare the delivered source or requested artifact with the accepted brief and the referenced skill requirement
+          passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Keep components reusable and single-responsibility'
+      text-output:
+        description: Keep code, comments, documentation and output free of emojis
+        validation:
+          kind: review
+          method: Compare the delivered source or requested artifact with the accepted brief and the referenced skill requirement
+          passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Keep code, comments, documentation and output free of emojis'
+      node-cache:
+        description: Cache node references where appropriate
+        validation:
+          kind: review
+          method: Compare the delivered source or requested artifact with the accepted brief and the referenced skill requirement
+          passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Cache node references where appropriate'
+      configuration:
+        description: Use constants or exports instead of hardcoded magic numbers
+        validation:
+          kind: review
+          method: Compare the delivered source or requested artifact with the accepted brief and the referenced skill requirement
+          passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Use constants or exports instead of hardcoded magic numbers'
+      solid:
+        description: Check applicable SOLID principles without mandatory speculative scaffolding
+        validation:
+          kind: review
+          method: Compare the delivered source or requested artifact with the accepted brief and the referenced skill requirement
+          passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Check applicable SOLID principles without mandatory speculative scaffolding'

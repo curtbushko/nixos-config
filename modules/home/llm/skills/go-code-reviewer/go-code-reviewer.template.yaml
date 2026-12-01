@@ -1,0 +1,159 @@
+skill: go-code-reviewer
+mode: dispatchable
+activity: reviewing
+profile: agent
+reviewKey: go:code
+common: ../../agent-contracts/workflow-common.template.yaml
+criteria:
+  revision:
+    description: Independently verify exact task, base/head/tree, run and assignment identity
+    validation:
+      kind: review
+      method: Independently trace the affected source and named tests or execution scenarios against the accepted contract
+      passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Independently verify exact task, base/head/tree, run and assignment identity'
+  requirements:
+    description: Compare source against every acceptance criterion, not builder claims
+    validation:
+      kind: review
+      method: Independently trace the affected source and named tests or execution scenarios against the accepted contract
+      passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Compare source against every acceptance criterion, not builder claims'
+  callers:
+    description: Inspect affected functions, callers, integration boundaries and concrete risks beyond the diff
+    validation:
+      kind: review
+      method: Independently trace the affected source and named tests or execution scenarios against the accepted contract
+      passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Inspect affected functions, callers, integration boundaries and concrete risks beyond the diff'
+  errors:
+    description: Check error propagation, ignored errors, nil handling and unsafe operations
+    validation:
+      kind: review
+      method: Independently trace the affected source and named tests or execution scenarios against the accepted contract
+      passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Check error propagation, ignored errors, nil handling and unsafe operations'
+  cancellation:
+    description: Check context cancellation behavior
+    validation:
+      kind: review
+      method: Independently trace the affected source and named tests or execution scenarios against the accepted contract
+      passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Check context cancellation behavior'
+  concurrency:
+    description: Check races, goroutine ownership and synchronization
+    validation:
+      kind: review
+      method: Independently trace the affected source and named tests or execution scenarios against the accepted contract
+      passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Check races, goroutine ownership and synchronization'
+  lifetime:
+    description: Check resource lifetime and cleanup
+    validation:
+      kind: review
+      method: Independently trace the affected source and named tests or execution scenarios against the accepted contract
+      passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Check resource lifetime and cleanup'
+  compatibility:
+    description: Verify public compatibility and accepted purpose of external APIs; investigate unused internal machinery
+    validation:
+      kind: review
+      method: Independently trace the affected source and named tests or execution scenarios against the accepted contract
+      passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Verify public compatibility and accepted purpose of external APIs; investigate unused internal machinery'
+  lint:
+    description: Independently run relevant project lint and static checks
+    validation:
+      kind: command
+      optional: true
+      command: task lint
+  documentation:
+    description: Review comments, API examples and contract/lifetime rationale; distinguish real blockers from preference
+    validation:
+      kind: review
+      method: Independently trace the affected source and named tests or execution scenarios against the accepted contract
+      passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Review comments, API examples and contract/lifetime rationale; distinguish real blockers from preference'
+  focused-checks:
+    description: Run focused tests or builds to resolve concrete doubts within budget
+    validation:
+      kind: review
+      method: Independently trace the affected source and named tests or execution scenarios against the accepted contract
+      passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Run focused tests or builds to resolve concrete doubts within budget'
+finish:
+  state: completed
+  requires: Every assigned review rubric is evaluated with a current source/scenario reference; executable gates run through approved bindings
+  doesNotMean: Coordinator acceptance or another role's checks
+command: agent-work
+id: go-code-reviewer
+version: 1
+specialty: go-code-review
+role: reviewer
+inputs:
+  workItem:
+    type: work-item
+    optional: false
+  sourceRevision:
+    type: source-revision
+    optional: false
+  producerCriteria:
+    type: result
+    optional: true
+steps:
+  - id: work
+    kind: agent
+    needs: []
+    inputs: {}
+    action:
+      skill: go-code-reviewer
+    criteria:
+      - Independently verify exact task, base/head/tree, run and assignment identity
+      - Compare source against every acceptance criterion, not builder claims
+      - Inspect affected functions, callers, integration boundaries and concrete risks beyond the diff
+      - Check error propagation, ignored errors, nil handling and unsafe operations
+      - Check context cancellation behavior
+      - Check races, goroutine ownership and synchronization
+      - Check resource lifetime and cleanup
+      - Verify public compatibility and accepted purpose of external APIs; investigate unused internal machinery
+      - Review comments, API examples and contract/lifetime rationale; distinguish real blockers from preference
+      - Run focused tests or builds to resolve concrete doubts within budget
+    outputs:
+      findings:
+        type: findings
+        requiredOn:
+          - fail
+  - id: lint
+    kind: command
+    needs:
+      - work
+    inputs:
+      sourceRevision:
+        ref: inputs.sourceRevision
+    action:
+      command: task lint
+    criteria:
+      - Independently run relevant project lint and static checks
+    outputs:
+      result:
+        type: result
+        requiredOn:
+          - pass
+          - fail
+      findings:
+        type: findings
+        requiredOn:
+          - fail
+completion:
+  requires:
+    - step: work
+      outcome: pass
+    - step: lint
+      outcome: pass
+outputs:
+  findings:
+    type: findings
+    requiredOn:
+      - fail
+    value:
+      - ref: steps.work
+      - ref: steps.lint
+  assessment:
+    type: assessment
+    requiredOn:
+      - pass
+    value:
+      work:
+        ref: steps.work
+      lint:
+        ref: steps.lint

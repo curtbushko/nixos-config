@@ -152,6 +152,15 @@
               # Version control
               git
 
+              # Agent workflow validation
+              pkgs.go
+              pkgs.stdenv.cc
+              pkgs.jq
+              pkgs.yq-go
+              pkgs.nodejs
+              pkgs.shellcheck
+              pkgs.shfmt
+
               # Nix formatting and linting
               alejandra
               nixpkgs-fmt

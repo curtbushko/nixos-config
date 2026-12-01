@@ -1,0 +1,108 @@
+skill: security-analyst
+mode: dispatchable
+activity: planning
+profile: agent
+common: ../../agent-contracts/workflow-common.template.yaml
+criteria:
+  trust:
+    description: Inspect assets, deployment context and actual trusted/untrusted boundaries
+    validation:
+      kind: review
+      method: Compare the delivered source or requested artifact with the accepted brief and the referenced skill requirement
+      passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Inspect assets, deployment context and actual trusted/untrusted boundaries'
+  inputs:
+    description: Trace inputs through relevant code to sensitive operations
+    validation:
+      kind: review
+      method: Compare the delivered source or requested artifact with the accepted brief and the referenced skill requirement
+      passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Trace inputs through relevant code to sensitive operations'
+  risks:
+    description: Assess applicable injection, authorization, unsafe file/process/decoding, cryptography, exposure and exhaustion risks
+    validation:
+      kind: review
+      method: Compare the delivered source or requested artifact with the accepted brief and the referenced skill requirement
+      passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Assess applicable injection, authorization, unsafe file/process/decoding, cryptography, exposure and exhaustion risks'
+  constraints:
+    description: Translate accepted security requirements into concrete preventive task constraints
+    validation:
+      kind: review
+      method: Compare the delivered source or requested artifact with the accepted brief and the referenced skill requirement
+      passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Translate accepted security requirements into concrete preventive task constraints'
+  negative-tests:
+    description: Define adversarial scenarios and observable security expectations
+    validation:
+      kind: review
+      method: Compare the delivered source or requested artifact with the accepted brief and the referenced skill requirement
+      passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Define adversarial scenarios and observable security expectations'
+  safe-validation:
+    description: Recommend isolated validation without production probing, real-secret exposure or unauthorized permission changes
+    validation:
+      kind: review
+      method: Compare the delivered source or requested artifact with the accepted brief and the referenced skill requirement
+      passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Recommend isolated validation without production probing, real-secret exposure or unauthorized permission changes'
+  authority:
+    description: Keep new requirements and risk acceptance with the user; maintenance advisories remain the maintainer's scope
+    validation:
+      kind: review
+      method: Compare the delivered source or requested artifact with the accepted brief and the referenced skill requirement
+      passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Keep new requirements and risk acceptance with the user; maintenance advisories remain the maintainer''s scope'
+  limitations:
+    description: Distinguish verified behavior, credible code-path evidence and unverified suspicion
+    validation:
+      kind: review
+      method: Compare the delivered source or requested artifact with the accepted brief and the referenced skill requirement
+      passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Distinguish verified behavior, credible code-path evidence and unverified suspicion'
+finish:
+  state: completed
+  requires: Required local executable checks pass on committed clean source; judgment criteria remain pending for independent reviewers
+  doesNotMean: Coordinator acceptance or another role's checks
+command: agent-work
+id: security-analyst
+version: 1
+specialty: security-analysis
+role: advisor
+inputs:
+  workItem:
+    type: work-item
+    optional: true
+  sourceRevision:
+    type: source-revision
+    optional: true
+steps:
+  - id: work
+    kind: agent
+    needs: []
+    inputs: {}
+    action:
+      skill: security-analyst
+    criteria:
+      - Inspect assets, deployment context and actual trusted/untrusted boundaries
+      - Trace inputs through relevant code to sensitive operations
+      - Assess applicable injection, authorization, unsafe file/process/decoding, cryptography, exposure and exhaustion risks
+      - Translate accepted security requirements into concrete preventive task constraints
+      - Define adversarial scenarios and observable security expectations
+      - Recommend isolated validation without production probing, real-secret exposure or unauthorized permission changes
+      - Keep new requirements and risk acceptance with the user; maintenance advisories remain the maintainer's scope
+      - Distinguish verified behavior, credible code-path evidence and unverified suspicion
+    outputs:
+      result:
+        type: result
+        requiredOn:
+          - pass
+completion:
+  requires:
+    - step: work
+      outcome: pass
+outputs:
+  findings:
+    type: findings
+    requiredOn:
+      - fail
+    value:
+      - ref: steps.work
+  result:
+    type: result
+    requiredOn:
+      - pass
+    value:
+      ref: steps.work.outputs.result

@@ -1,0 +1,108 @@
+skill: usability-designer
+mode: dispatchable
+activity: planning
+profile: agent
+common: ../../agent-contracts/workflow-common.template.yaml
+criteria:
+  audience:
+    description: Inspect current behavior and resolve consequential user/task uncertainty; label minor assumptions
+    validation:
+      kind: review
+      method: Compare the delivered source or requested artifact with the accepted brief and the referenced skill requirement
+      passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Inspect current behavior and resolve consequential user/task uncertainty; label minor assumptions'
+  journeys:
+    description: Design first use, main task and relevant failure/recovery including installation, help, defaults, feedback and cancellation
+    validation:
+      kind: review
+      method: Compare the delivered source or requested artifact with the accepted brief and the referenced skill requirement
+      passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Design first use, main task and relevant failure/recovery including installation, help, defaults, feedback and cancellation'
+  errors:
+    description: Specify actionable errors with what happened, relevant action, safe next step and sensitive details to exclude
+    validation:
+      kind: review
+      method: Compare the delivered source or requested artifact with the accepted brief and the referenced skill requirement
+      passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Specify actionable errors with what happened, relevant action, safe next step and sensitive details to exclude'
+  automation:
+    description: Define intended status/output/diagnostic, noninteractive, redirection, color/progress, cancellation and retry contracts
+    validation:
+      kind: review
+      method: Compare the delivered source or requested artifact with the accepted brief and the referenced skill requirement
+      passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Define intended status/output/diagnostic, noninteractive, redirection, color/progress, cancellation and retry contracts'
+  accessibility:
+    description: Address relevant accessibility constraints
+    validation:
+      kind: review
+      method: Compare the delivered source or requested artifact with the accepted brief and the referenced skill requirement
+      passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Address relevant accessibility constraints'
+  conventions:
+    description: Follow existing design/interaction conventions and prioritize task success and safe recovery
+    validation:
+      kind: review
+      method: Compare the delivered source or requested artifact with the accepted brief and the referenced skill requirement
+      passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Follow existing design/interaction conventions and prioritize task success and safe recovery'
+  task-criteria:
+    description: Translate accepted needs into concrete task acceptance and verification scenarios
+    validation:
+      kind: review
+      method: Compare the delivered source or requested artifact with the accepted brief and the referenced skill requirement
+      passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Translate accepted needs into concrete task acceptance and verification scenarios'
+  authority:
+    description: Keep new features proposed and distinguish expert inspection from actual user research
+    validation:
+      kind: review
+      method: Compare the delivered source or requested artifact with the accepted brief and the referenced skill requirement
+      passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Keep new features proposed and distinguish expert inspection from actual user research'
+finish:
+  state: completed
+  requires: Required local executable checks pass on committed clean source; judgment criteria remain pending for independent reviewers
+  doesNotMean: Coordinator acceptance or another role's checks
+command: agent-work
+id: usability-designer
+version: 1
+specialty: usability-design
+role: advisor
+inputs:
+  workItem:
+    type: work-item
+    optional: true
+  sourceRevision:
+    type: source-revision
+    optional: true
+steps:
+  - id: work
+    kind: agent
+    needs: []
+    inputs: {}
+    action:
+      skill: usability-designer
+    criteria:
+      - Inspect current behavior and resolve consequential user/task uncertainty; label minor assumptions
+      - Design first use, main task and relevant failure/recovery including installation, help, defaults, feedback and cancellation
+      - Specify actionable errors with what happened, relevant action, safe next step and sensitive details to exclude
+      - Define intended status/output/diagnostic, noninteractive, redirection, color/progress, cancellation and retry contracts
+      - Address relevant accessibility constraints
+      - Follow existing design/interaction conventions and prioritize task success and safe recovery
+      - Translate accepted needs into concrete task acceptance and verification scenarios
+      - Keep new features proposed and distinguish expert inspection from actual user research
+    outputs:
+      result:
+        type: result
+        requiredOn:
+          - pass
+completion:
+  requires:
+    - step: work
+      outcome: pass
+outputs:
+  findings:
+    type: findings
+    requiredOn:
+      - fail
+    value:
+      - ref: steps.work
+  result:
+    type: result
+    requiredOn:
+      - pass
+    value:
+      ref: steps.work.outputs.result

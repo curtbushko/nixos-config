@@ -20,6 +20,21 @@ not reuse a timestamp from an earlier message.
 2. Language-specific skills (e.g., `golang/`, `node-team/`)
 3. General development skills (e.g., `bash/`)
 
+## Workflow Assignments and Ownership
+
+Project workflow definitions and state live under repository-root `.workflow/`.
+Work items define scope; generated assignments bind roles, source revisions and
+validation. Do not assume task/result/status filename conventions or initialize
+another tracker. Do not hand-edit managed engine records.
+
+When `WORKFLOW_EXECUTION_ID` is set, read `workflow assignment` and follow
+`~/.claude/agent-contracts/ENGINE.md` for your assigned reporting protocol. Otherwise,
+use the supplied approved brief without inventing an engine context. The Director
+owns one Story and its Sub-tasks; builders submit candidates, separate reviewers
+assess them, and guarded integration/Story acceptance determine delivery. All use
+the prepared shared Story checkout; fresh contexts, not extra checkouts, provide
+review independence. Do not launch nested teams or replace live/unknown writers.
+
 ## TDD (Test-Driven Development) - MANDATORY
 
 **You MUST follow TDD for ALL code changes. No exceptions.**
@@ -34,8 +49,13 @@ For the complete workflow, see `~/.claude/skills/golang/references/tdd-workflow.
 2. **PLAN** (features) / **REPRODUCE** (bugs) - Design API, identify test cases
 3. **TEST (RED)** - Write failing tests FIRST, confirm they FAIL
 4. **IMPLEMENT (GREEN)** - Write MINIMAL code to pass, confirm they PASS
-5. **VALIDATE** - Run ALL tests, lint, check coverage
+5. **VALIDATE** - Run assigned tests and lint; verify regression behavior
 6. **REFACTOR** - Clean up while keeping tests green
+
+TDD governs implementation. Reviewers independently assess regression detection
+and current GREEN using authentic failure evidence, pre-fix replay or permitted
+safe verification. Historical execution order is not a reviewer gate; missing
+required behavioral evidence still blocks. A producer claim alone is not proof.
 
 ### Before Writing Code, Ask Yourself
 
@@ -59,10 +79,14 @@ Before starting ANY implementation task:
 
 Before considering any task complete:
 
-1. **Tests pass**: All tests must pass (`npm test`, `go test`, etc.)
-2. **Build succeeds**: Project must build without errors
-3. **Lint clean**: No linting errors or warnings
-4. **Coverage maintained**: Test coverage should not decrease
+1. **Tests pass**: Required tests pass through assigned repository-root Task commands
+2. **Build succeeds**: Required build gates pass in the supported environment
+3. **Lint clean**: Required lint/static checks pass without hiding real errors
+4. **Regression evidence**: Assertions detect intended failures; coverage percentages are not completion gates
+
+Use the exact assigned commands and gate budget. Missing required tools or access
+are blocked/unverified, not passes. Builder completion is submission for independent
+review, not Story acceptance, deployment or host activation.
 
 ## Repository Policy
 
@@ -80,13 +104,14 @@ mv <file> .trash/
 ```
 
 This applies to ALL files including:
-- Task files (`.tasks/*.yaml`)
-- Result files (`.tasks/result-*.yaml`)
-- Status files (`.tasks/status.yaml`)
+- Authored workflow definitions and explicitly authorized inactive artifacts under `.workflow/`
 - Code files (`.go`, `.ts`, `.js`, `.zig`, etc.)
 - Temporary files
 - Generated files
 - Any other files during cleanup
+
+Use engine commands for managed state and recovery. This cleanup policy is not
+permission to move an active store, rewrite status/results or bypass writer checks.
 
 **NO EXCEPTIONS.** Never use `rm` for any file. Never create `.gitkeep` files.
 

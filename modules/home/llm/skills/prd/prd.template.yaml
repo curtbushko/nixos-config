@@ -1,0 +1,129 @@
+skill: prd
+mode: dispatchable
+activity: planning
+profile: agent
+common: ../../agent-contracts/workflow-common.template.yaml
+criteria:
+  problem:
+    description: State the problem, affected users, current behavior and why it matters before proposing solutions
+    validation:
+      kind: review
+      method: Compare the delivered requirements document with supplied evidence, accepted scope and requirement IDs
+      passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: State the problem, affected users, current behavior and why it matters before proposing solutions'
+  evidence:
+    description: Support problem statements with actual evidence; identify assumptions and do not fabricate research
+    validation:
+      kind: review
+      method: Compare the delivered requirements document with supplied evidence, accepted scope and requirement IDs
+      passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Support problem statements with actual evidence; identify assumptions and do not fabricate research'
+  personas:
+    description: Map each problem to the relevant persona
+    validation:
+      kind: review
+      method: Compare the delivered requirements document with supplied evidence, accepted scope and requirement IDs
+      passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Map each problem to the relevant persona'
+  requirement-ids:
+    description: Preserve stable requirement IDs and map requirements to stated problems and Stories
+    validation:
+      kind: review
+      method: Compare the delivered requirements document with supplied evidence, accepted scope and requirement IDs
+      passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Preserve stable requirement IDs and map requirements to stated problems and Stories'
+  acceptance:
+    description: Give each requirement specific observable and testable acceptance criteria
+    validation:
+      kind: review
+      method: Compare the delivered requirements document with supplied evidence, accepted scope and requirement IDs
+      passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Give each requirement specific observable and testable acceptance criteria'
+  metrics:
+    description: Define success metrics, measurement methods and known baselines/targets without inventing measurements
+    validation:
+      kind: review
+      method: Compare the delivered requirements document with supplied evidence, accepted scope and requirement IDs
+      passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Define success metrics, measurement methods and known baselines/targets without inventing measurements'
+  non-goals:
+    description: State explicit scope and non-goals
+    validation:
+      kind: review
+      method: Compare the delivered requirements document with supplied evidence, accepted scope and requirement IDs
+      passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: State explicit scope and non-goals'
+  dependencies:
+    description: Identify constraints, feasibility dependencies and material change impacts
+    validation:
+      kind: review
+      method: Compare the delivered requirements document with supplied evidence, accepted scope and requirement IDs
+      passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Identify constraints, feasibility dependencies and material change impacts'
+  approval:
+    description: Identify stakeholders and actual approval sources; never fabricate sign-off or implementation authority
+    validation:
+      kind: review
+      method: Compare the delivered requirements document with supplied evidence, accepted scope and requirement IDs
+      passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Identify stakeholders and actual approval sources; never fabricate sign-off or implementation authority'
+  introduction:
+    description: Write the introduction last and verify it accurately summarizes the completed document
+    validation:
+      kind: review
+      method: Compare the delivered requirements document with supplied evidence, accepted scope and requirement IDs
+      passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Write the introduction last and verify it accurately summarizes the completed document'
+  clarity:
+    description: Provide sufficient background and clear prose for unfamiliar readers
+    validation:
+      kind: review
+      method: Compare the delivered requirements document with supplied evidence, accepted scope and requirement IDs
+      passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Provide sufficient background and clear prose for unfamiliar readers'
+finish:
+  state: completed
+  requires: Required local executable checks pass on committed clean source; judgment criteria remain pending for independent reviewers
+  doesNotMean: Coordinator acceptance or another role's checks
+command: agent-work
+id: prd
+version: 1
+specialty: requirements-document
+role: advisor
+inputs:
+  workItem:
+    type: work-item
+    optional: true
+  sourceRevision:
+    type: source-revision
+    optional: true
+steps:
+  - id: work
+    kind: agent
+    needs: []
+    inputs: {}
+    action:
+      skill: prd
+    criteria:
+      - State the problem, affected users, current behavior and why it matters before proposing solutions
+      - Support problem statements with actual evidence; identify assumptions and do not fabricate research
+      - Map each problem to the relevant persona
+      - Preserve stable requirement IDs and map requirements to stated problems and Stories
+      - Give each requirement specific observable and testable acceptance criteria
+      - Define success metrics, measurement methods and known baselines/targets without inventing measurements
+      - State explicit scope and non-goals
+      - Identify constraints, feasibility dependencies and material change impacts
+      - Identify stakeholders and actual approval sources; never fabricate sign-off or implementation authority
+      - Write the introduction last and verify it accurately summarizes the completed document
+      - Provide sufficient background and clear prose for unfamiliar readers
+    outputs:
+      result:
+        type: result
+        requiredOn:
+          - pass
+completion:
+  requires:
+    - step: work
+      outcome: pass
+outputs:
+  findings:
+    type: findings
+    requiredOn:
+      - fail
+    value:
+      - ref: steps.work
+  result:
+    type: result
+    requiredOn:
+      - pass
+    value:
+      ref: steps.work.outputs.result

@@ -1,11 +1,11 @@
 ---
 name: prd
-description: Comprehensive PRD (Product Requirements Document) writing skill based on HashiCorp's template. Use this skill when creating, reviewing, or improving product requirements documents. Covers problem statements, user research, requirements phases, acceptance criteria, and stakeholder sign-off.
+description: Comprehensive PRD (Product Requirements Document) writing skill based on HashiCorp's template. Use this skill when creating, reviewing, or improving product requirements documents. Covers problem statements, user research, Stories, acceptance criteria, and stakeholder sign-off.
 ---
 
 # PRD (Product Requirements Document) Writing Skill
 
-Follow [this skill\'s workflow template](workflow.template.json).
+Follow [this skill\'s workflow template](prd.template.yaml).
 
 Write a PRD artifact in the approved output scope; delegated `to-prd` workers follow
 [direct-work ownership](../../agent-contracts/WORKER.md) and return proposals.
@@ -16,7 +16,9 @@ here; an optional `rfc` records how. Preserve actual approval sources and distin
 proposed requirements, accepted requirements and verified delivery. Do not fabricate
 research or sign-off. Document status/checklists are not delivery state. Changes
 require impact assessment; only material departures need a new user decision.
-`to-phases` maps accepted IDs to milestones/tasks/tests; the coordinator owns state.
+Use the [Epic → Story → Sub-task hierarchy](../../agent-contracts/HIERARCHY.md).
+`to-stories` maps accepted Epic requirements to Stories, Sub-tasks and tests;
+the coordinator owns execution state.
 
 ## What is a PRD?
 
@@ -127,13 +129,13 @@ We conducted [N] interviews with [personas] between [dates].
 [Same structure]
 ```
 
-### 4. Phases and Requirements
+### 4. Stories and Requirements
 
-**Purpose**: Define objectives for solving the problem, organized into phases.
+**Purpose**: Define independently verifiable outcomes within the human-owned Epic.
 
-#### Phase Structure
+#### Story Structure
 
-Each phase:
+Each Story:
 - Focuses on a single problem from the user's perspective
 - May contain multiple requirements to address specific components
 - Should reference the persona in the title
@@ -141,9 +143,9 @@ Each phase:
 #### Requirement Format
 
 ```markdown
-## Phases and Requirements
+## Stories and Requirements
 
-### Phase 1: [Objective referencing persona]
+### Story 1: [Outcome referencing persona]
 
 Example: "Make it easier for policy writers to create Terraform mock data"
 
@@ -163,7 +165,7 @@ Example: "Make it easier for policy writers to create Terraform mock data"
 #### REQ-002: [Next Component]
 [Same structure]
 
-### Phase 2: [Next Objective]
+### Story 2: [Next Outcome]
 [Same structure]
 ```
 
@@ -231,7 +233,7 @@ Include:
 The following are explicitly OUT OF SCOPE for this PRD:
 
 1. **[Item]**: [Brief reason why it's excluded]
-2. **[Item]**: [Will be addressed in future phase/separate PRD]
+2. **[Item]**: [Will be addressed in future Story/separate PRD]
 3. **[Item]**: [Not aligned with current objectives]
 ```
 

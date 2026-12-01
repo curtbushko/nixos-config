@@ -1,0 +1,17 @@
+record: execution
+fields:
+  executionID: null
+  runID: null
+  kind: agent
+  actor: null
+  role: null
+  node: null
+  supervisorExecutionID: null
+  state: pending
+  processState: starting
+  pid: null
+  exitCode: null
+actors: [runtime, director, sub-agent]
+processStates: [starting, running, exited, unknown]
+# Command executions use kind: command and do not introduce another agent actor.
+# Capabilities are private engine metadata, never Jira fields or public status.

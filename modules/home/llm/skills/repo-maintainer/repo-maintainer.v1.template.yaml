@@ -1,0 +1,406 @@
+skill: repo-maintainer
+mode: dispatchable
+activity: maintenance
+profile: agent
+common: ../../agent-contracts/workflow-common.template.yaml
+criteria:
+  scope:
+    description: Inspect and implement only the approved repository/infrastructure scope, not unassigned application changes
+    validation:
+      kind: review
+      method: Compare the delivered source or requested artifact with the accepted brief and the referenced skill requirement
+      passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Inspect and implement only the approved repository/infrastructure scope, not unassigned application changes'
+  reproducibility:
+    description: Verify pinned environments, manifests/locks, supported platforms and project command surfaces
+    validation:
+      kind: review
+      method: Compare the delivered source or requested artifact with the accepted brief and the referenced skill requirement
+      passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Verify pinned environments, manifests/locks, supported platforms and project command surfaces'
+  renovate:
+    description: For update automation, verify approved Renovate scope, cadence, managers, credential permissions and update health
+    validation:
+      kind: review
+      method: Compare the delivered source or requested artifact with the accepted brief and the referenced skill requirement
+      passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: For update automation, verify approved Renovate scope, cadence, managers, credential permissions and update health'
+  advisories:
+    description: For advisory work, verify affected versions, supported advisory sources and actual remediation evidence
+    validation:
+      kind: review
+      method: Compare the delivered source or requested artifact with the accepted brief and the referenced skill requirement
+      passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: For advisory work, verify affected versions, supported advisory sources and actual remediation evidence'
+  compatibility:
+    description: Verify affected dependency and lockfile compatibility; escalate consequential upgrades or unresolved exposure
+    validation:
+      kind: review
+      method: Compare the delivered source or requested artifact with the accepted brief and the referenced skill requirement
+      passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Verify affected dependency and lockfile compatibility; escalate consequential upgrades or unresolved exposure'
+  regressions:
+    description: Use focused regression-first checks for changed executable behavior
+    validation:
+      kind: review
+      method: Compare the delivered source or requested artifact with the accepted brief and the referenced skill requirement
+      passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Use focused regression-first checks for changed executable behavior'
+  build:
+    description: Run project-required candidate build gates
+    validation:
+      kind: command
+      optional: true
+      command: task build
+  lint:
+    description: Run project-required candidate lint/static checks
+    validation:
+      kind: command
+      optional: true
+      command: task lint
+  formatting:
+    description: Run required project formatting checks, including affected Nix formatting
+    validation:
+      kind: command
+      optional: false
+      command: task fmt-check
+  shellcheck:
+    description: For affected Bash code or embedded snippets, run ShellCheck without hidden failures
+    validation:
+      kind: command
+      optional: true
+      command: task lint
+  shfmt:
+    description: For affected Bash code or embedded snippets, verify shfmt reports no diff
+    validation:
+      kind: command
+      optional: true
+      command: task fmt-check
+  unit-tests:
+    description: Run required unit/regression tests for affected executable behavior
+    validation:
+      kind: command
+      optional: true
+      command: task test
+  evaluation:
+    description: Run relevant Nix/configuration evaluation gates separately from formatting or builds
+    validation:
+      kind: command
+      optional: true
+      command: task check
+  artifacts:
+    description: Verify affected installation, image behavior, upgrade and rollback paths at the assigned boundary
+    validation:
+      kind: command
+      optional: true
+      command: task test:artifacts
+  candidate:
+    description: Freeze the candidate for independent maintenance and applicable separate language code/test reviewers
+    validation:
+      kind: review
+      method: Compare the delivered source or requested artifact with the accepted brief and the referenced skill requirement
+      passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Freeze the candidate for independent maintenance and applicable separate language code/test reviewers'
+  preservation:
+    description: Preserve unrelated work, resources and activation/publication/cleanup authority; no implicit deployment or risk acceptance
+    validation:
+      kind: review
+      method: Compare the delivered source or requested artifact with the accepted brief and the referenced skill requirement
+      passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Preserve unrelated work, resources and activation/publication/cleanup authority; no implicit deployment or risk acceptance'
+finish:
+  state: completed
+  requires: Required local executable checks pass on committed clean source; judgment criteria remain pending for independent reviewers
+  doesNotMean: Coordinator acceptance or another role's checks
+command: agent-work
+id: repo-maintainer
+version: 1
+specialty: repository-maintenance
+role: builder
+inputs:
+  workItem:
+    type: work-item
+    optional: false
+  sourceRevision:
+    type: source-revision
+    optional: false
+  feedback:
+    type: list
+    optional: true
+  previousCandidate:
+    type: source-revision
+    optional: true
+steps:
+  - id: work
+    kind: agent
+    needs: []
+    inputs: {}
+    action:
+      skill: repo-maintainer
+    criteria:
+      - Submit a clean committed candidate; implementation acceptance belongs to independent reviewers
+    outputs:
+      revision:
+        type: source-revision
+        requiredOn:
+          - pass
+      findings:
+        type: findings
+        requiredOn:
+          - fail
+  - id: build
+    kind: command
+    needs:
+      - work
+    inputs:
+      sourceRevision:
+        ref: steps.work.outputs.revision
+    action:
+      command: task build
+    criteria:
+      - Run project-required candidate build gates
+    outputs:
+      result:
+        type: result
+        requiredOn:
+          - pass
+          - fail
+      findings:
+        type: findings
+        requiredOn:
+          - fail
+  - id: lint
+    kind: command
+    needs:
+      - work
+    inputs:
+      sourceRevision:
+        ref: steps.work.outputs.revision
+    action:
+      command: task lint
+    criteria:
+      - Run project-required candidate lint/static checks
+    outputs:
+      result:
+        type: result
+        requiredOn:
+          - pass
+          - fail
+      findings:
+        type: findings
+        requiredOn:
+          - fail
+  - id: formatting
+    kind: command
+    needs:
+      - work
+    inputs:
+      sourceRevision:
+        ref: steps.work.outputs.revision
+    action:
+      command: task fmt-check
+    criteria:
+      - Run required project formatting checks, including affected Nix formatting
+    outputs:
+      result:
+        type: result
+        requiredOn:
+          - pass
+          - fail
+      findings:
+        type: findings
+        requiredOn:
+          - fail
+  - id: shellcheck
+    kind: command
+    needs:
+      - work
+    inputs:
+      sourceRevision:
+        ref: steps.work.outputs.revision
+    action:
+      command: task lint
+    criteria:
+      - For affected Bash code or embedded snippets, run ShellCheck without hidden failures
+    outputs:
+      result:
+        type: result
+        requiredOn:
+          - pass
+          - fail
+      findings:
+        type: findings
+        requiredOn:
+          - fail
+  - id: shfmt
+    kind: command
+    needs:
+      - work
+    inputs:
+      sourceRevision:
+        ref: steps.work.outputs.revision
+    action:
+      command: task fmt-check
+    criteria:
+      - For affected Bash code or embedded snippets, verify shfmt reports no diff
+    outputs:
+      result:
+        type: result
+        requiredOn:
+          - pass
+          - fail
+      findings:
+        type: findings
+        requiredOn:
+          - fail
+  - id: unit-tests
+    kind: command
+    needs:
+      - work
+    inputs:
+      sourceRevision:
+        ref: steps.work.outputs.revision
+    action:
+      command: task test
+    criteria:
+      - Run required unit/regression tests for affected executable behavior
+    outputs:
+      result:
+        type: result
+        requiredOn:
+          - pass
+          - fail
+      findings:
+        type: findings
+        requiredOn:
+          - fail
+  - id: evaluation
+    kind: command
+    needs:
+      - work
+    inputs:
+      sourceRevision:
+        ref: steps.work.outputs.revision
+    action:
+      command: task check
+    criteria:
+      - Run relevant Nix/configuration evaluation gates separately from formatting or builds
+    outputs:
+      result:
+        type: result
+        requiredOn:
+          - pass
+          - fail
+      findings:
+        type: findings
+        requiredOn:
+          - fail
+  - id: artifacts
+    kind: command
+    needs:
+      - work
+    inputs:
+      sourceRevision:
+        ref: steps.work.outputs.revision
+    action:
+      command: task test:artifacts
+    criteria:
+      - Verify affected installation, image behavior, upgrade and rollback paths at the assigned boundary
+    outputs:
+      result:
+        type: result
+        requiredOn:
+          - pass
+          - fail
+      findings:
+        type: findings
+        requiredOn:
+          - fail
+completion:
+  requires:
+    - step: work
+      outcome: pass
+    - step: build
+      outcome: pass
+    - step: lint
+      outcome: pass
+    - step: formatting
+      outcome: pass
+    - step: shellcheck
+      outcome: pass
+    - step: shfmt
+      outcome: pass
+    - step: unit-tests
+      outcome: pass
+    - step: evaluation
+      outcome: pass
+    - step: artifacts
+      outcome: pass
+outputs:
+  findings:
+    type: findings
+    requiredOn:
+      - fail
+    value:
+      - ref: steps.work
+      - ref: steps.build
+      - ref: steps.lint
+      - ref: steps.formatting
+      - ref: steps.shellcheck
+      - ref: steps.shfmt
+      - ref: steps.unit-tests
+      - ref: steps.evaluation
+      - ref: steps.artifacts
+  revision:
+    type: source-revision
+    requiredOn:
+      - pass
+    value:
+      ref: steps.work.outputs.revision
+  criteria:
+    type: result
+    requiredOn:
+      - pass
+    value:
+      scope:
+        description: Inspect and implement only the approved repository/infrastructure scope, not unassigned application changes
+        validation:
+          kind: review
+          method: Compare the delivered source or requested artifact with the accepted brief and the referenced skill requirement
+          passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Inspect and implement only the approved repository/infrastructure scope, not unassigned application changes'
+      reproducibility:
+        description: Verify pinned environments, manifests/locks, supported platforms and project command surfaces
+        validation:
+          kind: review
+          method: Compare the delivered source or requested artifact with the accepted brief and the referenced skill requirement
+          passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Verify pinned environments, manifests/locks, supported platforms and project command surfaces'
+      renovate:
+        description: For update automation, verify approved Renovate scope, cadence, managers, credential permissions and update health
+        validation:
+          kind: review
+          method: Compare the delivered source or requested artifact with the accepted brief and the referenced skill requirement
+          passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: For update automation, verify approved Renovate scope, cadence, managers, credential permissions and update health'
+      advisories:
+        description: For advisory work, verify affected versions, supported advisory sources and actual remediation evidence
+        validation:
+          kind: review
+          method: Compare the delivered source or requested artifact with the accepted brief and the referenced skill requirement
+          passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: For advisory work, verify affected versions, supported advisory sources and actual remediation evidence'
+      compatibility:
+        description: Verify affected dependency and lockfile compatibility; escalate consequential upgrades or unresolved exposure
+        validation:
+          kind: review
+          method: Compare the delivered source or requested artifact with the accepted brief and the referenced skill requirement
+          passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Verify affected dependency and lockfile compatibility; escalate consequential upgrades or unresolved exposure'
+      regressions:
+        description: Use focused regression-first checks for changed executable behavior
+        validation:
+          kind: review
+          method: Compare the delivered source or requested artifact with the accepted brief and the referenced skill requirement
+          passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Use focused regression-first checks for changed executable behavior'
+      candidate:
+        description: Freeze the candidate for independent maintenance and applicable separate language code/test reviewers
+        validation:
+          kind: review
+          method: Compare the delivered source or requested artifact with the accepted brief and the referenced skill requirement
+          passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Freeze the candidate for independent maintenance and applicable separate language code/test reviewers'
+      preservation:
+        description: Preserve unrelated work, resources and activation/publication/cleanup authority; no implicit deployment or risk acceptance
+        validation:
+          kind: review
+          method: Compare the delivered source or requested artifact with the accepted brief and the referenced skill requirement
+          passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Preserve unrelated work, resources and activation/publication/cleanup authority; no implicit deployment or risk acceptance'
+requiredReviews:
+  - maintenance

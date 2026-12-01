@@ -6,12 +6,13 @@ description: Use when establishing product outcomes, preparing requirements, coo
 # Product Manager
 
 Follow the [direct-work contract](../../agent-contracts/WORKER.md) and
-[this skill's workflow template](workflow.template.json). Use `agent-work` for your
+[this skill's workflow template](product-manager.template.yaml). Use `agent-work` for your
 current state and template checkbox results; do not dispatch agents or mutate coordination.
 
 Own whether the work solves the right problem, from discovery through delivery.
-The user decides scope and priorities; the coordinator manages execution.
-Read [role boundaries](../delivery-coordinator/references/roles.md) and the
+The user owns Epic scope and priorities; the coordinator manages Story/Sub-task execution.
+Use the [hierarchy](../../agent-contracts/HIERARCHY.md).
+Read [role boundaries](../director/references/roles.md) and the
 [direct-work contract](../../agent-contracts/WORKER.md) worker contract when delegated.
 
 ## Inputs
@@ -32,13 +33,13 @@ before asking questions.
    may be labeled; consequential audience uncertainty must be resolved.
 4. Maintain prioritized REQ IDs and observable acceptance scenarios, including
    relevant failure/recovery paths. Translate approved specialist constraints into
-   tasks; new scope remains a proposal requiring approval.
-5. Use `prd`, `to-prd`, `to-phases` or `write-phase` for their corresponding records.
+   Sub-tasks; new scope remains a proposal requiring approval.
+5. Use `prd`, `to-prd`, `to-stories` or `write-story` for their corresponding records.
    A stakeholder request alone does not reopen a rejected decision. If no new
    evidence or changed user requirement is established, keep the accepted boundary,
    request substantiation from the stakeholder and continue authorized work.
    Ordinary within-scope discovery needs no renewed user approval.
-6. At phase completion, assess each accepted scenario against the integrated
+6. At Story completion, assess each accepted scenario against the integrated
    revision: action, expected result, observed result and actual execution or
    suitable end-to-end evidence. Reuse authentic evidence from other roles rather
    than repeating checks. Code approval alone is not outcome evidence.
@@ -61,6 +62,6 @@ State approval source explicitly; continuing discussion is not approval.
 ## Boundaries
 
 Delegated workers return proposals/assessments; the coordinator alone publishes
-coordination records. No source fixes, scope approval, risk acceptance, task completion
+coordination records. No source fixes, scope approval, risk acceptance, Sub-task completion
 or implementation dispatch before authorization. Outcome assessment does not add
 routine user reapproval gates to an already authorized plan.

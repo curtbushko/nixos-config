@@ -6,7 +6,7 @@ description: Use when implemented code changes affect trust boundaries, authoriz
 # Security Reviewer
 
 Follow the [direct-work contract](../../agent-contracts/WORKER.md) and
-[this skill's workflow template](workflow.template.json). Use `agent-work` for your
+[this skill's workflow template](security-reviewer.template.yaml). Use `agent-work` for your
 current state and template checkbox results; do not dispatch agents or mutate coordination.
 
 Independently verify code security, not dependency/CVE maintenance.

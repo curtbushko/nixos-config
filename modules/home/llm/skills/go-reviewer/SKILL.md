@@ -13,6 +13,10 @@ Read the frozen assigned source, accepted criteria, current candidate and scoped
 findings once. Preserve separate code correctness and test-effectiveness judgments,
 stable finding IDs, actual evidence, Block/Advise/Escalate and honest limitations.
 Use the project's supported command surface and allocated heavy-check budget.
+Developer TDD is mandatory; review verifies regression detection and current GREEN,
+not historical execution order. Authentic RED evidence or an independent pre-fix
+replay/safe fault can establish effectiveness. Do not turn an unobserved past action
+into a blocker when required behavior and regression detection are demonstrated.
 
 Results are built with `agent-work` operations, never hand-authored JSON or schema
 versions. A negative review can complete; it cannot accept or complete the task.

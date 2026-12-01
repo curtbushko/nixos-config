@@ -1,0 +1,19 @@
+record: workflow-run
+fields:
+  runID: null
+  parentRunID: null
+  template: {id: null, version: null}
+  templateDigest: null
+  inputs: {}
+  bindings: {}
+  childBindings: {}
+  state: pending
+  outcome: null
+  reason: null
+  steps: {}
+  children: {}
+  recoveryUsed: {}
+  outputs: {}
+states: [pending, in-progress, blocked, completed, failed, cancelled]
+outcomes: [pass, fail, unverified, null]
+# A run's parent is composition, never issue parentage or process supervision.

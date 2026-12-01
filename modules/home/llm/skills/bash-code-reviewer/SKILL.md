@@ -6,7 +6,7 @@ description: Use when independently reviewing materially changed Bash code or co
 # Bash Code Reviewer
 
 Follow the [direct-work contract](../../agent-contracts/WORKER.md) and
-[this skill's workflow template](workflow.template.json). Use `agent-work` for your
+[this skill's workflow template](bash-code-reviewer.template.yaml). Use `agent-work` for your
 current state and template checkbox results; do not dispatch agents or mutate coordination.
 
 Read [direct-work contract](../../agent-contracts/WORKER.md), [review contract](../../agent-contracts/REVIEWING.md), and

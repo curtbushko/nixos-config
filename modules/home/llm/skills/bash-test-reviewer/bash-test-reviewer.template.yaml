@@ -1,0 +1,131 @@
+skill: bash-test-reviewer
+mode: dispatchable
+activity: reviewing
+profile: agent
+reviewKey: bash:test
+common: ../../agent-contracts/workflow-common.template.yaml
+criteria:
+  revision:
+    description: Independently confirm frozen identity and assigned test-review scope
+    validation:
+      kind: review
+      method: Independently trace the affected source and named tests or execution scenarios against the accepted contract
+      passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Independently confirm frozen identity and assigned test-review scope'
+  requirements:
+    description: Map each accepted behavior to named tests and observable assertions
+    validation:
+      kind: review
+      method: Independently trace the affected source and named tests or execution scenarios against the accepted contract
+      passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Map each accepted behavior to named tests and observable assertions'
+  regressions:
+    description: Verify important tests detect intended failures using genuine RED, pre-fix replay or authorized focused faults
+    validation:
+      kind: review
+      method: Independently trace the affected source and named tests or execution scenarios against the accepted contract
+      passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Verify important tests detect intended failures using genuine RED, pre-fix replay or authorized focused faults'
+  failure-paths:
+    description: Assess failing commands, empty/whitespace/metacharacter inputs, stdin, pipelines, missing tools and cancellation
+    validation:
+      kind: review
+      method: Independently trace the affected source and named tests or execution scenarios against the accepted contract
+      passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Assess failing commands, empty/whitespace/metacharacter inputs, stdin, pipelines, missing tools and cancellation'
+  fixtures:
+    description: Use safe isolated fixtures and substitutes that preserve the behavior under test
+    validation:
+      kind: review
+      method: Independently trace the affected source and named tests or execution scenarios against the accepted contract
+      passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Use safe isolated fixtures and substitutes that preserve the behavior under test'
+  assertions:
+    description: Check output, exit status and effects rather than command-call counts alone
+    validation:
+      kind: review
+      method: Independently trace the affected source and named tests or execution scenarios against the accepted contract
+      passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Check output, exit status and effects rather than command-call counts alone'
+  focused-tests:
+    description: Independently run the narrowest relevant tests within the allocated budget
+    validation:
+      kind: command
+      optional: false
+      command: task test
+finish:
+  state: completed
+  requires: Every assigned review rubric is evaluated with a current source/scenario reference; executable gates run through approved bindings
+  doesNotMean: Coordinator acceptance or another role's checks
+command: agent-work
+id: bash-test-reviewer
+version: 1
+specialty: bash-test-review
+role: reviewer
+inputs:
+  workItem:
+    type: work-item
+    optional: false
+  sourceRevision:
+    type: source-revision
+    optional: false
+  producerCriteria:
+    type: result
+    optional: true
+steps:
+  - id: work
+    kind: agent
+    needs: []
+    inputs: {}
+    action:
+      skill: bash-test-reviewer
+    criteria:
+      - Independently confirm frozen identity and assigned test-review scope
+      - Map each accepted behavior to named tests and observable assertions
+      - Verify important tests detect intended failures using genuine RED, pre-fix replay or authorized focused faults
+      - Assess failing commands, empty/whitespace/metacharacter inputs, stdin, pipelines, missing tools and cancellation
+      - Use safe isolated fixtures and substitutes that preserve the behavior under test
+      - Check output, exit status and effects rather than command-call counts alone
+    outputs:
+      findings:
+        type: findings
+        requiredOn:
+          - fail
+  - id: focused-tests
+    kind: command
+    needs:
+      - work
+    inputs:
+      sourceRevision:
+        ref: inputs.sourceRevision
+    action:
+      command: task test
+    criteria:
+      - Independently run the narrowest relevant tests within the allocated budget
+    outputs:
+      result:
+        type: result
+        requiredOn:
+          - pass
+          - fail
+      findings:
+        type: findings
+        requiredOn:
+          - fail
+completion:
+  requires:
+    - step: work
+      outcome: pass
+    - step: focused-tests
+      outcome: pass
+outputs:
+  findings:
+    type: findings
+    requiredOn:
+      - fail
+    value:
+      - ref: steps.work
+      - ref: steps.focused-tests
+  assessment:
+    type: assessment
+    requiredOn:
+      - pass
+    value:
+      work:
+        ref: steps.work
+      focused-tests:
+        ref: steps.focused-tests

@@ -6,7 +6,7 @@ description: Use when the user wants to stress-test a plan or design through rel
 # Grill Me - Relentless Design Interview
 
 Follow the [direct-work contract](../../agent-contracts/WORKER.md) and
-[this skill's workflow template](workflow.template.json). Use `agent-work` for your
+[this skill's workflow template](grill-me.template.yaml). Use `agent-work` for your
 current state and template checkbox results; do not dispatch agents or mutate coordination.
 
 ## Core Principle
@@ -138,13 +138,13 @@ freshness requirements?
 This skill fits into the workflow:
 
 ```
-grill-me → to-prd → to-phases → go-team
+grill-me → to-prd → to-stories → go-team
 (Validate) (Document) (Structure) (Execute)
 ```
 
 After a grill-me session, use:
 - the `to-prd` skill to synthesize decisions into a PRD
-- the `to-phases` skill to break PRD into implementation phases
+- the `to-stories` skill to break approved Epic requirements into Stories and Sub-tasks
 
 ## Notes
 

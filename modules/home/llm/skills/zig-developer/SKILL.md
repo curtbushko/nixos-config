@@ -1,12 +1,12 @@
 ---
 name: zig-developer
-description: Use when implementing or fixing an approved Zig task.
+description: Use when implementing or fixing an approved Zig Sub-task.
 ---
 
 # Zig Developer
 
 Follow [direct-work ownership](../../agent-contracts/WORKER.md), your
-[workflow template](workflow.template.json), and `zig`. Inspect the generated scope,
+[workflow template](zig-developer.template.yaml), and `zig`. Inspect the generated scope,
 source, criteria, ownership, review plan, gate budget and commit policy.
 Follow the approved module design, not a universal package layout.
 
@@ -30,6 +30,6 @@ Keep only current state and checkbox results, not command output or activity his
 checks mean blocked/unavailable. Fix stable findings in a fresh assigned run and freeze
 a new candidate for separate Zig code/test reviewers and triggered specialists.
 
-No coordination writes, agents, self-approval, merge/push/deploy or task acceptance.
+No coordination writes, agents, self-approval, merge/push/deploy or Sub-task acceptance.
 No `rm`, `.gitkeep`, secrets or unapproved scope/security changes. The coordinator
 owns integration and authorized cleanup.

@@ -1,0 +1,86 @@
+id: story-delivery
+version: 1
+profile: delivery
+issuetype: Story
+inputs:
+  workItem: {type: work-item, issuetype: Story}
+  subtasks: {type: list}
+  sourceRevision: {type: source-revision}
+  integrationTarget: {type: integration-target}
+  repairBudget: {type: budget}
+children:
+  - id: subtasks
+    forEach: {ref: inputs.subtasks}
+    template: {id: subtask-delivery, version: 1}
+steps:
+  - id: snapshot
+    kind: command
+    needs: [children.subtasks]
+    inputs:
+      integrationTarget: {ref: inputs.integrationTarget}
+    action: {command: workflow-snapshot}
+    resources:
+      - resource: {ref: inputs.integrationTarget}
+        access: exclusive
+    criteria: [Capture the integrated Story revision for combined verification.]
+    outputs:
+      revision: {type: source-revision, requiredOn: [pass]}
+    onFailure: repair
+  - id: combined-checks
+    kind: command
+    needs: [snapshot]
+    inputs:
+      sourceRevision: {ref: steps.snapshot.outputs.revision}
+    action: {command: 'task test:integration'}
+    criteria: [The combined Story passes its required integration checks.]
+    outputs:
+      result: {type: result, requiredOn: [pass, fail]}
+      findings: {type: findings, requiredOn: [fail]}
+    onFailure: repair
+  - id: acceptance
+    kind: agent
+    needs: [combined-checks]
+    inputs:
+      workItem: {ref: inputs.workItem}
+      sourceRevision: {ref: steps.snapshot.outputs.revision}
+    action: {role: acceptance}
+    criteria:
+      - Every Story acceptance criterion has a current independent assessment and evidence.
+      - No required outcome is unmet or unverified.
+    outputs:
+      assessment: {type: assessment, requiredOn: [pass]}
+      findings: {type: findings, requiredOn: [fail]}
+    onFailure: repair
+recovery:
+  repair:
+    restartAt: children.subtasks
+    budget: {ref: inputs.repairBudget}
+    onExhausted: block
+completion:
+  requires:
+    - {step: children.subtasks, outcome: pass}
+    - {step: combined-checks, outcome: pass}
+    - {step: acceptance, outcome: pass}
+outputs:
+  revision:
+    type: source-revision
+    requiredOn: [pass]
+    value: {ref: steps.snapshot.outputs.revision}
+  delivery-result:
+    type: result
+    requiredOn: [pass]
+    value:
+      workItem: {ref: inputs.workItem}
+      revision: {ref: steps.snapshot.outputs.revision}
+statuses:
+  - {name: To Do, category: To Do}
+  - {name: In Progress, category: In Progress}
+  - {name: Done, category: Done}
+transitions:
+  - {from: To Do, to: In Progress, onStart: true, requires: []}
+  - from: In Progress
+    to: Done
+    requires:
+      - {step: children.subtasks, outcome: pass}
+      - {step: combined-checks, outcome: pass}
+      - {step: acceptance, outcome: pass}

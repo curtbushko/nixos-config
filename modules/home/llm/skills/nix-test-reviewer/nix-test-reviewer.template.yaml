@@ -1,0 +1,227 @@
+skill: nix-test-reviewer
+mode: dispatchable
+activity: reviewing
+profile: agent
+reviewKey: nix:test
+common: ../../agent-contracts/workflow-common.template.yaml
+criteria:
+  revision:
+    description: Independently confirm frozen identity and assigned test-review scope
+    validation:
+      kind: review
+      method: Independently trace the affected source and named tests or execution scenarios against the accepted contract
+      passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Independently confirm frozen identity and assigned test-review scope'
+  requirements:
+    description: Map accepted behavior to named tests and observable assertions
+    validation:
+      kind: review
+      method: Independently trace the affected source and named tests or execution scenarios against the accepted contract
+      passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Map accepted behavior to named tests and observable assertions'
+  regressions:
+    description: Verify intended failure detection with genuine RED, pre-fix replay or authorized targeted faults
+    validation:
+      kind: review
+      method: Independently trace the affected source and named tests or execution scenarios against the accepted contract
+      passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Verify intended failure detection with genuine RED, pre-fix replay or authorized targeted faults'
+  evaluation:
+    description: Check evaluation behavior separately from parse and formatting results
+    validation:
+      kind: command
+      optional: false
+      command: task check
+  build:
+    description: Assess required derivation builds separately from evaluation
+    validation:
+      kind: command
+      optional: true
+      command: task build
+  runtime:
+    description: Verify relevant package, image or environment runtime behavior without inferring it from a build
+    validation:
+      kind: command
+      optional: true
+      command: task test:runtime
+  option-cases:
+    description: Assess enable, disable and default option cases
+    validation:
+      kind: review
+      method: Independently trace the affected source and named tests or execution scenarios against the accepted contract
+      passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Assess enable, disable and default option cases'
+  platforms:
+    description: Assess supported platform cases and identify unavailable platform evidence
+    validation:
+      kind: review
+      method: Independently trace the affected source and named tests or execution scenarios against the accepted contract
+      passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Assess supported platform cases and identify unavailable platform evidence'
+  fallbacks:
+    description: Verify required impurity and user-local-file fallback behavior
+    validation:
+      kind: review
+      method: Independently trace the affected source and named tests or execution scenarios against the accepted contract
+      passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Verify required impurity and user-local-file fallback behavior'
+  focused-tests:
+    description: Independently run narrow relevant safe tests within budget; activation and secrets are not implicit permissions
+    validation:
+      kind: command
+      optional: false
+      command: task test
+finish:
+  state: completed
+  requires: Every assigned review rubric is evaluated with a current source/scenario reference; executable gates run through approved bindings
+  doesNotMean: Coordinator acceptance or another role's checks
+command: agent-work
+id: nix-test-reviewer
+version: 1
+specialty: nix-test-review
+role: reviewer
+inputs:
+  workItem:
+    type: work-item
+    optional: false
+  sourceRevision:
+    type: source-revision
+    optional: false
+  producerCriteria:
+    type: result
+    optional: true
+steps:
+  - id: work
+    kind: agent
+    needs: []
+    inputs: {}
+    action:
+      skill: nix-test-reviewer
+    criteria:
+      - Independently confirm frozen identity and assigned test-review scope
+      - Map accepted behavior to named tests and observable assertions
+      - Verify intended failure detection with genuine RED, pre-fix replay or authorized targeted faults
+      - Assess enable, disable and default option cases
+      - Assess supported platform cases and identify unavailable platform evidence
+      - Verify required impurity and user-local-file fallback behavior
+    outputs:
+      findings:
+        type: findings
+        requiredOn:
+          - fail
+  - id: evaluation
+    kind: command
+    needs:
+      - work
+    inputs:
+      sourceRevision:
+        ref: inputs.sourceRevision
+    action:
+      command: task check
+    criteria:
+      - Check evaluation behavior separately from parse and formatting results
+    outputs:
+      result:
+        type: result
+        requiredOn:
+          - pass
+          - fail
+      findings:
+        type: findings
+        requiredOn:
+          - fail
+  - id: build
+    kind: command
+    needs:
+      - work
+    inputs:
+      sourceRevision:
+        ref: inputs.sourceRevision
+    action:
+      command: task build
+    criteria:
+      - Assess required derivation builds separately from evaluation
+    outputs:
+      result:
+        type: result
+        requiredOn:
+          - pass
+          - fail
+      findings:
+        type: findings
+        requiredOn:
+          - fail
+  - id: runtime
+    kind: command
+    needs:
+      - work
+    inputs:
+      sourceRevision:
+        ref: inputs.sourceRevision
+    action:
+      command: task test:runtime
+    criteria:
+      - Verify relevant package, image or environment runtime behavior without inferring it from a build
+    outputs:
+      result:
+        type: result
+        requiredOn:
+          - pass
+          - fail
+      findings:
+        type: findings
+        requiredOn:
+          - fail
+  - id: focused-tests
+    kind: command
+    needs:
+      - work
+    inputs:
+      sourceRevision:
+        ref: inputs.sourceRevision
+    action:
+      command: task test
+    criteria:
+      - Independently run narrow relevant safe tests within budget; activation and secrets are not implicit permissions
+    outputs:
+      result:
+        type: result
+        requiredOn:
+          - pass
+          - fail
+      findings:
+        type: findings
+        requiredOn:
+          - fail
+completion:
+  requires:
+    - step: work
+      outcome: pass
+    - step: evaluation
+      outcome: pass
+    - step: build
+      outcome: pass
+    - step: runtime
+      outcome: pass
+    - step: focused-tests
+      outcome: pass
+outputs:
+  findings:
+    type: findings
+    requiredOn:
+      - fail
+    value:
+      - ref: steps.work
+      - ref: steps.evaluation
+      - ref: steps.build
+      - ref: steps.runtime
+      - ref: steps.focused-tests
+  assessment:
+    type: assessment
+    requiredOn:
+      - pass
+    value:
+      work:
+        ref: steps.work
+      evaluation:
+        ref: steps.evaluation
+      build:
+        ref: steps.build
+      runtime:
+        ref: steps.runtime
+      focused-tests:
+        ref: steps.focused-tests

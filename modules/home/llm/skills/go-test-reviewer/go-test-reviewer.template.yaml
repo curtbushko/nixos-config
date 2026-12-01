@@ -1,0 +1,138 @@
+skill: go-test-reviewer
+mode: dispatchable
+activity: reviewing
+profile: agent
+reviewKey: go:test
+common: ../../agent-contracts/workflow-common.template.yaml
+criteria:
+  revision:
+    description: Independently confirm the frozen build identity
+    validation:
+      kind: review
+      method: Independently trace the affected source and named tests or execution scenarios against the accepted contract
+      passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Independently confirm the frozen build identity'
+  requirements:
+    description: Map every acceptance criterion to named tests and observable assertions
+    validation:
+      kind: review
+      method: Independently trace the affected source and named tests or execution scenarios against the accepted contract
+      passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Map every acceptance criterion to named tests and observable assertions'
+  regressions:
+    description: Verify genuine intended RED, pre-fix replay or authorized targeted fault evidence for important changes
+    validation:
+      kind: review
+      method: Independently trace the affected source and named tests or execution scenarios against the accepted contract
+      passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Verify genuine intended RED, pre-fix replay or authorized targeted fault evidence for important changes'
+  assertions:
+    description: Name a plausible broken implementation for critical behavior and the assertion that detects it
+    validation:
+      kind: review
+      method: Independently trace the affected source and named tests or execution scenarios against the accepted contract
+      passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Name a plausible broken implementation for critical behavior and the assertion that detects it'
+  failure-paths:
+    description: Assess nil/empty input, errors, cancellation, cleanup and concurrency cases where relevant
+    validation:
+      kind: review
+      method: Independently trace the affected source and named tests or execution scenarios against the accepted contract
+      passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Assess nil/empty input, errors, cancellation, cleanup and concurrency cases where relevant'
+  isolation:
+    description: Verify deterministic isolated tests and substitutes that preserve required effects
+    validation:
+      kind: review
+      method: Independently trace the affected source and named tests or execution scenarios against the accepted contract
+      passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Verify deterministic isolated tests and substitutes that preserve required effects'
+  integration:
+    description: Verify real filesystem/database/service semantics where correctness depends on them
+    validation:
+      kind: review
+      method: Independently trace the affected source and named tests or execution scenarios against the accepted contract
+      passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Verify real filesystem/database/service semantics where correctness depends on them'
+  focused-tests:
+    description: Independently run narrow relevant tests within the budget; missing required execution stays unverified
+    validation:
+      kind: command
+      optional: false
+      command: task test
+finish:
+  state: completed
+  requires: Every assigned review rubric is evaluated with a current source/scenario reference; executable gates run through approved bindings
+  doesNotMean: Coordinator acceptance or another role's checks
+command: agent-work
+id: go-test-reviewer
+version: 1
+specialty: go-test-review
+role: reviewer
+inputs:
+  workItem:
+    type: work-item
+    optional: false
+  sourceRevision:
+    type: source-revision
+    optional: false
+  producerCriteria:
+    type: result
+    optional: true
+steps:
+  - id: work
+    kind: agent
+    needs: []
+    inputs: {}
+    action:
+      skill: go-test-reviewer
+    criteria:
+      - Independently confirm the frozen build identity
+      - Map every acceptance criterion to named tests and observable assertions
+      - Verify genuine intended RED, pre-fix replay or authorized targeted fault evidence for important changes
+      - Name a plausible broken implementation for critical behavior and the assertion that detects it
+      - Assess nil/empty input, errors, cancellation, cleanup and concurrency cases where relevant
+      - Verify deterministic isolated tests and substitutes that preserve required effects
+      - Verify real filesystem/database/service semantics where correctness depends on them
+    outputs:
+      findings:
+        type: findings
+        requiredOn:
+          - fail
+  - id: focused-tests
+    kind: command
+    needs:
+      - work
+    inputs:
+      sourceRevision:
+        ref: inputs.sourceRevision
+    action:
+      command: task test
+    criteria:
+      - Independently run narrow relevant tests within the budget; missing required execution stays unverified
+    outputs:
+      result:
+        type: result
+        requiredOn:
+          - pass
+          - fail
+      findings:
+        type: findings
+        requiredOn:
+          - fail
+completion:
+  requires:
+    - step: work
+      outcome: pass
+    - step: focused-tests
+      outcome: pass
+outputs:
+  findings:
+    type: findings
+    requiredOn:
+      - fail
+    value:
+      - ref: steps.work
+      - ref: steps.focused-tests
+  assessment:
+    type: assessment
+    requiredOn:
+      - pass
+    value:
+      work:
+        ref: steps.work
+      focused-tests:
+        ref: steps.focused-tests

@@ -6,7 +6,7 @@ description: Use when independently reviewing Zig comments for human-facing inte
 # Zig Comment Reviewer
 
 Follow the [direct-work contract](../../agent-contracts/WORKER.md) and
-[this skill's workflow template](workflow.template.json). Use `agent-work` for your
+[this skill's workflow template](zig-comment-reviewer.template.yaml). Use `agent-work` for your
 current state and template checkbox results; do not dispatch agents or mutate coordination.
 
 Read and follow [direct-work contract](../../agent-contracts/WORKER.md) and `zig-reviewer` before reviewing. This agent owns whether code remains

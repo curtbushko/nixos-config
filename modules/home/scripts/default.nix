@@ -46,6 +46,7 @@
   levity = pkgs.writeScriptBin "levity" (builtins.readFile ./levity);
   makelintwatcher = pkgs.writeScriptBin "makelintwatcher" (builtins.readFile ./makelintwatcher);
   makeunitwatcher = pkgs.writeScriptBin "makeunitwatcher" (builtins.readFile ./makeunitwatcher);
+  workflow = pkgs.callPackage ../../../packages/workflow/default.nix {};
   agentResources = import ../llm/agent-contracts/resources.nix {inherit pkgs;};
   agentLib = "${agentResources}/agent-contracts";
   agentSkills = "${agentResources}/skills";
@@ -54,7 +55,7 @@
       inherit name;
       extraShellCheckFlags = ["-x"];
       runtimeInputs =
-        [pkgs.bash pkgs.git pkgs.jq pkgs.coreutils pkgs.go-task]
+        [pkgs.bash pkgs.git pkgs.jq pkgs.yq-go pkgs.coreutils pkgs.go-task]
         ++ lib.optionals isLinux [pkgs.procps pkgs.util-linux]
         ++ extraInputs;
       text =
@@ -150,6 +151,7 @@ in {
         agent-work
         agent-coordinate
         agent-dispatch
+        workflow
         new-review
         nodewatcher
         open-file

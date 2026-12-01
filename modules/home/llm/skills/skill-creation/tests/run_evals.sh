@@ -47,7 +47,7 @@ while IFS= read -r scenario; do
 			append_context "$skill" "$prompt"
 			while IFS= read -r context; do append_context "$context" "$prompt"; done < <(jq -r '.context[]' <<<"$scenario")
 			if [[ "$skill" != skill-creation ]]; then
-				append_context 'delivery-coordinator/references/roles.md' "$prompt"
+				append_context 'director/references/roles.md' "$prompt"
 			fi
 			;;
 		baseline)

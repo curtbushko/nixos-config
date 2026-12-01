@@ -1,0 +1,14 @@
+record: work-item
+fields:
+  key: null
+  issuetype: null
+  parent: null
+  summary: null
+  description: ""
+  status: To Do
+  acceptanceCriteria: []
+  issuelinks: []
+issueTypes: [Epic, Story, Sub-task]
+linkTypes: [blocks, is blocked by, relates to]
+statusCategories: [To Do, In Progress, Done]
+# No actor, workflow-run, node or process fields belong on this record.

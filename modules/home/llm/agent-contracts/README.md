@@ -1,29 +1,39 @@
-# Current-state agent ownership
+# Workflow engine and compatibility contracts
 
-Three commands own separate responsibilities:
+New Story delivery uses the `workflow` application and the [Director](../skills/director/SKILL.md).
+Read the [engine guide](ENGINE.md), [hierarchy](HIERARCHY.md),
+[design](../../../../docs/workflow-engine.md) and
+[decision register](../../../../docs/workflow-decisions.md).
 
-- `agent-dispatch`: only the current coordinator's runtime and status.
-- `agent-coordinate`: current task relationships, direct assignments, resource
-  admission, independent review and acceptance.
-- `agent-work`: the assigned skill's current state and template checkbox results.
+The records are separate:
 
-Every dispatchable skill declares its independently customizable `criteria` in its
-`workflow.template.json`. References/aliases explicitly resolve another skill.
-Criteria declare executable commands, independent review rubrics or derived state
-validators. Builders run approved source-bound checks and submit clean source;
-judgment criteria remain pending for independent reviewers. Reviewers receive fresh
-role, producing-skill and task acceptance criteria. Submission is not acceptance.
+- [Work items](work-item.template.yaml): Jira-compatible intent, hierarchy,
+  blocking/informational links, acceptance criteria and issue status.
+- Workflow definitions: generic Epic/Story/Sub-task workflows are typed Go structs
+  in `packages/workflow/src/builtin*.go`; specific agent YAML templates remain
+  alongside their skills. `workflow template bootstrap` installs both.
+- [Runs](workflow-run.template.yaml): pinned versions/bindings, concrete inputs,
+  logical parentRunID, current results, recovery and completion gates.
+- [Executions](execution.template.yaml): executionID, actor/node/supervision and
+  process metadata. Command executions are not extra agent actors.
 
-`current.sh` implements the bounded current-state protocol; `validation.sh` enforces
-fixed repository-root Task commands, current source identity and independent
-assessments. All command templates specify the same Task target for each validation;
-no directory-specific substitutes or per-project command bindings. Code-coverage
-metrics are not completion criteria. `execute.sh` launches
-headless managed processes with `--no-session` and no stdout/stderr activity log.
-`notifications.mjs` emits pointer-only wakeups from a current marker; it keeps no
-event list. There is no action history, receipt archive or per-update snapshot store.
+Runtime places/supervises Directors; a Director delivers one Story with local
+builders/reviewers. A shared durable store enforces claims and resource admission.
+Jira synchronization is out of scope. No source change activates installed host
+configuration or replaces a running agent.
 
-Read [commands](USAGE.md), [direct work](WORKER.md), [reviews](REVIEWING.md) and
-[communication/retention](communication.md). Historical designs and preexisting
-records are preserved separately, not interpreted as current requirements or migrated.
-No source change activates installed configurations or replaces a running agent.
+## Legacy compatibility
+
+`current.sh`, `validation.sh`, `execute.sh` and
+[the old command guide](USAGE.md) support existing isolated `agent-*` assignments.
+Their runtime-specific state/recordRef fields remain unchanged. New workflow actors
+must use the engine's assignment/submission protocol, not those compatibility APIs.
+[workflow-common.template.yaml](workflow-common.template.yaml) is the legacy
+skill-checklist envelope, not a Jira issue or a new engine run.
+
+Existing rubric metadata remains in skill YAML for compatibility. The new engine
+executes the versioned `steps` definition. Mutable engine records are JSON; authored
+templates are distinctly named YAML. Historical records are not migrated or purged.
+
+See [worker reporting](WORKER.md), [reviews](REVIEWING.md),
+[retention](communication.md) and the [Jira comparison](jira-field-comparison.md).

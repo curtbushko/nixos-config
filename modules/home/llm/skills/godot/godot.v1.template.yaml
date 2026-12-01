@@ -1,0 +1,284 @@
+skill: godot
+mode: dispatchable
+activity: coding
+profile: agent
+common: ../../agent-contracts/workflow-common.template.yaml
+criteria:
+  requirements:
+    description: Implement assigned behavior within owned scope using established project conventions
+    validation:
+      kind: review
+      method: Compare the delivered source or requested artifact with the accepted brief and the referenced skill requirement
+      passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Implement assigned behavior within owned scope using established project conventions'
+  regressions:
+    description: Write and run the intended failing GUT test first; implement minimal GREEN and refactor with tests passing
+    validation:
+      kind: review
+      method: Compare the delivered source or requested artifact with the accepted brief and the referenced skill requirement
+      passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Write and run the intended failing GUT test first; implement minimal GREEN and refactor with tests passing'
+  editor-runtime:
+    description: Verify the project runs in the Godot editor without errors or warnings
+    validation:
+      kind: command
+      optional: false
+      command: task test:runtime
+  script-errors:
+    description: Verify no script errors appear in the Output panel
+    validation:
+      kind: review
+      method: Compare the delivered source or requested artifact with the accepted brief and the referenced skill requirement
+      passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Verify no script errors appear in the Output panel'
+  unit-tests:
+    description: Run the required GUT tests and confirm they pass
+    validation:
+      kind: command
+      optional: false
+      command: task test
+  type-hints:
+    description: Use explicit GDScript type hints and established naming conventions
+    validation:
+      kind: review
+      method: Compare the delivered source or requested artifact with the accepted brief and the referenced skill requirement
+      passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Use explicit GDScript type hints and established naming conventions'
+  null-safety:
+    description: Check freed-node validity, nullable node references and collection bounds
+    validation:
+      kind: review
+      method: Compare the delivered source or requested artifact with the accepted brief and the referenced skill requirement
+      passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Check freed-node validity, nullable node references and collection bounds'
+  signals:
+    description: Connect signals safely and disconnect them when lifecycle requires it
+    validation:
+      kind: review
+      method: Compare the delivered source or requested artifact with the accepted brief and the referenced skill requirement
+      passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Connect signals safely and disconnect them when lifecycle requires it'
+  resources:
+    description: Use Resources for data-driven game data
+    validation:
+      kind: review
+      method: Compare the delivered source or requested artifact with the accepted brief and the referenced skill requirement
+      passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Use Resources for data-driven game data'
+  scene-boundaries:
+    description: Preserve scene ownership and a logical organized hierarchy
+    validation:
+      kind: review
+      method: Compare the delivered source or requested artifact with the accepted brief and the referenced skill requirement
+      passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Preserve scene ownership and a logical organized hierarchy'
+  profiling:
+    description: Profile before optimizing; avoid premature optimization and per-frame allocation where relevant
+    validation:
+      kind: review
+      method: Compare the delivered source or requested artifact with the accepted brief and the referenced skill requirement
+      passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Profile before optimizing; avoid premature optimization and per-frame allocation where relevant'
+  text-output:
+    description: Keep code, comments, documentation and output free of emojis
+    validation:
+      kind: review
+      method: Compare the delivered source or requested artifact with the accepted brief and the referenced skill requirement
+      passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Keep code, comments, documentation and output free of emojis'
+  node-cache:
+    description: Cache node references where appropriate rather than resolving them every frame
+    validation:
+      kind: review
+      method: Compare the delivered source or requested artifact with the accepted brief and the referenced skill requirement
+      passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Cache node references where appropriate rather than resolving them every frame'
+  configuration:
+    description: Use constants or exports instead of hardcoded magic numbers
+    validation:
+      kind: review
+      method: Compare the delivered source or requested artifact with the accepted brief and the referenced skill requirement
+      passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Use constants or exports instead of hardcoded magic numbers'
+  components:
+    description: Keep reusable components single-responsibility
+    validation:
+      kind: review
+      method: Compare the delivered source or requested artifact with the accepted brief and the referenced skill requirement
+      passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Keep reusable components single-responsibility'
+finish:
+  state: completed
+  requires: Required local executable checks pass on committed clean source; judgment criteria remain pending for independent reviewers
+  doesNotMean: Coordinator acceptance or another role's checks
+command: agent-work
+id: godot
+version: 1
+specialty: godot-development
+role: builder
+inputs:
+  workItem:
+    type: work-item
+    optional: false
+  sourceRevision:
+    type: source-revision
+    optional: false
+  feedback:
+    type: list
+    optional: true
+  previousCandidate:
+    type: source-revision
+    optional: true
+steps:
+  - id: work
+    kind: agent
+    needs: []
+    inputs: {}
+    action:
+      skill: godot
+    criteria:
+      - Submit a clean committed candidate; implementation acceptance belongs to independent reviewers
+    outputs:
+      revision:
+        type: source-revision
+        requiredOn:
+          - pass
+      findings:
+        type: findings
+        requiredOn:
+          - fail
+  - id: editor-runtime
+    kind: command
+    needs:
+      - work
+    inputs:
+      sourceRevision:
+        ref: steps.work.outputs.revision
+    action:
+      command: task test:runtime
+    criteria:
+      - Verify the project runs in the Godot editor without errors or warnings
+    outputs:
+      result:
+        type: result
+        requiredOn:
+          - pass
+          - fail
+      findings:
+        type: findings
+        requiredOn:
+          - fail
+  - id: unit-tests
+    kind: command
+    needs:
+      - work
+    inputs:
+      sourceRevision:
+        ref: steps.work.outputs.revision
+    action:
+      command: task test
+    criteria:
+      - Run the required GUT tests and confirm they pass
+    outputs:
+      result:
+        type: result
+        requiredOn:
+          - pass
+          - fail
+      findings:
+        type: findings
+        requiredOn:
+          - fail
+completion:
+  requires:
+    - step: work
+      outcome: pass
+    - step: editor-runtime
+      outcome: pass
+    - step: unit-tests
+      outcome: pass
+outputs:
+  findings:
+    type: findings
+    requiredOn:
+      - fail
+    value:
+      - ref: steps.work
+      - ref: steps.editor-runtime
+      - ref: steps.unit-tests
+  revision:
+    type: source-revision
+    requiredOn:
+      - pass
+    value:
+      ref: steps.work.outputs.revision
+  criteria:
+    type: result
+    requiredOn:
+      - pass
+    value:
+      requirements:
+        description: Implement assigned behavior within owned scope using established project conventions
+        validation:
+          kind: review
+          method: Compare the delivered source or requested artifact with the accepted brief and the referenced skill requirement
+          passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Implement assigned behavior within owned scope using established project conventions'
+      regressions:
+        description: Write and run the intended failing GUT test first; implement minimal GREEN and refactor with tests passing
+        validation:
+          kind: review
+          method: Compare the delivered source or requested artifact with the accepted brief and the referenced skill requirement
+          passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Write and run the intended failing GUT test first; implement minimal GREEN and refactor with tests passing'
+      script-errors:
+        description: Verify no script errors appear in the Output panel
+        validation:
+          kind: review
+          method: Compare the delivered source or requested artifact with the accepted brief and the referenced skill requirement
+          passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Verify no script errors appear in the Output panel'
+      type-hints:
+        description: Use explicit GDScript type hints and established naming conventions
+        validation:
+          kind: review
+          method: Compare the delivered source or requested artifact with the accepted brief and the referenced skill requirement
+          passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Use explicit GDScript type hints and established naming conventions'
+      null-safety:
+        description: Check freed-node validity, nullable node references and collection bounds
+        validation:
+          kind: review
+          method: Compare the delivered source or requested artifact with the accepted brief and the referenced skill requirement
+          passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Check freed-node validity, nullable node references and collection bounds'
+      signals:
+        description: Connect signals safely and disconnect them when lifecycle requires it
+        validation:
+          kind: review
+          method: Compare the delivered source or requested artifact with the accepted brief and the referenced skill requirement
+          passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Connect signals safely and disconnect them when lifecycle requires it'
+      resources:
+        description: Use Resources for data-driven game data
+        validation:
+          kind: review
+          method: Compare the delivered source or requested artifact with the accepted brief and the referenced skill requirement
+          passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Use Resources for data-driven game data'
+      scene-boundaries:
+        description: Preserve scene ownership and a logical organized hierarchy
+        validation:
+          kind: review
+          method: Compare the delivered source or requested artifact with the accepted brief and the referenced skill requirement
+          passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Preserve scene ownership and a logical organized hierarchy'
+      profiling:
+        description: Profile before optimizing; avoid premature optimization and per-frame allocation where relevant
+        validation:
+          kind: review
+          method: Compare the delivered source or requested artifact with the accepted brief and the referenced skill requirement
+          passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Profile before optimizing; avoid premature optimization and per-frame allocation where relevant'
+      text-output:
+        description: Keep code, comments, documentation and output free of emojis
+        validation:
+          kind: review
+          method: Compare the delivered source or requested artifact with the accepted brief and the referenced skill requirement
+          passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Keep code, comments, documentation and output free of emojis'
+      node-cache:
+        description: Cache node references where appropriate rather than resolving them every frame
+        validation:
+          kind: review
+          method: Compare the delivered source or requested artifact with the accepted brief and the referenced skill requirement
+          passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Cache node references where appropriate rather than resolving them every frame'
+      configuration:
+        description: Use constants or exports instead of hardcoded magic numbers
+        validation:
+          kind: review
+          method: Compare the delivered source or requested artifact with the accepted brief and the referenced skill requirement
+          passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Use constants or exports instead of hardcoded magic numbers'
+      components:
+        description: Keep reusable components single-responsibility
+        validation:
+          kind: review
+          method: Compare the delivered source or requested artifact with the accepted brief and the referenced skill requirement
+          passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Keep reusable components single-responsibility'

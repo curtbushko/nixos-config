@@ -1,0 +1,152 @@
+skill: node-test-reviewer
+mode: dispatchable
+activity: reviewing
+profile: agent
+reviewKey: node:test
+common: ../../agent-contracts/workflow-common.template.yaml
+criteria:
+  revision:
+    description: Independently confirm frozen identity and assigned test-review scope
+    validation:
+      kind: review
+      method: Independently trace the affected source and named tests or execution scenarios against the accepted contract
+      passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Independently confirm frozen identity and assigned test-review scope'
+  requirements:
+    description: Map accepted behavior to named tests and observable assertions
+    validation:
+      kind: review
+      method: Independently trace the affected source and named tests or execution scenarios against the accepted contract
+      passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Map accepted behavior to named tests and observable assertions'
+  regressions:
+    description: Verify intended failure detection using genuine RED, pre-fix replay or authorized focused faults
+    validation:
+      kind: review
+      method: Independently trace the affected source and named tests or execution scenarios against the accepted contract
+      passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Verify intended failure detection using genuine RED, pre-fix replay or authorized focused faults'
+  assertions:
+    description: Check observable effects and meaningful assertions, not mocks that remove the behavior under test
+    validation:
+      kind: review
+      method: Independently trace the affected source and named tests or execution scenarios against the accepted contract
+      passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Check observable effects and meaningful assertions, not mocks that remove the behavior under test'
+  async:
+    description: Verify awaited assertions and rejection handling
+    validation:
+      kind: review
+      method: Independently trace the affected source and named tests or execution scenarios against the accepted contract
+      passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Verify awaited assertions and rejection handling'
+  isolation:
+    description: Check deterministic scheduling, fresh fixtures and ephemeral resources
+    validation:
+      kind: review
+      method: Independently trace the affected source and named tests or execution scenarios against the accepted contract
+      passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Check deterministic scheduling, fresh fixtures and ephemeral resources'
+  cleanup:
+    description: Check request/stream failure, cancellation and cleanup tests where relevant
+    validation:
+      kind: review
+      method: Independently trace the affected source and named tests or execution scenarios against the accepted contract
+      passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Check request/stream failure, cancellation and cleanup tests where relevant'
+  concurrency:
+    description: Assess bounded concurrency and ordering cases
+    validation:
+      kind: review
+      method: Independently trace the affected source and named tests or execution scenarios against the accepted contract
+      passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Assess bounded concurrency and ordering cases'
+  integration:
+    description: Verify real integration semantics where mocks alone cannot establish behavior
+    validation:
+      kind: review
+      method: Independently trace the affected source and named tests or execution scenarios against the accepted contract
+      passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Verify real integration semantics where mocks alone cannot establish behavior'
+  focused-tests:
+    description: Independently run narrow relevant tests using the project's established runner within budget
+    validation:
+      kind: command
+      optional: false
+      command: task test
+finish:
+  state: completed
+  requires: Every assigned review rubric is evaluated with a current source/scenario reference; executable gates run through approved bindings
+  doesNotMean: Coordinator acceptance or another role's checks
+command: agent-work
+id: node-test-reviewer
+version: 1
+specialty: node-test-review
+role: reviewer
+inputs:
+  workItem:
+    type: work-item
+    optional: false
+  sourceRevision:
+    type: source-revision
+    optional: false
+  producerCriteria:
+    type: result
+    optional: true
+steps:
+  - id: work
+    kind: agent
+    needs: []
+    inputs: {}
+    action:
+      skill: node-test-reviewer
+    criteria:
+      - Independently confirm frozen identity and assigned test-review scope
+      - Map accepted behavior to named tests and observable assertions
+      - Verify intended failure detection using genuine RED, pre-fix replay or authorized focused faults
+      - Check observable effects and meaningful assertions, not mocks that remove the behavior under test
+      - Verify awaited assertions and rejection handling
+      - Check deterministic scheduling, fresh fixtures and ephemeral resources
+      - Check request/stream failure, cancellation and cleanup tests where relevant
+      - Assess bounded concurrency and ordering cases
+      - Verify real integration semantics where mocks alone cannot establish behavior
+    outputs:
+      findings:
+        type: findings
+        requiredOn:
+          - fail
+  - id: focused-tests
+    kind: command
+    needs:
+      - work
+    inputs:
+      sourceRevision:
+        ref: inputs.sourceRevision
+    action:
+      command: task test
+    criteria:
+      - Independently run narrow relevant tests using the project's established runner within budget
+    outputs:
+      result:
+        type: result
+        requiredOn:
+          - pass
+          - fail
+      findings:
+        type: findings
+        requiredOn:
+          - fail
+completion:
+  requires:
+    - step: work
+      outcome: pass
+    - step: focused-tests
+      outcome: pass
+outputs:
+  findings:
+    type: findings
+    requiredOn:
+      - fail
+    value:
+      - ref: steps.work
+      - ref: steps.focused-tests
+  assessment:
+    type: assessment
+    requiredOn:
+      - pass
+    value:
+      work:
+        ref: steps.work
+      focused-tests:
+        ref: steps.focused-tests

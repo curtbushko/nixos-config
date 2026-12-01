@@ -5,7 +5,7 @@ description: Comprehensive RFC (Request for Comments) writing skill based on Has
 
 # RFC (Request for Comments) Writing Skill
 
-Follow [this skill\'s workflow template](workflow.template.json).
+Follow [this skill\'s workflow template](rfc.template.yaml).
 
 Write RFC/design prose in the approved output scope. Delegated design workers follow
 [direct-work ownership](../../agent-contracts/WORKER.md) and return proposals,

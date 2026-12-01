@@ -2,6 +2,7 @@
 result
 *.swp
 .trash/
+/.workflow/
 outdir/
 .claude/
 .tmp/

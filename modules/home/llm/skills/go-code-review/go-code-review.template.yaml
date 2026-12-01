@@ -1,0 +1,86 @@
+skill: go-code-review
+mode: alias
+canonical: go-code-reviewer
+id: go-code-review
+version: 1
+profile: agent
+specialty: go-code-review
+role: reviewer
+inputs:
+  workItem:
+    type: work-item
+    optional: false
+  sourceRevision:
+    type: source-revision
+    optional: false
+  producerCriteria:
+    type: result
+    optional: true
+steps:
+  - id: work
+    kind: agent
+    needs: []
+    inputs: {}
+    action:
+      skill: go-code-reviewer
+    criteria:
+      - Independently verify exact task, base/head/tree, run and assignment identity
+      - Compare source against every acceptance criterion, not builder claims
+      - Inspect affected functions, callers, integration boundaries and concrete risks beyond the diff
+      - Check error propagation, ignored errors, nil handling and unsafe operations
+      - Check context cancellation behavior
+      - Check races, goroutine ownership and synchronization
+      - Check resource lifetime and cleanup
+      - Verify public compatibility and accepted purpose of external APIs; investigate unused internal machinery
+      - Review comments, API examples and contract/lifetime rationale; distinguish real blockers from preference
+      - Run focused tests or builds to resolve concrete doubts within budget
+    outputs:
+      findings:
+        type: findings
+        requiredOn:
+          - fail
+  - id: lint
+    kind: command
+    needs:
+      - work
+    inputs:
+      sourceRevision:
+        ref: inputs.sourceRevision
+    action:
+      command: task lint
+    criteria:
+      - Independently run relevant project lint and static checks
+    outputs:
+      result:
+        type: result
+        requiredOn:
+          - pass
+          - fail
+      findings:
+        type: findings
+        requiredOn:
+          - fail
+completion:
+  requires:
+    - step: work
+      outcome: pass
+    - step: lint
+      outcome: pass
+outputs:
+  findings:
+    type: findings
+    requiredOn:
+      - fail
+    value:
+      - ref: steps.work
+      - ref: steps.lint
+  assessment:
+    type: assessment
+    requiredOn:
+      - pass
+    value:
+      work:
+        ref: steps.work
+      lint:
+        ref: steps.lint
+reviewKey: go:code

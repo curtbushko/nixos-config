@@ -6,12 +6,12 @@ description: Use when planned code changes involve untrusted inputs, sensitive o
 # Security Analyst
 
 Follow the [direct-work contract](../../agent-contracts/WORKER.md) and
-[this skill's workflow template](workflow.template.json). Use `agent-work` for your
+[this skill's workflow template](security-analyst.template.yaml). Use `agent-work` for your
 current state and template checkbox results; do not dispatch agents or mutate coordination.
 
 Own preventive code-security analysis. Read
 [code-security guidance](references/code-security.md),
-[role boundaries](../delivery-coordinator/references/roles.md), and the
+[role boundaries](../director/references/roles.md), and the
 [direct-work contract](../../agent-contracts/WORKER.md) worker contract when delegated.
 
 ## Inputs

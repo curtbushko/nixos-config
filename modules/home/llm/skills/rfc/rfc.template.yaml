@@ -1,0 +1,136 @@
+skill: rfc
+mode: dispatchable
+activity: planning
+profile: agent
+common: ../../agent-contracts/workflow-common.template.yaml
+criteria:
+  overview:
+    description: Provide a concise standalone overview of the proposed solution and expected outcome
+    validation:
+      kind: review
+      method: Compare the delivered source or requested artifact with the accepted brief and the referenced skill requirement
+      passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Provide a concise standalone overview of the proposed solution and expected outcome'
+  background:
+    description: Explain current state, constraints, prior work and why the change is needed
+    validation:
+      kind: review
+      method: Compare the delivered source or requested artifact with the accepted brief and the referenced skill requirement
+      passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Explain current state, constraints, prior work and why the change is needed'
+  requirements:
+    description: Reference accepted requirement IDs rather than duplicating or silently expanding scope
+    validation:
+      kind: review
+      method: Compare the delivered source or requested artifact with the accepted brief and the referenced skill requirement
+      passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Reference accepted requirement IDs rather than duplicating or silently expanding scope'
+  alternatives:
+    description: Compare alternatives and abandoned ideas with rationale and tradeoffs
+    validation:
+      kind: review
+      method: Compare the delivered source or requested artifact with the accepted brief and the referenced skill requirement
+      passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Compare alternatives and abandoned ideas with rationale and tradeoffs'
+  contracts:
+    description: Specify APIs, component boundaries, consumable contracts, shared resources and ownership
+    validation:
+      kind: review
+      method: Compare the delivered source or requested artifact with the accepted brief and the referenced skill requirement
+      passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Specify APIs, component boundaries, consumable contracts, shared resources and ownership'
+  data:
+    description: Describe affected data models, dependencies and migration constraints
+    validation:
+      kind: review
+      method: Compare the delivered source or requested artifact with the accepted brief and the referenced skill requirement
+      passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Describe affected data models, dependencies and migration constraints'
+  security:
+    description: Assess relevant security implications and trust assumptions
+    validation:
+      kind: review
+      method: Compare the delivered source or requested artifact with the accepted brief and the referenced skill requirement
+      passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Assess relevant security implications and trust assumptions'
+  usability:
+    description: Describe affected user interfaces, configuration, errors and documentation
+    validation:
+      kind: review
+      method: Compare the delivered source or requested artifact with the accepted brief and the referenced skill requirement
+      passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Describe affected user interfaces, configuration, errors and documentation'
+  rollout:
+    description: Specify phased rollout, verification and operational monitoring without implying deployment authority
+    validation:
+      kind: review
+      method: Compare the delivered source or requested artifact with the accepted brief and the referenced skill requirement
+      passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Specify phased rollout, verification and operational monitoring without implying deployment authority'
+  rollback:
+    description: Describe rollback and compatibility handling
+    validation:
+      kind: review
+      method: Compare the delivered source or requested artifact with the accepted brief and the referenced skill requirement
+      passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Describe rollback and compatibility handling'
+  testing:
+    description: Map unit, integration and other relevant verification to acceptance criteria
+    validation:
+      kind: review
+      method: Compare the delivered source or requested artifact with the accepted brief and the referenced skill requirement
+      passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Map unit, integration and other relevant verification to acceptance criteria'
+  authority:
+    description: Distinguish proposals, accepted choices, open questions and actual approval; prose plans are not delivery state
+    validation:
+      kind: review
+      method: Compare the delivered source or requested artifact with the accepted brief and the referenced skill requirement
+      passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Distinguish proposals, accepted choices, open questions and actual approval; prose plans are not delivery state'
+finish:
+  state: completed
+  requires: Required local executable checks pass on committed clean source; judgment criteria remain pending for independent reviewers
+  doesNotMean: Coordinator acceptance or another role's checks
+command: agent-work
+id: rfc
+version: 1
+specialty: technical-proposal
+role: advisor
+inputs:
+  workItem:
+    type: work-item
+    optional: true
+  sourceRevision:
+    type: source-revision
+    optional: true
+steps:
+  - id: work
+    kind: agent
+    needs: []
+    inputs: {}
+    action:
+      skill: rfc
+    criteria:
+      - Provide a concise standalone overview of the proposed solution and expected outcome
+      - Explain current state, constraints, prior work and why the change is needed
+      - Reference accepted requirement IDs rather than duplicating or silently expanding scope
+      - Compare alternatives and abandoned ideas with rationale and tradeoffs
+      - Specify APIs, component boundaries, consumable contracts, shared resources and ownership
+      - Describe affected data models, dependencies and migration constraints
+      - Assess relevant security implications and trust assumptions
+      - Describe affected user interfaces, configuration, errors and documentation
+      - Specify phased rollout, verification and operational monitoring without implying deployment authority
+      - Describe rollback and compatibility handling
+      - Map unit, integration and other relevant verification to acceptance criteria
+      - Distinguish proposals, accepted choices, open questions and actual approval; prose plans are not delivery state
+    outputs:
+      result:
+        type: result
+        requiredOn:
+          - pass
+completion:
+  requires:
+    - step: work
+      outcome: pass
+outputs:
+  findings:
+    type: findings
+    requiredOn:
+      - fail
+    value:
+      - ref: steps.work
+  result:
+    type: result
+    requiredOn:
+      - pass
+    value:
+      ref: steps.work.outputs.result

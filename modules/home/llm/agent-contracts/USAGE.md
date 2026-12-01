@@ -1,9 +1,18 @@
-# Current-state ownership and enforced validation
+# Legacy current-state ownership and enforced validation
+
+For new Story delivery, use the [workflow engine](ENGINE.md) and the `director`
+skill. The commands below preserve isolated legacy assignments only. They do not
+migrate live records or implement the new Jira-shaped work-item model. Within
+`WORKFLOW_EXECUTION_ID`, use only the engine reporting protocol.
 
 The owners remain dispatcher → coordinator → direct skill agents. No nested
 coordinator, history store, transcript, command log, receipt archive or schema version.
 
-A **task** defines what to do; a **skill** explains how to do it well; a **criterion**
+Use the [Epic → Story → Sub-task hierarchy](HIERARCHY.md). In the executable
+interfaces below, `task` is the compatibility name for a Sub-task or generic skill
+assignment, not a separate Jira issue type. Command names and field keys are unchanged.
+
+A **Sub-task** defines what to do; a **skill** explains how to do it well; a **criterion**
 defines how the completed result is validated. Criteria declare `validation.kind`:
 `command`, independent `review`, or coordinator `state`. Review criteria include a
 method and pass condition. The runtime enforces who can produce each result.
@@ -66,7 +75,7 @@ agent-coordinate integrate --task feature
 agent-coordinate task complete --task feature
 ```
 
-Task creation automatically binds template commands for the builder and required
+Sub-task creation automatically binds template commands for the builder and required
 reviewers. No per-project command configuration is needed. The optional
 `--validation SKILL.CRITERION=COMMAND` assertion must exactly match the template;
 it cannot override it. Integration `--gate` values must also be root Task targets,
@@ -75,11 +84,11 @@ without flags, paths, shell operators or native-command substitutions.
 `--not-applicable SKILL.CRITERION=REASON` is allowed only for command criteria marked
 optional by the template. It records explicit applicability configuration, not a
 command pass. Missing required targets/tools/access never justify a waiver.
-Changed task inputs require fresh work; do not alter uncertain running assignments.
+Changed Sub-task inputs require fresh work; do not alter uncertain running assignments.
 
 Each `--acceptance ID=OBSERVABLE_OUTCOME` becomes a fresh reviewer criterion under
 `acceptance.task.ID`. Required reviewers also receive the producing skill's judgment
-rubrics under `acceptance.skill.ID`. Tasks with judgments cannot omit independent
+rubrics under `acceptance.skill.ID`. Sub-tasks with judgments cannot omit independent
 review. Select scopes with the necessary expertise; affected languages retain
 separate code/test reviewers. A new builder invalidates old review acceptance.
 
@@ -87,9 +96,9 @@ Accept builder submission only after actual successful exit and source-bound loc
 checks; then dispatch fresh reviewers. Failed reviews require fixes, not waivers.
 Integrate after required reviews pass and writers stop; complete only after actual
 delivery. Coordinator `check --criterion ID` derives state, rejecting manual results.
-`finish` revalidates delivered state. Keep one current task/role slot. Never replace
+`finish` revalidates delivered state. Keep one current Sub-task/role slot. Never replace
 live/unknown owners. Resource limits govern admission, not OS memory isolation.
-Parallel tasks require nonoverlapping ownership/resources and delivered prerequisites.
+Parallel Sub-tasks require nonoverlapping ownership/resources and delivered prerequisites.
 
 ## Direct workers and reviewers
 
@@ -111,7 +120,7 @@ Results bind to unchanged clean committed source, assignment and template.
 
 Builder `finish` submits source after local executable validation. Judgment criteria
 remain null for independent review. Reviewers get fresh role, producing-skill and
-task criteria. Only reviewers assess review-kind criteria:
+Sub-task criteria. Only reviewers assess review-kind criteria:
 
 ```sh
 agent-work check --criterion acceptance.task.behavior --result pass \

@@ -1,0 +1,113 @@
+skill: zig-comment-reviewer
+mode: dispatchable
+activity: reviewing
+profile: agent
+reviewKey: comment
+common: ../../agent-contracts/workflow-common.template.yaml
+criteria:
+  intent:
+    description: Verify comments explain non-obvious intent and design rationale rather than mechanics
+    validation:
+      kind: review
+      method: Compare the actual comment, implementation contract and any cited source; open every external reference
+      passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Verify comments explain non-obvious intent and design rationale rather than mechanics'
+  contracts:
+    description: Check public contracts and caller obligations are understandable
+    validation:
+      kind: review
+      method: Compare the actual comment, implementation contract and any cited source; open every external reference
+      passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Check public contracts and caller obligations are understandable'
+  constraints:
+    description: Check important data constraints and intentionally unsupported behavior are documented
+    validation:
+      kind: review
+      method: Compare the actual comment, implementation contract and any cited source; open every external reference
+      passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Check important data constraints and intentionally unsupported behavior are documented'
+  lifetime:
+    description: Check non-obvious ownership, lifetime, ordering, concurrency, retry and idempotency guarantees
+    validation:
+      kind: review
+      method: Compare the actual comment, implementation contract and any cited source; open every external reference
+      passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Check non-obvious ownership, lifetime, ordering, concurrency, retry and idempotency guarantees'
+  security:
+    description: Check safety-critical trust and security assumptions are explicit
+    validation:
+      kind: review
+      method: Compare the actual comment, implementation contract and any cited source; open every external reference
+      passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Check safety-critical trust and security assumptions are explicit'
+  compatibility:
+    description: Check workarounds, compatibility constraints and surprising architectural choices explain why simpler code would be wrong
+    validation:
+      kind: review
+      method: Compare the actual comment, implementation contract and any cited source; open every external reference
+      passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Check workarounds, compatibility constraints and surprising architectural choices explain why simpler code would be wrong'
+  clarity:
+    description: Reject stale, contradictory or obvious narration; comments must not excuse unclear naming or decomposition
+    validation:
+      kind: review
+      method: Compare the actual comment, implementation contract and any cited source; open every external reference
+      passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Reject stale, contradictory or obvious narration; comments must not excuse unclear naming or decomposition'
+  references:
+    description: Open every cited external source and verify accessibility, authority and support for the attributed rule
+    validation:
+      kind: review
+      method: Compare the actual comment, implementation contract and any cited source; open every external reference
+      passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Open every cited external source and verify accessibility, authority and support for the attributed rule'
+finish:
+  state: completed
+  requires: Every assigned review rubric is evaluated with a current source/scenario reference; executable gates run through approved bindings
+  doesNotMean: Coordinator acceptance or another role's checks
+command: agent-work
+id: zig-comment-reviewer
+version: 1
+specialty: zig-comment-review
+role: reviewer
+inputs:
+  workItem:
+    type: work-item
+    optional: false
+  sourceRevision:
+    type: source-revision
+    optional: false
+  producerCriteria:
+    type: result
+    optional: true
+steps:
+  - id: work
+    kind: agent
+    needs: []
+    inputs: {}
+    action:
+      skill: zig-comment-reviewer
+    criteria:
+      - Verify comments explain non-obvious intent and design rationale rather than mechanics
+      - Check public contracts and caller obligations are understandable
+      - Check important data constraints and intentionally unsupported behavior are documented
+      - Check non-obvious ownership, lifetime, ordering, concurrency, retry and idempotency guarantees
+      - Check safety-critical trust and security assumptions are explicit
+      - Check workarounds, compatibility constraints and surprising architectural choices explain why simpler code would be wrong
+      - Reject stale, contradictory or obvious narration; comments must not excuse unclear naming or decomposition
+      - Open every cited external source and verify accessibility, authority and support for the attributed rule
+    outputs:
+      findings:
+        type: findings
+        requiredOn:
+          - fail
+completion:
+  requires:
+    - step: work
+      outcome: pass
+outputs:
+  findings:
+    type: findings
+    requiredOn:
+      - fail
+    value:
+      - ref: steps.work
+  assessment:
+    type: assessment
+    requiredOn:
+      - pass
+    value:
+      work:
+        ref: steps.work

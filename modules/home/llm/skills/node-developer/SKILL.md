@@ -1,12 +1,12 @@
 ---
 name: node-developer
-description: Use when implementing or fixing an approved Node task.
+description: Use when implementing or fixing an approved Node Sub-task.
 ---
 
 # Node Developer
 
 Follow [direct-work ownership](../../agent-contracts/WORKER.md), your
-[workflow template](workflow.template.json), and [Node practices](references/practices.md).
+[workflow template](node-developer.template.yaml), and [Node practices](references/practices.md).
 Preserve project conventions, module system, packages, approved environment and command
 surface. Examples are not mandatory scaffolding.
 
@@ -29,5 +29,5 @@ Retain only current state and checkbox results; do not save command logs, transc
 or historical reports. Code and requested work products remain in the repository.
 Fixes address stable finding IDs and require current reviews.
 
-No coordination writes, self-approval, agents, merge/push/deploy or task acceptance.
+No coordination writes, self-approval, agents, merge/push/deploy or Sub-task acceptance.
 New scope and material public-contract/security decisions retain existing approval.

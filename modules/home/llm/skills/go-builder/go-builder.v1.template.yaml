@@ -1,0 +1,238 @@
+skill: go-builder
+mode: alias
+canonical: go-developer
+id: go-builder
+version: 1
+profile: agent
+specialty: go-development
+role: builder
+inputs:
+  workItem:
+    type: work-item
+    optional: false
+  sourceRevision:
+    type: source-revision
+    optional: false
+  feedback:
+    type: list
+    optional: true
+  previousCandidate:
+    type: source-revision
+    optional: true
+steps:
+  - id: work
+    kind: agent
+    needs: []
+    inputs: {}
+    action:
+      skill: go-developer
+    criteria:
+      - Submit a clean committed candidate; implementation acceptance belongs to independent reviewers
+    outputs:
+      revision:
+        type: source-revision
+        requiredOn:
+          - pass
+      findings:
+        type: findings
+        requiredOn:
+          - fail
+  - id: formatting
+    kind: command
+    needs:
+      - work
+    inputs:
+      sourceRevision:
+        ref: steps.work.outputs.revision
+    action:
+      command: task fmt-check
+    criteria:
+      - Satisfy required Go formatting checks through the project's approved environment and commands
+    outputs:
+      result:
+        type: result
+        requiredOn:
+          - pass
+          - fail
+      findings:
+        type: findings
+        requiredOn:
+          - fail
+  - id: lint
+    kind: command
+    needs:
+      - work
+    inputs:
+      sourceRevision:
+        ref: steps.work.outputs.revision
+    action:
+      command: task lint
+    criteria:
+      - Satisfy required lint and static checks before each candidate without suppressing real errors
+    outputs:
+      result:
+        type: result
+        requiredOn:
+          - pass
+          - fail
+      findings:
+        type: findings
+        requiredOn:
+          - fail
+  - id: unit-tests
+    kind: command
+    needs:
+      - work
+    inputs:
+      sourceRevision:
+        ref: steps.work.outputs.revision
+    action:
+      command: task test
+    criteria:
+      - Run required unit tests through the project's approved command surface
+    outputs:
+      result:
+        type: result
+        requiredOn:
+          - pass
+          - fail
+      findings:
+        type: findings
+        requiredOn:
+          - fail
+  - id: build
+    kind: command
+    needs:
+      - work
+    inputs:
+      sourceRevision:
+        ref: steps.work.outputs.revision
+    action:
+      command: task build
+    criteria:
+      - Satisfy required build gates before each candidate
+    outputs:
+      result:
+        type: result
+        requiredOn:
+          - pass
+          - fail
+      findings:
+        type: findings
+        requiredOn:
+          - fail
+  - id: integration
+    kind: command
+    needs:
+      - work
+    inputs:
+      sourceRevision:
+        ref: steps.work.outputs.revision
+    action:
+      command: task test:integration
+    criteria:
+      - Run assigned integration and broader checks at their specified boundary, not after every edit
+    outputs:
+      result:
+        type: result
+        requiredOn:
+          - pass
+          - fail
+      findings:
+        type: findings
+        requiredOn:
+          - fail
+completion:
+  requires:
+    - step: work
+      outcome: pass
+    - step: formatting
+      outcome: pass
+    - step: lint
+      outcome: pass
+    - step: unit-tests
+      outcome: pass
+    - step: build
+      outcome: pass
+    - step: integration
+      outcome: pass
+outputs:
+  findings:
+    type: findings
+    requiredOn:
+      - fail
+    value:
+      - ref: steps.work
+      - ref: steps.formatting
+      - ref: steps.lint
+      - ref: steps.unit-tests
+      - ref: steps.build
+      - ref: steps.integration
+  revision:
+    type: source-revision
+    requiredOn:
+      - pass
+    value:
+      ref: steps.work.outputs.revision
+  criteria:
+    type: result
+    requiredOn:
+      - pass
+    value:
+      assignment:
+        description: Inspect approved criteria, source identity, owned paths, review scopes, budget and commit policy
+        validation:
+          kind: review
+          method: Compare the delivered source or requested artifact with the accepted brief and the referenced skill requirement
+          passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Inspect approved criteria, source identity, owned paths, review scopes, budget and commit policy'
+      requirements:
+        description: Implement the assigned acceptance criteria using existing behavior before new abstractions
+        validation:
+          kind: review
+          method: Compare the delivered source or requested artifact with the accepted brief and the referenced skill requirement
+          passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Implement the assigned acceptance criteria using existing behavior before new abstractions'
+      regressions:
+        description: Prove the intended RED failure first, then GREEN and refactor with tests passing
+        validation:
+          kind: review
+          method: Compare the delivered source or requested artifact with the accepted brief and the referenced skill requirement
+          passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Prove the intended RED failure first, then GREEN and refactor with tests passing'
+      errors:
+        description: Preserve error propagation and relevant nil/input handling
+        validation:
+          kind: review
+          method: Compare the delivered source or requested artifact with the accepted brief and the referenced skill requirement
+          passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Preserve error propagation and relevant nil/input handling'
+      cancellation:
+        description: Preserve context cancellation and concurrency contracts
+        validation:
+          kind: review
+          method: Compare the delivered source or requested artifact with the accepted brief and the referenced skill requirement
+          passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Preserve context cancellation and concurrency contracts'
+      lifetime:
+        description: Preserve resource ownership and cleanup
+        validation:
+          kind: review
+          method: Compare the delivered source or requested artifact with the accepted brief and the referenced skill requirement
+          passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Preserve resource ownership and cleanup'
+      self-review:
+        description: Review scope, compatibility, messages, security-sensitive paths and cleanup
+        validation:
+          kind: review
+          method: Compare the delivered source or requested artifact with the accepted brief and the referenced skill requirement
+          passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Review scope, compatibility, messages, security-sensitive paths and cleanup'
+      candidate:
+        description: Freeze the exact authorized committed candidate for separate code/test and triggered specialist reviews
+        validation:
+          kind: review
+          method: Compare the delivered source or requested artifact with the accepted brief and the referenced skill requirement
+          passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Freeze the exact authorized committed candidate for separate code/test and triggered specialist reviews'
+      scope:
+        description: Stay within assigned ownership and preserve existing work; no self-approval or unauthorized delivery
+        validation:
+          kind: review
+          method: Compare the delivered source or requested artifact with the accepted brief and the referenced skill requirement
+          passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Stay within assigned ownership and preserve existing work; no self-approval or unauthorized delivery'
+requiredReviews:
+  - go:code
+  - go:test

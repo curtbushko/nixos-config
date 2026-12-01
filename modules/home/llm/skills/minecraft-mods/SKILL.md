@@ -6,7 +6,7 @@ description: Use when managing Minecraft mods on NixOS with Packwiz. Covers addi
 # Minecraft Mod Management for NixOS (Packwiz)
 
 Follow the [direct-work contract](../../agent-contracts/WORKER.md) and
-[this skill's workflow template](workflow.template.json). Use `agent-work` for your
+[this skill's workflow template](minecraft-mods.template.yaml). Use `agent-work` for your
 current state and template checkbox results; do not dispatch agents or mutate coordination.
 
 ## Overview

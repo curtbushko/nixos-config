@@ -85,7 +85,7 @@ profiles or copy nix-direnv/devenv roots into worktrees. Check repository and Ni
 free space before preparation/builds, and stop new heavy work on disk pressure.
 
 Shell exit does not collect the store, and retained profiles/GC roots/worktrees can
-keep old closures alive. Inventory automation-owned roots/caches at phase completion;
+keep old closures alive. Inventory automation-owned roots/caches at Story completion;
 confirm no active consumer before proposing release. Archive is preservation, not
 space reclamation. Global GC, user-root removal and generation/history deletion
 require explicit approval; never run sudo GC as an automatic error-recovery step.

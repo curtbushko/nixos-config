@@ -1,21 +1,36 @@
 #!/usr/bin/env bash
 set -euo pipefail
-for tool in jq dirname find sort; do command -v "$tool" >/dev/null || exit 1; done
+for tool in jq yq dirname find sort grep uniq basename; do command -v "$tool" >/dev/null || exit 1; done
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+yaml_json() { yq -o=json '.' "$1"; }
+bash "$root/tests/agent-template_test.sh"
+# Every authored template must have a distinctive basename.
+[[ -z "$(find "$root/skills" "$root/agent-contracts" -name '*.template.yaml' -exec basename {} \; | sort | uniq -d)" ]]
 # Removed skills must not remain discoverable or be shipped as retired stubs.
 jq -e 'all(.[];.mode!="retired")' "$root/agent-contracts/skills.json" >/dev/null
+# Jira-compatible planning names must be discoverable without obsolete aliases.
+for skill in to-stories write-story; do
+	[[ -f "$root/skills/$skill/SKILL.md" ]]
+	grep -qx "name: $skill" "$root/skills/$skill/SKILL.md"
+	jq -e --arg skill "$skill" 'has($skill)' "$root/agent-contracts/skills.json" >/dev/null
+done
+for skill in to-phases write-phase; do
+	[[ ! -e "$root/skills/$skill" ]]
+	jq -e --arg skill "$skill" 'has($skill)|not' "$root/agent-contracts/skills.json" >/dev/null
+done
+grep -q 'Epic → Story → Sub-task' "$root/agent-contracts/HIERARCHY.md"
 count=0
 while IFS= read -r skill; do
-	file="$root/skills/$skill/workflow.template.json"
-	jq -e --arg skill "$skill" --slurpfile catalog "$root/agent-contracts/skills.json" '
+	file="$root/skills/$skill/$skill.template.yaml"
+	yaml_json "$file" | jq -e --arg skill "$skill" --slurpfile catalog "$root/agent-contracts/skills.json" '
 	  .skill==$skill and .mode==$catalog[0][$skill].mode and
 	  (if .mode=="dispatchable" then
 	    (.criteria|type=="object" and length>0 and all(to_entries[];(.key|test("^[a-zA-Z0-9._-]+$")) and (.value|type=="object" and (.description|type=="string" and length>0) and (.validation.kind|IN("command","review","state")) and (if .validation.kind=="command" then (.validation.optional|type=="boolean") and (.validation.command|type=="string" and test("^task [a-z][a-z0-9:_-]*$")) elif .validation.kind=="review" then (.validation.method|type=="string" and length>0) and (.validation.passWhen|type=="string" and length>0) else true end)))) and
-	    .common=="../../agent-contracts/workflow-common.template.json" and
+	    .common=="../../agent-contracts/workflow-common.template.yaml" and
 	    (.activity!="reviewing" or .reviewKey==$catalog[0][$skill].reviewKey)
 	  else .canonical==$catalog[0][$skill].canonical end) and
 	  ([..|objects|keys[]|select(.=="schemaVersion" or .=="templateVersion" or .=="resultFields")]|length==0)
-	' "$file" >/dev/null
+	' >/dev/null
 	count=$((count + 1))
 done < <(jq -r 'keys[]' "$root/agent-contracts/skills.json")
 [[ "$count" == "$(jq 'length' "$root/agent-contracts/skills.json")" ]]
@@ -28,9 +43,9 @@ done
 # Minimum criterion IDs mirror the named skill procedures and their required guidance.
 # Keep build, formatting, lint and test duties separate; reviewers own different checks.
 while IFS='|' read -r skill minimum; do
-	jq -e --argjson minimum "$(printf '%s' "$minimum" | jq -R 'split(" ")')" '
+	yaml_json "$root/skills/$skill/$skill.template.yaml" | jq -e --argjson minimum "$(printf '%s' "$minimum" | jq -R 'split(" ")')" '
 	  .criteria as $criteria | all($minimum[]; $criteria[.] | .description|type=="string" and length>0)
-	' "$root/skills/$skill/workflow.template.json" >/dev/null || {
+	' >/dev/null || {
 		printf 'Missing individual skill requirements: %s\n' "$skill" >&2
 		exit 1
 	}
@@ -39,7 +54,7 @@ architecture-reviewer|revision constraints interfaces migration lifetime recover
 bash-code-reviewer|revision requirements quoting status stdin cleanup portability shellcheck shfmt focused-checks documentation
 bash-test-reviewer|revision requirements regressions failure-paths fixtures assertions focused-tests
 code-architect|current-state alternatives contracts migration operations task-criteria readiness authority
-delivery-coordinator|requirements ownership dependencies resources builders reviews fixes integration boundaries
+director|requirements ownership dependencies resources builders reviews fixes integration boundaries
 go-code-reviewer|revision requirements callers errors cancellation concurrency lifetime compatibility lint focused-checks documentation
 go-developer|assignment requirements regressions formatting lint unit-tests build integration errors cancellation lifetime self-review candidate scope
 go-test-reviewer|revision requirements regressions assertions failure-paths isolation integration focused-tests
@@ -61,23 +76,23 @@ rfc|overview background requirements alternatives contracts data security usabil
 security-analyst|trust inputs risks constraints negative-tests safe-validation authority limitations
 security-reviewer|revision trust inputs authorization sensitive-data exhaustion constraints negative-tests adversarial limits
 skill-creation|role trigger boundaries word-budget references contracts baseline behavioral-evaluation limitations deployment
-to-phases|approval milestones requirements dependencies interfaces ownership task-criteria tdd deferred output
+to-stories|approval milestones requirements dependencies interfaces ownership task-criteria tdd deferred output
 to-prd|context requirements acceptance non-goals evidence contradictions dependencies approval preservation output
 usability-designer|audience journeys errors automation accessibility conventions task-criteria authority
 usability-reviewer|revision completion first-use errors contracts accessibility documentation evidence
-write-phase|approval phase-scope acceptance files verification dependencies parallelism preservation output
+write-story|approval story-scope acceptance files verification dependencies parallelism preservation output
 zig-code-reviewer|revision requirements allocators errors cleanup concurrency lifecycle dead-code style formatting compilation documentation
 zig-comment-reviewer|intent contracts constraints lifetime security compatibility clarity references
 zig-developer|assignment requirements regressions formatting lint unit-tests leaks build integration allocators errors cleanup resources candidate scope
 zig-test-reviewer|revision requirements regressions assertions failure-paths ownership leaks isolation integration focused-tests protection
 CRITERIA
-for file in "$root"/skills/*/workflow.template.json; do
-	jq -e '.mode!="dispatchable" or (.criteria | has("validation") or has("role-checks") | not)' "$file" >/dev/null
+for file in "$root"/skills/*/*.template.yaml; do
+	yaml_json "$file" | jq -e '.mode!="dispatchable" or (.criteria | has("validation") or has("role-checks") | not)' >/dev/null
 done
 # All languages and reviewers share the same root Task command for each gate.
 while IFS='|' read -r criterion command; do
-	for file in "$root"/skills/*/workflow.template.json; do
-		jq -e --arg id "$criterion" --arg command "$command" '.criteria[$id].validation as $v|$v.kind!="command" or $v.command==$command' "$file" >/dev/null
+	for file in "$root"/skills/*/*.template.yaml; do
+		yaml_json "$file" | jq -e --arg id "$criterion" --arg command "$command" '.criteria[$id].validation as $v|$v.kind!="command" or $v.command==$command' >/dev/null
 	done
 done <<'COMMANDS'
 build|task build
@@ -100,13 +115,13 @@ references|task lint
 contracts|task lint
 COMMANDS
 # Code-coverage metrics are not completion criteria.
-for file in "$root"/skills/*/workflow.template.json; do
-	jq -e '(.criteria//{})|has("coverage")|not' "$file" >/dev/null
+for file in "$root"/skills/*/*.template.yaml; do
+	yaml_json "$file" | jq -e '(.criteria//{})|has("coverage")|not' >/dev/null
 done
 # Executable gates cannot silently become worker-assessed prose again.
 for skill in go-developer node-developer zig-developer; do
-	jq -e '[.criteria.build,.criteria.lint,.criteria.formatting,.criteria["unit-tests"]]|all(.[];.validation.kind=="command")' "$root/skills/$skill/workflow.template.json" >/dev/null
+	yaml_json "$root/skills/$skill/$skill.template.yaml" | jq -e '[.criteria.build,.criteria.lint,.criteria.formatting,.criteria["unit-tests"]]|all(.[];.validation.kind=="command")' >/dev/null
 done
-jq -e '.criteria.shellcheck.validation.kind=="command" and .criteria.shfmt.validation.kind=="command"' "$root/skills/repo-maintainer/workflow.template.json" >/dev/null
-jq -e 'all(.criteria[];.validation.kind=="state")' "$root/skills/delivery-coordinator/workflow.template.json" >/dev/null
+yaml_json "$root/skills/repo-maintainer/repo-maintainer.template.yaml" | jq -e '.criteria.shellcheck.validation.kind=="command" and .criteria.shfmt.validation.kind=="command"' >/dev/null
+yaml_json "$root/skills/director/director.template.yaml" | jq -e 'all(.criteria[];.validation.kind=="state")' >/dev/null
 printf 'Skill validation contracts passed: %s active declarations, executable gates and independent review rubrics.\n' "$count"

@@ -1,0 +1,108 @@
+skill: code-architect
+mode: dispatchable
+activity: planning
+profile: agent
+common: ../../agent-contracts/workflow-common.template.yaml
+criteria:
+  current-state:
+    description: Trace existing responsibilities, public contracts, dependencies and real callers
+    validation:
+      kind: review
+      method: Compare the delivered source or requested artifact with the accepted brief and the referenced skill requirement
+      passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Trace existing responsibilities, public contracts, dependencies and real callers'
+  alternatives:
+    description: Compare viable approaches by correctness, compatibility, complexity and resource costs
+    validation:
+      kind: review
+      method: Compare the delivered source or requested artifact with the accepted brief and the referenced skill requirement
+      passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Compare viable approaches by correctness, compatibility, complexity and resource costs'
+  contracts:
+    description: Specify integration points, required behavior, invariants and lifetime constraints
+    validation:
+      kind: review
+      method: Compare the delivered source or requested artifact with the accepted brief and the referenced skill requirement
+      passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Specify integration points, required behavior, invariants and lifetime constraints'
+  migration:
+    description: Describe compatibility and migration impacts where affected
+    validation:
+      kind: review
+      method: Compare the delivered source or requested artifact with the accepted brief and the referenced skill requirement
+      passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Describe compatibility and migration impacts where affected'
+  operations:
+    description: Define operational, observability, performance and failure-recovery expectations
+    validation:
+      kind: review
+      method: Compare the delivered source or requested artifact with the accepted brief and the referenced skill requirement
+      passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Define operational, observability, performance and failure-recovery expectations'
+  task-criteria:
+    description: Map accepted requirements to bounded tasks, acceptance evidence and integration seams
+    validation:
+      kind: review
+      method: Compare the delivered source or requested artifact with the accepted brief and the referenced skill requirement
+      passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Map accepted requirements to bounded tasks, acceptance evidence and integration seams'
+  readiness:
+    description: Identify consequential unanswered questions and relevant specialist input; leave routine choices to developers
+    validation:
+      kind: review
+      method: Compare the delivered source or requested artifact with the accepted brief and the referenced skill requirement
+      passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Identify consequential unanswered questions and relevant specialist input; leave routine choices to developers'
+  authority:
+    description: Preserve approved choices and distinguish proposals, assumptions and decisions requiring the user
+    validation:
+      kind: review
+      method: Compare the delivered source or requested artifact with the accepted brief and the referenced skill requirement
+      passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Preserve approved choices and distinguish proposals, assumptions and decisions requiring the user'
+finish:
+  state: completed
+  requires: Required local executable checks pass on committed clean source; judgment criteria remain pending for independent reviewers
+  doesNotMean: Coordinator acceptance or another role's checks
+command: agent-work
+id: code-architect
+version: 1
+specialty: technical-design
+role: advisor
+inputs:
+  workItem:
+    type: work-item
+    optional: true
+  sourceRevision:
+    type: source-revision
+    optional: true
+steps:
+  - id: work
+    kind: agent
+    needs: []
+    inputs: {}
+    action:
+      skill: code-architect
+    criteria:
+      - Trace existing responsibilities, public contracts, dependencies and real callers
+      - Compare viable approaches by correctness, compatibility, complexity and resource costs
+      - Specify integration points, required behavior, invariants and lifetime constraints
+      - Describe compatibility and migration impacts where affected
+      - Define operational, observability, performance and failure-recovery expectations
+      - Map accepted requirements to bounded tasks, acceptance evidence and integration seams
+      - Identify consequential unanswered questions and relevant specialist input; leave routine choices to developers
+      - Preserve approved choices and distinguish proposals, assumptions and decisions requiring the user
+    outputs:
+      result:
+        type: result
+        requiredOn:
+          - pass
+completion:
+  requires:
+    - step: work
+      outcome: pass
+outputs:
+  findings:
+    type: findings
+    requiredOn:
+      - fail
+    value:
+      - ref: steps.work
+  result:
+    type: result
+    requiredOn:
+      - pass
+    value:
+      ref: steps.work.outputs.result

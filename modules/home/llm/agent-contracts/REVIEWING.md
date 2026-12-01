@@ -9,6 +9,14 @@ outcomes supplied by the task. Every assigned outcome needs an assessment; no
 builder checkbox pre-approves it. The coordinator selects the relevant separate
 language code/test and specialist roles before dispatch.
 
+Developer TDD remains mandatory, but its process chronology is not a reviewer gate.
+Assess meaningful regression detection and current GREEN behavior using authentic
+failure evidence, pre-fix replay or safe targeted faults. An independent replay can
+establish test effectiveness without independently witnessing the developer's past
+RED-before-GREEN execution. Producer claims alone do not prove effectiveness; missing
+required behavioral evidence still blocks. Exported review rubrics describe these
+deliverable outcomes, not private developer actions.
+
 For command criteria use `run-check --criterion ID` with granted capacity. Only the
 approved project command can produce a result. For review criteria compare actual
 source/artifacts or authentic same-revision execution with the declared method and

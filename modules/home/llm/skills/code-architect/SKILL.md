@@ -6,11 +6,11 @@ description: Use when proposed work needs consequential interface, compatibility
 # Code Architect
 
 Follow the [direct-work contract](../../agent-contracts/WORKER.md) and
-[this skill's workflow template](workflow.template.json). Use `agent-work` for your
+[this skill's workflow template](code-architect.template.yaml). Use `agent-work` for your
 current state and template checkbox results; do not dispatch agents or mutate coordination.
 
 Own technical planning, not product scope or implementation review.
-Read [role boundaries](../delivery-coordinator/references/roles.md) and the
+Read [role boundaries](../director/references/roles.md) and the
 [direct-work contract](../../agent-contracts/WORKER.md) worker contract when delegated. Independent verification belongs to
 `architecture-reviewer`.
 

@@ -1,0 +1,122 @@
+skill: to-stories
+mode: dispatchable
+activity: planning
+profile: agent
+common: ../../agent-contracts/workflow-common.template.yaml
+criteria:
+  approval:
+    description: Read approved Epic requirements/design, stable IDs, constraints, public contracts and actual approval sources
+    validation:
+      kind: review
+      method: Compare the Story plan with approved Epic scope and requirement IDs
+      passWhen: Every Story traces to approved scope; gaps and unresolved decisions are explicit
+  milestones:
+    description: Propose coherent independently verifiable Stories with concrete deliverables
+    validation:
+      kind: review
+      method: Inspect each Story's outcome and integrated acceptance scenarios
+      passWhen: Each Story delivers a coherent verifiable outcome rather than an arbitrary numbered stage
+  requirements:
+    description: Map every accepted requirement to Stories, eventual Sub-tasks and observable evidence
+    validation:
+      kind: review
+      method: Trace each accepted requirement through the proposed Story plan
+      passWhen: Every accepted requirement has delivery and verification coverage or explicit approved deferral
+  dependencies:
+    description: Use producer/consumer prerequisites, not numbering or unnecessary whole-Story barriers
+    validation:
+      kind: review
+      method: Inspect dependency edges separately from parent-child membership and presentation order
+      passWhen: Each prerequisite represents a required deliverable; hierarchy and numbering do not imply blocking
+  interfaces:
+    description: Identify Sub-task inputs/outputs and integration points
+    validation:
+      kind: review
+      method: Inspect producer/consumer contracts and shared integration points
+      passWhen: Required inputs, outputs and integration contracts are explicit
+  ownership:
+    description: Bound Sub-task ownership and expose overlap or serialized resource needs
+    validation:
+      kind: review
+      method: Compare proposed path/resource ownership across parallel Sub-tasks
+      passWhen: Parallel work has bounded nonconflicting ownership or explicit serialization
+  task-criteria:
+    description: Describe self-contained implementation Sub-tasks with concrete acceptance and verification
+    validation:
+      kind: review
+      method: Inspect each proposed Sub-task's scope and acceptance criteria
+      passWhen: Each Sub-task is independently assignable and has observable completion criteria
+  tdd:
+    description: Keep RED/GREEN/refactor within each eventual Sub-task rather than independently completable test work
+    validation:
+      kind: review
+      method: Inspect implementation and test ownership for every proposed Sub-task
+      passWhen: Each implementation Sub-task owns its complete test/implementation/refactor cycle
+  deferred:
+    description: Identify deferred scope, rationale and consequential unresolved choices without inventing approval
+    validation:
+      kind: review
+      method: Compare deferrals and open decisions with actual approval sources
+      passWhen: Deferrals and unresolved scope are explicit and no proposal is represented as approved
+  output:
+    description: Save the readable Story proposal in the assigned output location without coordination mutations or mirrored progress
+    validation:
+      kind: review
+      method: Inspect the requested artifact and assignment boundaries
+      passWhen: The Story plan exists at the assigned location and preserves existing artifacts and coordination ownership
+finish:
+  state: completed
+  requires: Required local executable checks pass on committed clean source; judgment criteria remain pending for independent reviewers
+  doesNotMean: Coordinator acceptance or another role's checks
+command: agent-work
+id: to-stories
+version: 1
+specialty: story-decomposition
+role: advisor
+inputs:
+  workItem:
+    type: work-item
+    optional: true
+  sourceRevision:
+    type: source-revision
+    optional: true
+steps:
+  - id: work
+    kind: agent
+    needs: []
+    inputs: {}
+    action:
+      skill: to-stories
+    criteria:
+      - Read approved Epic requirements/design, stable IDs, constraints, public contracts and actual approval sources
+      - Propose coherent independently verifiable Stories with concrete deliverables
+      - Map every accepted requirement to Stories, eventual Sub-tasks and observable evidence
+      - Use producer/consumer prerequisites, not numbering or unnecessary whole-Story barriers
+      - Identify Sub-task inputs/outputs and integration points
+      - Bound Sub-task ownership and expose overlap or serialized resource needs
+      - Describe self-contained implementation Sub-tasks with concrete acceptance and verification
+      - Keep RED/GREEN/refactor within each eventual Sub-task rather than independently completable test work
+      - Identify deferred scope, rationale and consequential unresolved choices without inventing approval
+      - Save the readable Story proposal in the assigned output location without coordination mutations or mirrored progress
+    outputs:
+      result:
+        type: result
+        requiredOn:
+          - pass
+completion:
+  requires:
+    - step: work
+      outcome: pass
+outputs:
+  findings:
+    type: findings
+    requiredOn:
+      - fail
+    value:
+      - ref: steps.work
+  result:
+    type: result
+    requiredOn:
+      - pass
+    value:
+      ref: steps.work.outputs.result

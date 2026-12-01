@@ -1,0 +1,14 @@
+id: epic-delivery
+version: 1
+profile: delivery
+issuetype: Epic
+inputs:
+  workItem: {type: work-item, issuetype: Epic}
+steps: []
+completion: {requires: []}
+statuses:
+  - {name: To Do, category: To Do}
+  - {name: In Progress, category: In Progress}
+  - {name: Done, category: Done}
+transitions: []
+# Epic scope/acceptance is human-owned. Directors cannot execute this template.

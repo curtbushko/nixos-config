@@ -6,7 +6,7 @@ description: Use when creating, editing, evaluating, or preparing to deploy an a
 # Skill Authoring
 
 Follow the [direct-work contract](../../agent-contracts/WORKER.md) and
-[this skill's workflow template](workflow.template.json). Use `agent-work` for your
+[this skill's workflow template](skill-creation.template.yaml). Use `agent-work` for your
 current state and template checkbox results; do not dispatch agents or mutate coordination.
 
 Edit canonical source under `modules/home/llm/skills/<name>/`, not deployed

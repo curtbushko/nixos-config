@@ -2,7 +2,7 @@
 # Synthetic actors only; assertions concern current state and template checkboxes.
 set -euo pipefail
 unset AGENT_ROLE AGENT_CONTEXT_FILE AGENT_PACKAGED AGENT_BIN_DIR AGENT_SKILL_ROOT AGENT_RUN_ID
-for tool in bash git jq mktemp mkdir mv dirname sleep find wc cmp grep sha256sum task; do command -v "$tool" >/dev/null || exit 1; done
+for tool in bash git jq mktemp mkdir mv dirname sleep find wc cmp grep sha256sum task yq; do command -v "$tool" >/dev/null || exit 1; done
 repo="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../../.." && pwd)"
 work="$(mktemp -d "${TMPDIR:-/tmp}/agent-current.XXXXXX")"
 cleanup() {
@@ -166,7 +166,7 @@ reject_unchanged worker status
 printf '%s\n' "$original" >"$worker_state"
 if [[ -z "${AGENT_TEST_COMMAND_DIR:-}" ]]; then
 	mkdir -p "$work/changed-skills/product-manager"
-	jq '.criteria.requirements="Changed acceptance meaning"' "$AGENT_SKILL_ROOT/product-manager/workflow.template.json" >"$work/changed-skills/product-manager/workflow.template.json"
+	yq '.criteria.requirements="Changed acceptance meaning"' "$AGENT_SKILL_ROOT/product-manager/product-manager.template.yaml" >"$work/changed-skills/product-manager/product-manager.template.yaml"
 	reject env AGENT_ROLE=skill AGENT_SKILL_ROOT="$work/changed-skills" bash "$scripts/agent-work" --context "$worker_context" check --criterion requirements --result pass
 fi
 printf 'Changed acceptance requirements\n' >"$subject/plan.md"

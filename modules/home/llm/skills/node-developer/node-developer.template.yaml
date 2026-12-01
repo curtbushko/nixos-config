@@ -1,0 +1,329 @@
+skill: node-developer
+mode: dispatchable
+activity: coding
+profile: agent
+common: ../../agent-contracts/workflow-common.template.yaml
+criteria:
+  assignment:
+    description: Inspect exact source, owned paths, criteria, review scopes, gate budget and commit policy
+    validation:
+      kind: review
+      method: Compare the delivered source or requested artifact with the accepted brief and the referenced skill requirement
+      passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Inspect exact source, owned paths, criteria, review scopes, gate budget and commit policy'
+  requirements:
+    description: Implement accepted behavior while preserving established packages, module system and conventions
+    validation:
+      kind: review
+      method: Compare the delivered source or requested artifact with the accepted brief and the referenced skill requirement
+      passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Implement accepted behavior while preserving established packages, module system and conventions'
+  regressions:
+    description: Prove the intended RED failure first, then GREEN and refactor with passing tests
+    validation:
+      kind: review
+      method: Compare the delivered source or requested artifact with the accepted brief and the referenced skill requirement
+      passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Prove the intended RED failure first, then GREEN and refactor with passing tests'
+  formatting:
+    description: Satisfy project-required formatting checks through the approved command surface
+    validation:
+      kind: command
+      optional: false
+      command: task fmt-check
+  lint:
+    description: Satisfy project-required lint and static checks before each candidate
+    validation:
+      kind: command
+      optional: true
+      command: task lint
+  unit-tests:
+    description: Run required unit tests using the established runner
+    validation:
+      kind: command
+      optional: false
+      command: task test
+  build:
+    description: Satisfy required build gates before each candidate
+    validation:
+      kind: command
+      optional: false
+      command: task build
+  integration:
+    description: Satisfy assigned integration gates at their specified boundary
+    validation:
+      kind: command
+      optional: true
+      command: task test:integration
+  promises:
+    description: Own promises and propagate asynchronous errors without hiding rejections
+    validation:
+      kind: review
+      method: Compare the delivered source or requested artifact with the accepted brief and the referenced skill requirement
+      passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Own promises and propagate asynchronous errors without hiding rejections'
+  lifetime:
+    description: Preserve resource cleanup, cancellation, streams, listeners and timers where affected
+    validation:
+      kind: review
+      method: Compare the delivered source or requested artifact with the accepted brief and the referenced skill requirement
+      passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Preserve resource cleanup, cancellation, streams, listeners and timers where affected'
+  inputs:
+    description: Validate untrusted input at actual trust boundaries
+    validation:
+      kind: review
+      method: Compare the delivered source or requested artifact with the accepted brief and the referenced skill requirement
+      passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Validate untrusted input at actual trust boundaries'
+  sensitive-output:
+    description: Prevent sensitive output and preserve accepted human and automation contracts
+    validation:
+      kind: review
+      method: Compare the delivered source or requested artifact with the accepted brief and the referenced skill requirement
+      passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Prevent sensitive output and preserve accepted human and automation contracts'
+  candidate:
+    description: Freeze the candidate for independent Node code/test and triggered specialist reviews; fixes require current reviews
+    validation:
+      kind: review
+      method: Compare the delivered source or requested artifact with the accepted brief and the referenced skill requirement
+      passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Freeze the candidate for independent Node code/test and triggered specialist reviews; fixes require current reviews'
+  scope:
+    description: Preserve assigned ownership, existing work and authorization boundaries
+    validation:
+      kind: review
+      method: Compare the delivered source or requested artifact with the accepted brief and the referenced skill requirement
+      passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Preserve assigned ownership, existing work and authorization boundaries'
+finish:
+  state: completed
+  requires: Required local executable checks pass on committed clean source; judgment criteria remain pending for independent reviewers
+  doesNotMean: Coordinator acceptance or another role's checks
+command: agent-work
+id: node-developer
+version: 2
+specialty: node-development
+role: builder
+inputs:
+  workItem:
+    type: work-item
+    optional: false
+  sourceRevision:
+    type: source-revision
+    optional: false
+  feedback:
+    type: list
+    optional: true
+  previousCandidate:
+    type: source-revision
+    optional: true
+steps:
+  - id: work
+    kind: agent
+    needs: []
+    inputs: {}
+    action:
+      skill: node-developer
+    criteria:
+      - Submit a clean committed candidate; implementation acceptance belongs to independent reviewers
+    outputs:
+      revision:
+        type: source-revision
+        requiredOn:
+          - pass
+      findings:
+        type: findings
+        requiredOn:
+          - fail
+  - id: formatting
+    kind: command
+    needs:
+      - work
+    inputs:
+      sourceRevision:
+        ref: steps.work.outputs.revision
+    action:
+      command: task fmt-check
+    criteria:
+      - Satisfy project-required formatting checks through the approved command surface
+    outputs:
+      result:
+        type: result
+        requiredOn:
+          - pass
+          - fail
+      findings:
+        type: findings
+        requiredOn:
+          - fail
+  - id: lint
+    kind: command
+    needs:
+      - work
+    inputs:
+      sourceRevision:
+        ref: steps.work.outputs.revision
+    action:
+      command: task lint
+    criteria:
+      - Satisfy project-required lint and static checks before each candidate
+    outputs:
+      result:
+        type: result
+        requiredOn:
+          - pass
+          - fail
+      findings:
+        type: findings
+        requiredOn:
+          - fail
+  - id: unit-tests
+    kind: command
+    needs:
+      - work
+    inputs:
+      sourceRevision:
+        ref: steps.work.outputs.revision
+    action:
+      command: task test
+    criteria:
+      - Run required unit tests using the established runner
+    outputs:
+      result:
+        type: result
+        requiredOn:
+          - pass
+          - fail
+      findings:
+        type: findings
+        requiredOn:
+          - fail
+  - id: build
+    kind: command
+    needs:
+      - work
+    inputs:
+      sourceRevision:
+        ref: steps.work.outputs.revision
+    action:
+      command: task build
+    criteria:
+      - Satisfy required build gates before each candidate
+    outputs:
+      result:
+        type: result
+        requiredOn:
+          - pass
+          - fail
+      findings:
+        type: findings
+        requiredOn:
+          - fail
+  - id: integration
+    kind: command
+    needs:
+      - work
+    inputs:
+      sourceRevision:
+        ref: steps.work.outputs.revision
+    action:
+      command: task test:integration
+    criteria:
+      - Satisfy assigned integration gates at their specified boundary
+    outputs:
+      result:
+        type: result
+        requiredOn:
+          - pass
+          - fail
+      findings:
+        type: findings
+        requiredOn:
+          - fail
+completion:
+  requires:
+    - step: work
+      outcome: pass
+    - step: formatting
+      outcome: pass
+    - step: lint
+      outcome: pass
+    - step: unit-tests
+      outcome: pass
+    - step: build
+      outcome: pass
+    - step: integration
+      outcome: pass
+outputs:
+  findings:
+    type: findings
+    requiredOn:
+      - fail
+    value:
+      - ref: steps.work
+      - ref: steps.formatting
+      - ref: steps.lint
+      - ref: steps.unit-tests
+      - ref: steps.build
+      - ref: steps.integration
+  revision:
+    type: source-revision
+    requiredOn:
+      - pass
+    value:
+      ref: steps.work.outputs.revision
+  criteria:
+    type: result
+    requiredOn:
+      - pass
+    value:
+      assignment:
+        description: Inspect exact source, owned paths, criteria, review scopes, gate budget and commit policy
+        validation:
+          kind: review
+          method: Compare the delivered source or requested artifact with the accepted brief and the referenced skill requirement
+          passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Inspect exact source, owned paths, criteria, review scopes, gate budget and commit policy'
+      requirements:
+        description: Implement accepted behavior while preserving established packages, module system and conventions
+        validation:
+          kind: review
+          method: Compare the delivered source or requested artifact with the accepted brief and the referenced skill requirement
+          passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Implement accepted behavior while preserving established packages, module system and conventions'
+      regressions:
+        description: Independently verify meaningful regression detection and current GREEN behavior
+        validation:
+          kind: review
+          method: Assess authentic failure evidence, pre-fix replay or safe targeted faults against observable assertions, then verify the current candidate passes
+          passWhen: Relevant assertions detect the intended defect and current required behavior passes. Historical execution order is not a reviewer gate; producer claims alone do not prove test effectiveness.
+      promises:
+        description: Own promises and propagate asynchronous errors without hiding rejections
+        validation:
+          kind: review
+          method: Compare the delivered source or requested artifact with the accepted brief and the referenced skill requirement
+          passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Own promises and propagate asynchronous errors without hiding rejections'
+      lifetime:
+        description: Preserve resource cleanup, cancellation, streams, listeners and timers where affected
+        validation:
+          kind: review
+          method: Compare the delivered source or requested artifact with the accepted brief and the referenced skill requirement
+          passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Preserve resource cleanup, cancellation, streams, listeners and timers where affected'
+      inputs:
+        description: Validate untrusted input at actual trust boundaries
+        validation:
+          kind: review
+          method: Compare the delivered source or requested artifact with the accepted brief and the referenced skill requirement
+          passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Validate untrusted input at actual trust boundaries'
+      sensitive-output:
+        description: Prevent sensitive output and preserve accepted human and automation contracts
+        validation:
+          kind: review
+          method: Compare the delivered source or requested artifact with the accepted brief and the referenced skill requirement
+          passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Prevent sensitive output and preserve accepted human and automation contracts'
+      candidate:
+        description: Freeze the candidate for independent Node code/test and triggered specialist reviews; fixes require current reviews
+        validation:
+          kind: review
+          method: Compare the delivered source or requested artifact with the accepted brief and the referenced skill requirement
+          passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Freeze the candidate for independent Node code/test and triggered specialist reviews; fixes require current reviews'
+      scope:
+        description: Preserve assigned ownership, existing work and authorization boundaries
+        validation:
+          kind: review
+          method: Compare the delivered source or requested artifact with the accepted brief and the referenced skill requirement
+          passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Preserve assigned ownership, existing work and authorization boundaries'
+requiredReviews:
+  - node:code
+  - node:test

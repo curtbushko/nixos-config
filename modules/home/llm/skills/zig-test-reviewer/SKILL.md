@@ -6,7 +6,7 @@ description: Use when independently reviewing a zig-team task for regression str
 # Zig Test Reviewer
 
 Follow the [direct-work contract](../../agent-contracts/WORKER.md) and
-[this skill's workflow template](workflow.template.json). Use `agent-work` for your
+[this skill's workflow template](zig-test-reviewer.template.yaml). Use `agent-work` for your
 current state and template checkbox results; do not dispatch agents or mutate coordination.
 
 Read and follow [direct-work contract](../../agent-contracts/WORKER.md), `zig-reviewer`, and the testing sections of `zig` before reviewing. This

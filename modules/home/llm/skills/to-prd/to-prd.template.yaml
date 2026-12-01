@@ -1,0 +1,122 @@
+skill: to-prd
+mode: dispatchable
+activity: planning
+profile: agent
+common: ../../agent-contracts/workflow-common.template.yaml
+criteria:
+  context:
+    description: Use supplied conversation and inspect actual repository context without repeating settled discovery
+    validation:
+      kind: review
+      method: Compare the delivered PRD with supplied conversation, corrections and approved scope
+      passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Use supplied conversation and inspect actual repository context without repeating settled discovery'
+  requirements:
+    description: Preserve accepted requirements, corrections, immutable IDs and priorities
+    validation:
+      kind: review
+      method: Compare the delivered PRD with supplied conversation, corrections and approved scope
+      passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Preserve accepted requirements, corrections, immutable IDs and priorities'
+  acceptance:
+    description: Map requirements to observable acceptance scenarios
+    validation:
+      kind: review
+      method: Compare the delivered PRD with supplied conversation, corrections and approved scope
+      passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Map requirements to observable acceptance scenarios'
+  non-goals:
+    description: State explicit constraints and non-goals
+    validation:
+      kind: review
+      method: Compare the delivered PRD with supplied conversation, corrections and approved scope
+      passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: State explicit constraints and non-goals'
+  evidence:
+    description: Separate evidence, assumptions, proposals and unknowns without invented research or stakeholders
+    validation:
+      kind: review
+      method: Compare the delivered PRD with supplied conversation, corrections and approved scope
+      passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Separate evidence, assumptions, proposals and unknowns without invented research or stakeholders'
+  contradictions:
+    description: Check coverage and contradictions
+    validation:
+      kind: review
+      method: Compare the delivered PRD with supplied conversation, corrections and approved scope
+      passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Check coverage and contradictions'
+  dependencies:
+    description: Check feasibility dependencies and risks
+    validation:
+      kind: review
+      method: Compare the delivered PRD with supplied conversation, corrections and approved scope
+      passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Check feasibility dependencies and risks'
+  approval:
+    description: Preserve actual approval sources and ask only consequential unresolved questions
+    validation:
+      kind: review
+      method: Compare the delivered PRD with supplied conversation, corrections and approved scope
+      passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Preserve actual approval sources and ask only consequential unresolved questions'
+  preservation:
+    description: Inspect existing artifacts and preserve occupied paths
+    validation:
+      kind: review
+      method: Compare the delivered PRD with supplied conversation, corrections and approved scope
+      passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Inspect existing artifacts and preserve occupied paths'
+  output:
+    description: Save a coherent PRD proposal in assigned scope; do not infer implementation or coordination authority
+    validation:
+      kind: review
+      method: Compare the delivered PRD with supplied conversation, corrections and approved scope
+      passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Save a coherent PRD proposal in assigned scope; do not infer implementation or coordination authority'
+finish:
+  state: completed
+  requires: Required local executable checks pass on committed clean source; judgment criteria remain pending for independent reviewers
+  doesNotMean: Coordinator acceptance or another role's checks
+command: agent-work
+id: to-prd
+version: 1
+specialty: requirements-synthesis
+role: advisor
+inputs:
+  workItem:
+    type: work-item
+    optional: true
+  sourceRevision:
+    type: source-revision
+    optional: true
+steps:
+  - id: work
+    kind: agent
+    needs: []
+    inputs: {}
+    action:
+      skill: to-prd
+    criteria:
+      - Use supplied conversation and inspect actual repository context without repeating settled discovery
+      - Preserve accepted requirements, corrections, immutable IDs and priorities
+      - Map requirements to observable acceptance scenarios
+      - State explicit constraints and non-goals
+      - Separate evidence, assumptions, proposals and unknowns without invented research or stakeholders
+      - Check coverage and contradictions
+      - Check feasibility dependencies and risks
+      - Preserve actual approval sources and ask only consequential unresolved questions
+      - Inspect existing artifacts and preserve occupied paths
+      - Save a coherent PRD proposal in assigned scope; do not infer implementation or coordination authority
+    outputs:
+      result:
+        type: result
+        requiredOn:
+          - pass
+completion:
+  requires:
+    - step: work
+      outcome: pass
+outputs:
+  findings:
+    type: findings
+    requiredOn:
+      - fail
+    value:
+      - ref: steps.work
+  result:
+    type: result
+    requiredOn:
+      - pass
+    value:
+      ref: steps.work.outputs.result

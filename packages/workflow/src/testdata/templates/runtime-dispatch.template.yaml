@@ -1,0 +1,33 @@
+id: runtime-dispatch
+version: 1
+profile: runtime
+inputs:
+  story: {type: work-item, issuetype: Story}
+  targetNode: {type: node}
+  subtasks: {type: list}
+  sourceRevision: {type: source-revision}
+  integrationTarget: {type: integration-target}
+  repairBudget: {type: budget}
+steps:
+  - id: deliver-story
+    kind: agent
+    needs: []
+    inputs:
+      workItem: {ref: inputs.story}
+    action:
+      role: director
+      placement:
+        node: {ref: inputs.targetNode}
+    criteria:
+      - The assigned Director finishes the pinned Story delivery workflow successfully.
+      - Process launch or exit alone does not establish delivery.
+    outputs:
+      delivery-result: {type: result, requiredOn: [pass]}
+completion:
+  requires:
+    - {step: deliver-story, outcome: pass}
+outputs:
+  delivery-result:
+    type: result
+    requiredOn: [pass]
+    value: {ref: steps.deliver-story.outputs.delivery-result}

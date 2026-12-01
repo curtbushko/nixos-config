@@ -1,0 +1,209 @@
+skill: repo-maintenance-reviewer
+mode: dispatchable
+activity: reviewing
+profile: agent
+reviewKey: maintenance
+common: ../../agent-contracts/workflow-common.template.yaml
+criteria:
+  revision:
+    description: Independently confirm revision, approved scope, platforms, review key and budget
+    validation:
+      kind: review
+      method: Independently trace the affected source and named tests or execution scenarios against the accepted contract
+      passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Independently confirm revision, approved scope, platforms, review key and budget'
+  configuration:
+    description: Map accepted constraints to actual repository configuration and artifacts
+    validation:
+      kind: review
+      method: Independently trace the affected source and named tests or execution scenarios against the accepted contract
+      passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Map accepted constraints to actual repository configuration and artifacts'
+  renovate:
+    description: Assess affected Renovate scope, cadence, supported managers, advisory sources, credentials and bounded PR/update-health policy
+    validation:
+      kind: review
+      method: Independently trace the affected source and named tests or execution scenarios against the accepted contract
+      passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Assess affected Renovate scope, cadence, supported managers, advisory sources, credentials and bounded PR/update-health policy'
+  advisories:
+    description: Verify advisory applicability and remediation evidence where relevant, not merely a newer version
+    validation:
+      kind: review
+      method: Independently trace the affected source and named tests or execution scenarios against the accepted contract
+      passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Verify advisory applicability and remediation evidence where relevant, not merely a newer version'
+  compatibility:
+    description: Verify compatibility, lockfile consistency, required checks and documented exceptions
+    validation:
+      kind: review
+      method: Independently trace the affected source and named tests or execution scenarios against the accepted contract
+      passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Verify compatibility, lockfile consistency, required checks and documented exceptions'
+  reproducibility:
+    description: Verify pinned developer environments, tools, CI, packaging and supported platforms
+    validation:
+      kind: review
+      method: Independently trace the affected source and named tests or execution scenarios against the accepted contract
+      passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Verify pinned developer environments, tools, CI, packaging and supported platforms'
+  evaluation:
+    description: Examine actual relevant evaluation evidence separately from formatting
+    validation:
+      kind: command
+      optional: true
+      command: task check
+  build:
+    description: Examine actual relevant tool/image/build evidence without treating formatting as proof
+    validation:
+      kind: command
+      optional: true
+      command: task build
+  artifacts:
+    description: Assess affected installation, upgrade and rollback behavior
+    validation:
+      kind: review
+      method: Independently trace the affected source and named tests or execution scenarios against the accepted contract
+      passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Assess affected installation, upgrade and rollback behavior'
+  safe-checks:
+    description: Independently perform relevant safe checks within budget; language code/test judgments remain separate
+    validation:
+      kind: command
+      optional: false
+      command: task check
+  preservation:
+    description: Preserve frozen source, secrets, risk-acceptance, activation, publication and cleanup boundaries
+    validation:
+      kind: review
+      method: Independently trace the affected source and named tests or execution scenarios against the accepted contract
+      passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Preserve frozen source, secrets, risk-acceptance, activation, publication and cleanup boundaries'
+finish:
+  state: completed
+  requires: Every assigned review rubric is evaluated with a current source/scenario reference; executable gates run through approved bindings
+  doesNotMean: Coordinator acceptance or another role's checks
+command: agent-work
+id: repo-maintenance-reviewer
+version: 1
+specialty: repository-maintenance-review
+role: reviewer
+inputs:
+  workItem:
+    type: work-item
+    optional: false
+  sourceRevision:
+    type: source-revision
+    optional: false
+  producerCriteria:
+    type: result
+    optional: true
+steps:
+  - id: work
+    kind: agent
+    needs: []
+    inputs: {}
+    action:
+      skill: repo-maintenance-reviewer
+    criteria:
+      - Independently confirm revision, approved scope, platforms, review key and budget
+      - Map accepted constraints to actual repository configuration and artifacts
+      - Assess affected Renovate scope, cadence, supported managers, advisory sources, credentials and bounded PR/update-health policy
+      - Verify advisory applicability and remediation evidence where relevant, not merely a newer version
+      - Verify compatibility, lockfile consistency, required checks and documented exceptions
+      - Verify pinned developer environments, tools, CI, packaging and supported platforms
+      - Assess affected installation, upgrade and rollback behavior
+      - Preserve frozen source, secrets, risk-acceptance, activation, publication and cleanup boundaries
+    outputs:
+      findings:
+        type: findings
+        requiredOn:
+          - fail
+  - id: evaluation
+    kind: command
+    needs:
+      - work
+    inputs:
+      sourceRevision:
+        ref: inputs.sourceRevision
+    action:
+      command: task check
+    criteria:
+      - Examine actual relevant evaluation evidence separately from formatting
+    outputs:
+      result:
+        type: result
+        requiredOn:
+          - pass
+          - fail
+      findings:
+        type: findings
+        requiredOn:
+          - fail
+  - id: build
+    kind: command
+    needs:
+      - work
+    inputs:
+      sourceRevision:
+        ref: inputs.sourceRevision
+    action:
+      command: task build
+    criteria:
+      - Examine actual relevant tool/image/build evidence without treating formatting as proof
+    outputs:
+      result:
+        type: result
+        requiredOn:
+          - pass
+          - fail
+      findings:
+        type: findings
+        requiredOn:
+          - fail
+  - id: safe-checks
+    kind: command
+    needs:
+      - work
+    inputs:
+      sourceRevision:
+        ref: inputs.sourceRevision
+    action:
+      command: task check
+    criteria:
+      - Independently perform relevant safe checks within budget; language code/test judgments remain separate
+    outputs:
+      result:
+        type: result
+        requiredOn:
+          - pass
+          - fail
+      findings:
+        type: findings
+        requiredOn:
+          - fail
+completion:
+  requires:
+    - step: work
+      outcome: pass
+    - step: evaluation
+      outcome: pass
+    - step: build
+      outcome: pass
+    - step: safe-checks
+      outcome: pass
+outputs:
+  findings:
+    type: findings
+    requiredOn:
+      - fail
+    value:
+      - ref: steps.work
+      - ref: steps.evaluation
+      - ref: steps.build
+      - ref: steps.safe-checks
+  assessment:
+    type: assessment
+    requiredOn:
+      - pass
+    value:
+      work:
+        ref: steps.work
+      evaluation:
+        ref: steps.evaluation
+      build:
+        ref: steps.build
+      safe-checks:
+        ref: steps.safe-checks

@@ -1,0 +1,110 @@
+skill: director
+mode: dispatchable
+activity: coordinating
+profile: agent
+common: ../../agent-contracts/workflow-common.template.yaml
+criteria:
+  requirements:
+    description: Every assigned task is complete and its accepted candidate is delivered
+    validation:
+      kind: state
+      check: requirements
+  ownership:
+    description: Every task declares nonempty literal owned paths
+    validation:
+      kind: state
+      check: ownership
+  dependencies:
+    description: Every task prerequisite references an existing task
+    validation:
+      kind: state
+      check: dependencies
+  resources:
+    description: Configured resource limits are positive
+    validation:
+      kind: state
+      check: resources
+  builders:
+    description: Every task has an accepted, source-bound builder submission
+    validation:
+      kind: state
+      check: builders
+  reviews:
+    description: Every required current independent assessment passes for the frozen candidate
+    validation:
+      kind: state
+      check: reviews
+  fixes:
+    description: No task retains an unmet required current independent assessment
+    validation:
+      kind: state
+      check: fixes
+  integration:
+    description: Every task is integrated, complete and an ancestor of the delivered source
+    validation:
+      kind: state
+      check: integration
+  boundaries:
+    description: Every current direct role has an observed successful process exit
+    validation:
+      kind: state
+      check: boundaries
+finish:
+  state: completed
+  requires: All assigned tasks are delivered and current coordinator state validators pass
+  doesNotMean: Coordinator acceptance or another role's checks
+command: agent-coordinate
+id: director
+version: 1
+role: director
+inputs:
+  workItem:
+    type: work-item
+    issuetype: Story
+  subtasks:
+    type: list
+  sourceRevision:
+    type: source-revision
+  integrationTarget:
+    type: integration-target
+  repairBudget:
+    type: budget
+steps:
+  - id: plan
+    kind: agent
+    needs: []
+    action:
+      skill: director
+    criteria:
+      - Select pinned builder and independent reviewer bindings before dispatch.
+      - Cover every materially affected language and triggered specialist.
+      - Keep bindings within the approved Story and keep workers on this node.
+    outputs:
+      bindings:
+        type: result
+        requiredOn:
+          - pass
+      childBindings:
+        type: result
+children:
+  - id: story
+    needs:
+      - plan
+    forEach:
+      - ref: inputs.workItem
+    template:
+      id: story-delivery
+      version: 1
+completion:
+  requires:
+    - step: plan
+      outcome: pass
+    - step: children.story
+      outcome: pass
+outputs:
+  delivery-result:
+    type: result
+    requiredOn:
+      - pass
+    value:
+      ref: children.story.outputs

@@ -1,0 +1,31 @@
+id: story-acceptance
+version: 1
+profile: agent
+role: acceptance
+inputs:
+  workItem: {type: work-item, issuetype: Story}
+  sourceRevision: {type: source-revision}
+steps:
+  - id: assess
+    kind: agent
+    needs: []
+    action: {skill: product-manager}
+    criteria:
+      - Independently assess each accepted Story scenario against the integrated revision.
+      - Return assessment keyed by acceptance-criterion ID, with outcome and evidence.
+      - Do not treat code approval or source inspection as proof of unexecuted scenarios.
+    outputs:
+      assessment: {type: assessment, requiredOn: [pass]}
+      findings: {type: findings, requiredOn: [fail]}
+completion:
+  requires:
+    - {step: assess, outcome: pass}
+outputs:
+  assessment:
+    type: assessment
+    requiredOn: [pass]
+    value: {ref: steps.assess.outputs.assessment}
+  findings:
+    type: findings
+    requiredOn: [fail]
+    value: {ref: steps.assess.outputs.findings}

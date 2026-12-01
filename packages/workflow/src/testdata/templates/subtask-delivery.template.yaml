@@ -1,0 +1,99 @@
+id: subtask-delivery
+version: 1
+profile: delivery
+issuetype: Sub-task
+inputs:
+  workItem: {type: work-item, issuetype: Sub-task}
+  sourceRevision: {type: source-revision}
+  integrationTarget: {type: integration-target}
+  repairBudget: {type: budget}
+  feedback: {type: list, optional: true}
+  previousCandidate: {type: source-revision, optional: true}
+steps:
+  - id: build
+    kind: agent
+    needs: []
+    inputs:
+      workItem: {ref: inputs.workItem}
+      sourceRevision: {ref: inputs.sourceRevision}
+    action: {role: builder}
+    criteria:
+      - A clean committed candidate is submitted with required local checks.
+      - Submission is not independent acceptance.
+    outputs:
+      revision: {type: source-revision, requiredOn: [pass]}
+      criteria: {type: result, requiredOn: [pass]}
+      findings: {type: findings, requiredOn: [fail]}
+    onFailure: repair
+  - id: unit-tests
+    kind: command
+    needs: [build]
+    inputs:
+      sourceRevision: {ref: steps.build.outputs.revision}
+    action: {command: task test}
+    criteria: [Unit tests pass against the submitted candidate.]
+    outputs:
+      result: {type: result, requiredOn: [pass, fail]}
+      findings: {type: findings, requiredOn: [fail]}
+    onFailure: repair
+  - id: review
+    kind: agent
+    needs: [build]
+    inputs:
+      workItem: {ref: inputs.workItem}
+      sourceRevision: {ref: steps.build.outputs.revision}
+      producerCriteria: {ref: steps.build.outputs.criteria}
+    action: {role: reviewer}
+    criteria:
+      - Every required independent reviewer passes against the current candidate.
+      - Assigned acceptance criteria and producer requirements are assessed.
+    outputs:
+      findings: {type: findings, requiredOn: [fail]}
+    onFailure: repair
+  - id: integration
+    kind: command
+    needs: [unit-tests, review]
+    inputs:
+      sourceRevision: {ref: steps.build.outputs.revision}
+      integrationTarget: {ref: inputs.integrationTarget}
+    action: {command: workflow-integrate}
+    criteria: [The reviewed candidate is integrated into the Story working source.]
+    resources:
+      - resource: {ref: inputs.integrationTarget}
+        access: exclusive
+    outputs:
+      revision: {type: source-revision, requiredOn: [pass]}
+      findings: {type: findings, requiredOn: [fail]}
+      targetRevision:
+        type: source-revision
+    onFailure: repair
+recovery:
+  repair:
+    restartAt: build
+    budget: {ref: inputs.repairBudget}
+    onExhausted: block
+completion:
+  requires:
+    - {step: unit-tests, outcome: pass}
+    - {step: review, outcome: pass}
+    - {step: integration, outcome: pass}
+outputs:
+  revision:
+    type: source-revision
+    requiredOn: [pass]
+    value: {ref: steps.integration.outputs.revision}
+statuses:
+  - {name: To Do, category: To Do}
+  - {name: In Progress, category: In Progress}
+  - {name: Done, category: Done}
+transitions:
+  - {from: To Do, to: In Progress, onStart: true, requires: []}
+  - from: In Progress
+    to: Done
+    requires:
+      - {step: integration, outcome: pass}
+      - {step: review, outcome: pass}
+  - from: Done
+    to: In Progress
+    onStart: true
+    requires: []

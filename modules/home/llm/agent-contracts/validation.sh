@@ -89,7 +89,7 @@ agent_same_inputs() {
 }
 agent_refresh_validation() {
 	local value="$1" criteria="$2" source='' active_skill="${SKILL:?}"
-	if [[ "$active_skill" == delivery-coordinator ]]; then
+	if [[ "$active_skill" == director ]]; then
 		printf '%s\n' "$value"
 		return
 	fi

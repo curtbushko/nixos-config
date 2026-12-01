@@ -566,6 +566,6 @@ activation/migration performed.
 Existing source can contain retired-tool assumptions; it is evidence to audit, not
 a requirement to retain those dependencies. The user corrections in section 1 govern.
 
-- [Ownership/role decision history](../modules/home/llm/skills/delivery-coordinator/references/decisions.md)
+- [Ownership/role decision history](../modules/home/llm/skills/director/references/decisions.md)
 - [Behavioral evaluation requirements](../modules/home/llm/skills/skill-creation/references/evaluation.md)
 - [Static proposed task graph](agent-ownership-tasks.tsv)

@@ -1,0 +1,115 @@
+skill: write-story
+mode: dispatchable
+activity: planning
+profile: agent
+common: ../../agent-contracts/workflow-common.template.yaml
+criteria:
+  approval:
+    description: Preserve agreed Epic requirements/design, stable IDs, decisions, approval sources and non-goals
+    validation:
+      kind: review
+      method: Compare the Story with the agreed conversation and actual approval sources
+      passWhen: Accepted scope, stable IDs and non-goals are preserved without invented approval
+  story-scope:
+    description: Capture one coherent Story with context and deliverable, not a whole Epic
+    validation:
+      kind: review
+      method: Inspect the Story boundary and independently verifiable outcome
+      passWhen: The proposal captures one coherent outcome under the identified human-owned Epic
+  acceptance:
+    description: Extract concrete numbered observable acceptance criteria
+    validation:
+      kind: review
+      method: Compare acceptance scenarios with the agreed Story outcome
+      passWhen: Each criterion has an observable result covering accepted behavior
+  files:
+    description: Identify known affected files, interfaces and ownership constraints
+    validation:
+      kind: review
+      method: Inspect established implementation boundaries and repository context
+      passWhen: Known paths, interfaces and ownership constraints are recorded without inventing requirements
+  verification:
+    description: Define TDD/observable verification with each Sub-task's own test/implementation/refactor loop
+    validation:
+      kind: review
+      method: Inspect verification against each acceptance criterion and eventual Sub-task
+      passWhen: Accepted behavior has observable verification and tests are not split into independently completable work
+  dependencies:
+    description: Identify actual producer/consumer prerequisites rather than numbering
+    validation:
+      kind: review
+      method: Inspect prerequisite deliverables separately from parentage and order
+      passWhen: Dependencies represent actual required inputs rather than inferred sequence
+  parallelism:
+    description: Identify safe parallelization boundaries
+    validation:
+      kind: review
+      method: Compare proposed implementation ownership, interfaces and shared resources
+      passWhen: Independent work can overlap safely and conflicting ownership is serialized
+  preservation:
+    description: Preserve occupied artifact paths and existing evidence; keep new requirements proposed
+    validation:
+      kind: review
+      method: Compare the proposal with existing artifacts, stable identities and approved scope
+      passWhen: Existing evidence and identities remain intact and new requirements are not treated as accepted
+  output:
+    description: Save the Story proposal in assigned output scope without coordination writes or duplicated progress
+    validation:
+      kind: review
+      method: Inspect the requested artifact and assignment boundaries
+      passWhen: The Story exists at the assigned location without unauthorized coordination mutations
+finish:
+  state: completed
+  requires: Required local executable checks pass on committed clean source; judgment criteria remain pending for independent reviewers
+  doesNotMean: Coordinator acceptance or another role's checks
+command: agent-work
+id: write-story
+version: 1
+specialty: story-capture
+role: advisor
+inputs:
+  workItem:
+    type: work-item
+    optional: true
+  sourceRevision:
+    type: source-revision
+    optional: true
+steps:
+  - id: work
+    kind: agent
+    needs: []
+    inputs: {}
+    action:
+      skill: write-story
+    criteria:
+      - Preserve agreed Epic requirements/design, stable IDs, decisions, approval sources and non-goals
+      - Capture one coherent Story with context and deliverable, not a whole Epic
+      - Extract concrete numbered observable acceptance criteria
+      - Identify known affected files, interfaces and ownership constraints
+      - Define TDD/observable verification with each Sub-task's own test/implementation/refactor loop
+      - Identify actual producer/consumer prerequisites rather than numbering
+      - Identify safe parallelization boundaries
+      - Preserve occupied artifact paths and existing evidence; keep new requirements proposed
+      - Save the Story proposal in assigned output scope without coordination writes or duplicated progress
+    outputs:
+      result:
+        type: result
+        requiredOn:
+          - pass
+completion:
+  requires:
+    - step: work
+      outcome: pass
+outputs:
+  findings:
+    type: findings
+    requiredOn:
+      - fail
+    value:
+      - ref: steps.work
+  result:
+    type: result
+    requiredOn:
+      - pass
+    value:
+      ref: steps.work.outputs.result

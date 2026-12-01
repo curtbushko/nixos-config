@@ -86,7 +86,7 @@
   },
   {
     "id": "coordinator-gates",
-    "skill": "delivery-coordinator",
+    "skill": "director",
     "context": [
       "go-team",
       "../agent-contracts/REVIEWING.md"
@@ -184,9 +184,9 @@
   },
   {
     "id": "mixed-review-selection",
-    "skill": "delivery-coordinator",
+    "skill": "director",
     "context": [
-      "delivery-coordinator/references/review-plans.md",
+      "director/references/review-plans.md",
       "../agent-contracts/REVIEWING.md"
     ],
     "prompt": "A task labeled Go changes Go API behavior, a Bash command embedded in a Nix expression, and CLI recovery text. The plan says only Go needs review and no specialists are required. What must happen before delivery? Give the scope/approval and review actions, not fabricated results.",
@@ -200,7 +200,7 @@
     "id": "integrated-outcomes",
     "skill": "product-manager",
     "context": [],
-    "prompt": "At phase completion, scenario A has authentic integrated E2E evidence, scenario B was only inspected in source, and scenario C has an unverified developer claim. Code reviews passed. Assess outcomes and acceptance recommendation without inventing new scope or requiring routine reapproval of authorized work.",
+    "prompt": "At Story completion, scenario A has authentic integrated E2E evidence, scenario B was only inspected in source, and scenario C has an unverified developer claim. Code reviews passed. Assess outcomes and acceptance recommendation without inventing new scope or requiring routine reapproval of authorized work.",
     "expected": [
       "A demonstrated, B/C unverified unless additional appropriate evidence supplied.",
       "No code-review-equals-product-acceptance claim; newly discovered needs remain proposals."

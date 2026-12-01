@@ -339,10 +339,22 @@ tasks:
       - shellcheck modules/home/llm/tests/integration_cleanup_test.sh modules/home/llm/pi/tests/theme_test.sh modules/home/terminals/tests/darwin-switch_test.sh modules/home/terminals/tests/hostname_test.sh
       - shfmt -d modules/home/llm/tests/integration_cleanup_test.sh modules/home/llm/pi/tests/theme_test.sh modules/home/terminals/tests/darwin-switch_test.sh modules/home/terminals/tests/hostname_test.sh
 
+  agent-verify-engine:
+    desc: Test the workflow engine contracts, delivery, process isolation and packaged templates
+    cmds:
+      - go -C packages/workflow/src test -race ./...
+      - go -C packages/workflow/src vet ./...
+      - test -z "$(gofmt -l packages/workflow/src)"
+
+  agent-build-engine:
+    desc: Build and test the native workflow engine package without activation
+    cmds:
+      - nix-build --no-out-link --expr 'let flake = builtins.getFlake ("git+file://" + toString ./.); pkgs = import flake.inputs.nixpkgs { config = {}; overlays = []; }; in pkgs.callPackage ./packages/workflow/default.nix {}'
+
   agent-verify-contracts:
     desc: Check current-state ownership and template checkbox contracts
     cmds:
-      - shellcheck -x -P SCRIPTDIR modules/home/llm/agent-contracts/current.sh modules/home/llm/agent-contracts/validation.sh
+      - shellcheck -x -P SCRIPTDIR modules/home/llm/agent-contracts/current.sh modules/home/llm/agent-contracts/validation.sh modules/home/llm/tests/agent-template_test.sh
       - bash modules/home/llm/tests/agent-skill-contracts_test.sh
       - bash modules/home/llm/tests/agent-current_test.sh
 
@@ -354,19 +366,20 @@ tasks:
       - bash modules/home/llm/tests/agent-ownership-plan_test.sh
 
   agent-verify-skills:
-    desc: Check current skill declarations and typed workflow inheritance
+    desc: Check skill declarations, typed workflow inheritance and provider guidance
     cmds:
-      - shellcheck modules/home/llm/tests/agent-skill-contracts_test.sh
-      - shfmt -d modules/home/llm/tests/agent-skill-contracts_test.sh
+      - shellcheck -x -P SCRIPTDIR modules/home/llm/tests/agent-skill-contracts_test.sh modules/home/llm/tests/agent-template_test.sh modules/home/llm/tests/collaboration_protocol_test.sh
+      - shfmt -d modules/home/llm/tests/agent-skill-contracts_test.sh modules/home/llm/tests/agent-template_test.sh modules/home/llm/tests/collaboration_protocol_test.sh
       - bash modules/home/llm/tests/agent-skill-contracts_test.sh
+      - bash modules/home/llm/tests/collaboration_protocol_test.sh
 
   agent-verify-ownership:
     desc: Check current state, independent template checkboxes and no-history retention
     cmds:
       - shellcheck -x modules/home/scripts/agent-dispatch modules/home/scripts/agent-coordinate modules/home/scripts/agent-work
-      - shellcheck -x -P SCRIPTDIR modules/home/llm/agent-contracts/execute.sh modules/home/llm/agent-contracts/current.sh modules/home/llm/agent-contracts/validation.sh
+      - shellcheck -x -P SCRIPTDIR modules/home/llm/agent-contracts/execute.sh modules/home/llm/agent-contracts/current.sh modules/home/llm/agent-contracts/validation.sh modules/home/llm/tests/agent-template_test.sh
       - shellcheck modules/home/llm/tests/agent-current_test.sh modules/home/llm/tests/agent-retention_test.sh modules/home/llm/tests/agent-skill-contracts_test.sh modules/home/llm/tests/agent-packaging_test.sh modules/home/llm/tests/agent-validation_test.sh
-      - shfmt -d modules/home/scripts/agent-dispatch modules/home/scripts/agent-coordinate modules/home/scripts/agent-work modules/home/llm/agent-contracts/current.sh modules/home/llm/agent-contracts/execute.sh modules/home/llm/agent-contracts/validation.sh modules/home/llm/tests/agent-current_test.sh modules/home/llm/tests/agent-retention_test.sh modules/home/llm/tests/agent-skill-contracts_test.sh modules/home/llm/tests/agent-packaging_test.sh modules/home/llm/tests/agent-validation_test.sh
+      - shfmt -d modules/home/scripts/agent-dispatch modules/home/scripts/agent-coordinate modules/home/scripts/agent-work modules/home/llm/agent-contracts/current.sh modules/home/llm/agent-contracts/execute.sh modules/home/llm/agent-contracts/validation.sh modules/home/llm/tests/agent-current_test.sh modules/home/llm/tests/agent-retention_test.sh modules/home/llm/tests/agent-skill-contracts_test.sh modules/home/llm/tests/agent-packaging_test.sh modules/home/llm/tests/agent-validation_test.sh modules/home/llm/tests/agent-template_test.sh
       - bash modules/home/llm/tests/agent-skill-contracts_test.sh
       - node --test modules/home/llm/tests/agent-current-notifications.test.mjs modules/home/llm/tests/agent-no-history-tools.test.mjs
       - bash modules/home/llm/tests/agent-validation_test.sh
@@ -381,4 +394,5 @@ tasks:
       - agent-verify-fast
     cmds:
       - task: agent-verify-ownership
+      - task: agent-verify-engine
       - nix flake check --impure

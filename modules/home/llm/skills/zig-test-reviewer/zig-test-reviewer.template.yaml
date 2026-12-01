@@ -1,0 +1,159 @@
+skill: zig-test-reviewer
+mode: dispatchable
+activity: reviewing
+profile: agent
+reviewKey: zig:test
+common: ../../agent-contracts/workflow-common.template.yaml
+criteria:
+  revision:
+    description: Independently confirm the frozen source and test-review scope
+    validation:
+      kind: review
+      method: Independently trace the affected source and named tests or execution scenarios against the accepted contract
+      passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Independently confirm the frozen source and test-review scope'
+  requirements:
+    description: Map every acceptance criterion to observable test evidence
+    validation:
+      kind: review
+      method: Independently trace the affected source and named tests or execution scenarios against the accepted contract
+      passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Map every acceptance criterion to observable test evidence'
+  regressions:
+    description: Verify regression-first failure for the intended reason using genuine RED, pre-fix replay or authorized faults
+    validation:
+      kind: review
+      method: Independently trace the affected source and named tests or execution scenarios against the accepted contract
+      passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Verify regression-first failure for the intended reason using genuine RED, pre-fix replay or authorized faults'
+  assertions:
+    description: Demonstrate a meaningful assertion detecting a plausible broken implementation
+    validation:
+      kind: review
+      method: Independently trace the affected source and named tests or execution scenarios against the accepted contract
+      passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Demonstrate a meaningful assertion detecting a plausible broken implementation'
+  failure-paths:
+    description: Assess relevant success, failure, boundary, concurrency and recovery cases
+    validation:
+      kind: review
+      method: Independently trace the affected source and named tests or execution scenarios against the accepted contract
+      passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Assess relevant success, failure, boundary, concurrency and recovery cases'
+  ownership:
+    description: Assess cleanup and ownership behavior through observable tests
+    validation:
+      kind: review
+      method: Independently trace the affected source and named tests or execution scenarios against the accepted contract
+      passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Assess cleanup and ownership behavior through observable tests'
+  leaks:
+    description: Check clean std.testing.allocator leak detection wherever tests allocate
+    validation:
+      kind: review
+      method: Independently trace the affected source and named tests or execution scenarios against the accepted contract
+      passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Check clean std.testing.allocator leak detection wherever tests allocate'
+  isolation:
+    description: Check deterministic fixtures; block unintended timing, order or environment dependence
+    validation:
+      kind: review
+      method: Independently trace the affected source and named tests or execution scenarios against the accepted contract
+      passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Check deterministic fixtures; block unintended timing, order or environment dependence'
+  integration:
+    description: Require public/packaged-boundary evidence when internal tests or mocks cannot prove user-visible behavior
+    validation:
+      kind: review
+      method: Independently trace the affected source and named tests or execution scenarios against the accepted contract
+      passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Require public/packaged-boundary evidence when internal tests or mocks cannot prove user-visible behavior'
+  focused-tests:
+    description: Independently run focused tests and broaden only when risk or missing evidence warrants it
+    validation:
+      kind: command
+      optional: false
+      command: task test
+  protection:
+    description: Check skipped, weakened or removed tests have justified equivalent or stronger regression protection
+    validation:
+      kind: review
+      method: Independently trace the affected source and named tests or execution scenarios against the accepted contract
+      passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Check skipped, weakened or removed tests have justified equivalent or stronger regression protection'
+finish:
+  state: completed
+  requires: Every assigned review rubric is evaluated with a current source/scenario reference; executable gates run through approved bindings
+  doesNotMean: Coordinator acceptance or another role's checks
+command: agent-work
+id: zig-test-reviewer
+version: 1
+specialty: zig-test-review
+role: reviewer
+inputs:
+  workItem:
+    type: work-item
+    optional: false
+  sourceRevision:
+    type: source-revision
+    optional: false
+  producerCriteria:
+    type: result
+    optional: true
+steps:
+  - id: work
+    kind: agent
+    needs: []
+    inputs: {}
+    action:
+      skill: zig-test-reviewer
+    criteria:
+      - Independently confirm the frozen source and test-review scope
+      - Map every acceptance criterion to observable test evidence
+      - Verify regression-first failure for the intended reason using genuine RED, pre-fix replay or authorized faults
+      - Demonstrate a meaningful assertion detecting a plausible broken implementation
+      - Assess relevant success, failure, boundary, concurrency and recovery cases
+      - Assess cleanup and ownership behavior through observable tests
+      - Check clean std.testing.allocator leak detection wherever tests allocate
+      - Check deterministic fixtures; block unintended timing, order or environment dependence
+      - Require public/packaged-boundary evidence when internal tests or mocks cannot prove user-visible behavior
+      - Check skipped, weakened or removed tests have justified equivalent or stronger regression protection
+    outputs:
+      findings:
+        type: findings
+        requiredOn:
+          - fail
+  - id: focused-tests
+    kind: command
+    needs:
+      - work
+    inputs:
+      sourceRevision:
+        ref: inputs.sourceRevision
+    action:
+      command: task test
+    criteria:
+      - Independently run focused tests and broaden only when risk or missing evidence warrants it
+    outputs:
+      result:
+        type: result
+        requiredOn:
+          - pass
+          - fail
+      findings:
+        type: findings
+        requiredOn:
+          - fail
+completion:
+  requires:
+    - step: work
+      outcome: pass
+    - step: focused-tests
+      outcome: pass
+outputs:
+  findings:
+    type: findings
+    requiredOn:
+      - fail
+    value:
+      - ref: steps.work
+      - ref: steps.focused-tests
+  assessment:
+    type: assessment
+    requiredOn:
+      - pass
+    value:
+      work:
+        ref: steps.work
+      focused-tests:
+        ref: steps.focused-tests

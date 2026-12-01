@@ -95,9 +95,9 @@ Copy and fill in the sections below:
 
 ---
 
-## 4. Phases and Requirements
+## 4. Stories and Requirements
 
-### Phase 1: [Objective - Include Persona Reference]
+### Story 1: [Outcome - Include Persona Reference]
 
 > Example: "Enable DevOps engineers to configure policies without manual YAML editing"
 
@@ -131,7 +131,7 @@ As a [persona], I want [goal/action] so that [benefit/outcome].
 
 [Same structure as above]
 
-### Phase 2: [Next Objective]
+### Story 2: [Next Outcome]
 
 [Same structure with requirements]
 

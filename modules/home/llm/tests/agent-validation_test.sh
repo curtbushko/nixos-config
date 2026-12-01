@@ -2,7 +2,7 @@
 # Real public commands, synthetic roles: validation cannot be self-certified.
 set -euo pipefail
 unset AGENT_ROLE AGENT_CONTEXT_FILE AGENT_PACKAGED AGENT_BIN_DIR AGENT_RUN_ID
-for tool in bash git jq mktemp mkdir mv cp dirname sleep find grep task; do command -v "$tool" >/dev/null || exit 1; done
+for tool in bash git jq mktemp mkdir mv cp dirname sleep find grep task yq; do command -v "$tool" >/dev/null || exit 1; done
 repo="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../../.." && pwd)"
 work="$(mktemp -d "${TMPDIR:-/tmp}/agent-validation.XXXXXX")"
 cleanup() {
@@ -17,10 +17,10 @@ export AGENT_CONTRACT_ROOT="$repo/modules/home/llm/agent-contracts" AGENT_SKILL_
 scripts="$repo/modules/home/scripts"
 cp -R "$repo/modules/home/llm/skills" "$AGENT_SKILL_ROOT"
 # Tiny project-specific fixtures keep tests focused on enforcement, not prose.
-jq '.criteria={requirements:{description:"Required artifact is correct",validation:{kind:"review",method:"Inspect plan.md against the approved brief",passWhen:"No accepted requirement is missing"}},build:{description:"Project builds",validation:{kind:"command",optional:false,command:"task build"}},lint:{description:"Project lint passes",validation:{kind:"command",optional:true,command:"task lint"}}}' "$AGENT_SKILL_ROOT/product-manager/workflow.template.json" >"$work/template"
-mv "$work/template" "$AGENT_SKILL_ROOT/product-manager/workflow.template.json"
-jq '.criteria={requirements:{description:"Artifact meets the brief",validation:{kind:"review",method:"Compare artifact and brief independently",passWhen:"All accepted requirements are present"}}}' "$AGENT_SKILL_ROOT/bash-code-reviewer/workflow.template.json" >"$work/template"
-mv "$work/template" "$AGENT_SKILL_ROOT/bash-code-reviewer/workflow.template.json"
+yq -o=json '.' "$AGENT_SKILL_ROOT/product-manager/product-manager.template.yaml" | jq '.criteria={requirements:{description:"Required artifact is correct",validation:{kind:"review",method:"Inspect plan.md against the approved brief",passWhen:"No accepted requirement is missing"}},build:{description:"Project builds",validation:{kind:"command",optional:false,command:"task build"}},lint:{description:"Project lint passes",validation:{kind:"command",optional:true,command:"task lint"}}}' | yq -P -p=json -o=yaml '.' >"$work/template"
+mv "$work/template" "$AGENT_SKILL_ROOT/product-manager/product-manager.template.yaml"
+yq -o=json '.' "$AGENT_SKILL_ROOT/bash-code-reviewer/bash-code-reviewer.template.yaml" | jq '.criteria={requirements:{description:"Artifact meets the brief",validation:{kind:"review",method:"Compare artifact and brief independently",passWhen:"All accepted requirements are present"}}}' | yq -P -p=json -o=yaml '.' >"$work/template"
+mv "$work/template" "$AGENT_SKILL_ROOT/bash-code-reviewer/bash-code-reviewer.template.yaml"
 subject="$work/repo"
 mkdir -p "$subject"
 git init -q -b main "$subject"

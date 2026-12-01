@@ -6,7 +6,7 @@ description: Use when independently reviewing a frozen Go implementation for cor
 # Go Code Reviewer
 
 Follow the [direct-work contract](../../agent-contracts/WORKER.md) and
-[this skill's workflow template](workflow.template.json). Use `agent-work` for your
+[this skill's workflow template](go-code-reviewer.template.yaml). Use `agent-work` for your
 current state and template checkbox results; do not dispatch agents or mutate coordination.
 
 Read `go-reviewer` and the [direct-work contract](../../agent-contracts/WORKER.md) worker contract for review authority,

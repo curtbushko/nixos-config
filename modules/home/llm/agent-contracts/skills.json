@@ -26,7 +26,7 @@
     "activity": "planning",
     "profile": "technical-design"
   },
-  "delivery-coordinator": {
+  "director": {
     "mode": "dispatchable",
     "activity": "coordinating",
     "profile": "delivery-coordination"
@@ -57,7 +57,7 @@
   },
   "go-team": {
     "mode": "entrypoint",
-    "canonical": "delivery-coordinator"
+    "canonical": "director"
   },
   "go-test-reviewer": {
     "mode": "dispatchable",
@@ -136,7 +136,7 @@
   },
   "node-team": {
     "mode": "entrypoint",
-    "canonical": "delivery-coordinator"
+    "canonical": "director"
   },
   "node-test-reviewer": {
     "mode": "dispatchable",
@@ -167,7 +167,7 @@
   },
   "rex": {
     "mode": "reference",
-    "canonical": "delivery-coordinator"
+    "canonical": "director"
   },
   "rfc": {
     "mode": "dispatchable",
@@ -190,10 +190,10 @@
     "activity": "authoring",
     "profile": "skill-authoring"
   },
-  "to-phases": {
+  "to-stories": {
     "mode": "dispatchable",
     "activity": "planning",
-    "profile": "phase-decomposition"
+    "profile": "story-decomposition"
   },
   "to-prd": {
     "mode": "dispatchable",
@@ -211,10 +211,10 @@
     "profile": "usability-review",
     "reviewKey": "usability"
   },
-  "write-phase": {
+  "write-story": {
     "mode": "dispatchable",
     "activity": "planning",
-    "profile": "phase-capture"
+    "profile": "story-capture"
   },
   "zig": {
     "mode": "reference",
@@ -256,7 +256,7 @@
   },
   "zig-team": {
     "mode": "entrypoint",
-    "canonical": "delivery-coordinator"
+    "canonical": "director"
   },
   "zig-test-reviewer": {
     "mode": "dispatchable",

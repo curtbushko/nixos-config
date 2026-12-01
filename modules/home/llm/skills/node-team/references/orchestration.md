@@ -1,7 +1,7 @@
 # node entry-point routing
 
 Follow [ownership commands](../../../agent-contracts/USAGE.md) and the canonical
-[delivery coordinator](../../delivery-coordinator/SKILL.md). This entry point does
+[Director](../../director/SKILL.md). This entry point does
 not create another coordinator or track skill agents in the dispatcher.
 
 The coordinator dispatches `node-developer` and separate

@@ -81,11 +81,15 @@ agent_skill() {
 		canonical="$(jq -er --arg skill "$1" '.[$skill].canonical' "$AGENT_CONTRACT_ROOT/skills.json")"
 		mode=dispatchable
 	fi
-	[[ "$mode" == dispatchable && "$canonical" != delivery-coordinator ]] || agent_fail 'not a direct skill; no nested coordinator'
+	[[ "$mode" == dispatchable && "$canonical" != director ]] || agent_fail 'not a direct skill; no nested coordinator'
 	printf '%s\n' "$canonical"
 }
+# Normalize authored YAML only; mutable runtime records remain JSON.
+agent_template() {
+	yq -o=json '.' "$1" | jq -cse 'if length==1 and (.[0]|type=="object") then .[0] else error("Expected one YAML template object") end'
+}
 agent_criteria() {
-	jq -ce '.criteria|if type=="object" and length>0 and all(to_entries[];(.key|test("^[a-zA-Z0-9._-]+$")) and (.value|type=="object" and (.description|type=="string" and length>0) and (.validation.kind|IN("command","review","state")) and (if .validation.kind=="command" then (.validation.optional|type=="boolean") and (.validation.command|type=="string" and test("^task [a-z][a-z0-9:_-]*$")) elif .validation.kind=="review" then (.validation.method|type=="string" and length>0) and (.validation.passWhen|type=="string" and length>0) else true end))) then . else error("Skill template needs declared criteria") end' "$AGENT_SKILL_ROOT/$1/workflow.template.json"
+	agent_template "$AGENT_SKILL_ROOT/$1/$1.template.yaml" | jq -ce '.criteria|if type=="object" and length>0 and all(to_entries[];(.key|test("^[a-zA-Z0-9._-]+$")) and (.value|type=="object" and (.description|type=="string" and length>0) and (.validation.kind|IN("command","review","state")) and (if .validation.kind=="command" then (.validation.optional|type=="boolean") and (.validation.command|type=="string" and test("^task [a-z][a-z0-9:_-]*$")) elif .validation.kind=="review" then (.validation.method|type=="string" and length>0) and (.validation.passWhen|type=="string" and length>0) else true end))) then . else error("Skill template needs declared criteria") end'
 }
 agent_new_workflow() {
 	local criteria
@@ -113,11 +117,11 @@ agent_current() {
 		[[ "$(agent_json "$CTXDIR/assignment.json" | jq -Sc . | agent_hash)" == "$(jq -er .assignmentDigest <<<"$CONTEXT")" ]] || agent_fail 'current assignment changed'
 		agent_verify_spec "$(jq -c .specification "$CTXDIR/assignment.json")"
 	fi
-	jq -e --arg run "$RUN" --arg skill "$SKILL" --arg record "$(jq -r '.recordRef//.assignmentRef' <<<"$CONTEXT")" --argjson criteria "$(agent_role_criteria "$SKILL" "$CTXDIR")" --slurpfile common "$AGENT_CONTRACT_ROOT/workflow-common.template.json" '
+	jq -e --arg run "$RUN" --arg skill "$SKILL" --arg record "$(jq -r '.recordRef//.assignmentRef' <<<"$CONTEXT")" --argjson criteria "$(agent_role_criteria "$SKILL" "$CTXDIR")" --argjson common "$(agent_template "$AGENT_CONTRACT_ROOT/workflow-common.template.yaml")" '
 		.workflow.runID==$run and .workflow.skill==$skill and .workflow.recordRef==$record
 		and ((.workflow.criteria|keys)==($criteria|keys))
 		and all(.workflow.criteria[];.==null or type=="boolean" or .=="not-applicable")
-		and (.workflow.state as $state|$common[0].states|index($state)!=null)
+		and (.workflow.state as $state|$common.states|index($state)!=null)
 		and (.sequence|type=="number" and floor==. and .>=0)
 		and (.operation==null or (.operation|type=="object"))' <<<"$value" >/dev/null || agent_fail 'invalid current workflow identity/checklist'
 	agent_refresh_validation "$value" "$(agent_role_criteria "$SKILL" "$CTXDIR")"
@@ -125,7 +129,7 @@ agent_current() {
 agent_store() {
 	local value="$1" criteria
 	criteria="$(agent_role_criteria "$SKILL" "$CTXDIR")"
-	jq -e --arg run "$RUN" --arg skill "$SKILL" --argjson criteria "$criteria" --slurpfile common "$AGENT_CONTRACT_ROOT/workflow-common.template.json" '.workflow.runID==$run and .workflow.skill==$skill and ((.workflow.criteria|keys)==($criteria|keys)) and all(.workflow.criteria[];.==null or type=="boolean" or .=="not-applicable") and (.workflow.state as $state|$common[0].states|index($state)!=null)' <<<"$value" >/dev/null || agent_fail 'invalid current workflow/checklist'
+	jq -e --arg run "$RUN" --arg skill "$SKILL" --argjson criteria "$criteria" --argjson common "$(agent_template "$AGENT_CONTRACT_ROOT/workflow-common.template.yaml")" '.workflow.runID==$run and .workflow.skill==$skill and ((.workflow.criteria|keys)==($criteria|keys)) and all(.workflow.criteria[];.==null or type=="boolean" or .=="not-applicable") and (.workflow.state as $state|$common.states|index($state)!=null)' <<<"$value" >/dev/null || agent_fail 'invalid current workflow/checklist'
 	jq -c '.sequence+=1' <<<"$value" | agent_atomic "$STATE"
 	agent_notify "$(jq -r .parentDir <<<"$CONTEXT")"
 }
@@ -314,8 +318,8 @@ agent_dispatch_current() {
 				[[ ! -f "$CTXDIR/runtime.json" ]] || agent_fail 'coordinator already launched; never relaunch on uncertainty'
 			fi
 		fi
-		jq -cn --arg root "$ROOT" --arg repo "$REPO" --arg run "$run" --arg assignment "${OPT["assignment-file"]}" --arg assignmentDigest "$(agent_hash <"${OPT["assignment-file"]}")" --arg parent "$ROOT" --arg criteriaDigest "$(agent_criteria delivery-coordinator | jq -Sc . | agent_hash)" '{root:$root,repo:$repo,runID:$run,role:"coordinator",skill:"delivery-coordinator",assignmentRef:$assignment,assignmentDigest:$assignmentDigest,parentDir:$parent,runtimeDir:$parent,criteriaDigest:$criteriaDigest,retention:"current"}' | agent_atomic "$CTXDIR/context.json"
-		agent_new_workflow delivery-coordinator "$run" "${OPT["assignment-file"]}" | agent_atomic "$STATE"
+		jq -cn --arg root "$ROOT" --arg repo "$REPO" --arg run "$run" --arg assignment "${OPT["assignment-file"]}" --arg assignmentDigest "$(agent_hash <"${OPT["assignment-file"]}")" --arg parent "$ROOT" --arg criteriaDigest "$(agent_criteria director | jq -Sc . | agent_hash)" '{root:$root,repo:$repo,runID:$run,role:"coordinator",skill:"director",assignmentRef:$assignment,assignmentDigest:$assignmentDigest,parentDir:$parent,runtimeDir:$parent,criteriaDigest:$criteriaDigest,retention:"current"}' | agent_atomic "$CTXDIR/context.json"
+		agent_new_workflow director "$run" "${OPT["assignment-file"]}" | agent_atomic "$STATE"
 		agent_fifo "$ROOT"
 		agent_fifo "$CTXDIR"
 		if [[ "$OP" == coordinator.start ]]; then agent_launch "$CTXDIR" "${OPT[runner]:-}" "${OPT[model]:-}" "$allow_failed_start"; fi
@@ -766,7 +770,7 @@ agent_coord_current() {
 	esac
 }
 agent_main() {
-	for tool in jq git dirname realpath sha256sum uuidgen tr date mkdir mv mktemp mkfifo dd ps rmdir touch; do command -v "$tool" >/dev/null || {
+	for tool in jq yq git dirname realpath sha256sum uuidgen tr date mkdir mv mktemp mkfifo dd ps rmdir touch; do command -v "$tool" >/dev/null || {
 		printf 'Missing tool: %s\n' "$tool" >&2
 		return 1
 	}; done

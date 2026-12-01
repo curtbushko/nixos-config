@@ -6,7 +6,7 @@ description: Use when independently reviewing a zig-team task for specification 
 # Zig Code Reviewer
 
 Follow the [direct-work contract](../../agent-contracts/WORKER.md) and
-[this skill's workflow template](workflow.template.json). Use `agent-work` for your
+[this skill's workflow template](zig-code-reviewer.template.yaml). Use `agent-work` for your
 current state and template checkbox results; do not dispatch agents or mutate coordination.
 
 Read and follow [direct-work contract](../../agent-contracts/WORKER.md), `zig-reviewer`, `zig`, and `zig-code-review` before reviewing. This

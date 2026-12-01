@@ -1,0 +1,244 @@
+skill: zig-builder
+mode: alias
+canonical: zig-developer
+id: zig-builder
+version: 2
+profile: agent
+specialty: zig-development
+role: builder
+inputs:
+  workItem:
+    type: work-item
+    optional: false
+  sourceRevision:
+    type: source-revision
+    optional: false
+  feedback:
+    type: list
+    optional: true
+  previousCandidate:
+    type: source-revision
+    optional: true
+steps:
+  - id: work
+    kind: agent
+    needs: []
+    inputs: {}
+    action:
+      skill: zig-developer
+    criteria:
+      - Submit a clean committed candidate; implementation acceptance belongs to independent reviewers
+    outputs:
+      revision:
+        type: source-revision
+        requiredOn:
+          - pass
+      findings:
+        type: findings
+        requiredOn:
+          - fail
+  - id: formatting
+    kind: command
+    needs:
+      - work
+    inputs:
+      sourceRevision:
+        ref: steps.work.outputs.revision
+    action:
+      command: task fmt-check
+    criteria:
+      - Verify required Zig formatting checks report no diffs through the approved command surface
+    outputs:
+      result:
+        type: result
+        requiredOn:
+          - pass
+          - fail
+      findings:
+        type: findings
+        requiredOn:
+          - fail
+  - id: lint
+    kind: command
+    needs:
+      - work
+    inputs:
+      sourceRevision:
+        ref: steps.work.outputs.revision
+    action:
+      command: task lint
+    criteria:
+      - Run project-provided required lint without bypassing wrappers or architecture
+    outputs:
+      result:
+        type: result
+        requiredOn:
+          - pass
+          - fail
+      findings:
+        type: findings
+        requiredOn:
+          - fail
+  - id: unit-tests
+    kind: command
+    needs:
+      - work
+    inputs:
+      sourceRevision:
+        ref: steps.work.outputs.revision
+    action:
+      command: task test
+    criteria:
+      - Run required Zig unit tests through the approved command surface
+    outputs:
+      result:
+        type: result
+        requiredOn:
+          - pass
+          - fail
+      findings:
+        type: findings
+        requiredOn:
+          - fail
+  - id: build
+    kind: command
+    needs:
+      - work
+    inputs:
+      sourceRevision:
+        ref: steps.work.outputs.revision
+    action:
+      command: task build
+    criteria:
+      - Satisfy required build gates without modifying build boundaries to bypass constraints
+    outputs:
+      result:
+        type: result
+        requiredOn:
+          - pass
+          - fail
+      findings:
+        type: findings
+        requiredOn:
+          - fail
+  - id: integration
+    kind: command
+    needs:
+      - work
+    inputs:
+      sourceRevision:
+        ref: steps.work.outputs.revision
+    action:
+      command: task test:integration
+    criteria:
+      - Run assigned packaged-runtime, platform and full-system checks on the combined revision at their specified boundary
+    outputs:
+      result:
+        type: result
+        requiredOn:
+          - pass
+          - fail
+      findings:
+        type: findings
+        requiredOn:
+          - fail
+completion:
+  requires:
+    - step: work
+      outcome: pass
+    - step: formatting
+      outcome: pass
+    - step: lint
+      outcome: pass
+    - step: unit-tests
+      outcome: pass
+    - step: build
+      outcome: pass
+    - step: integration
+      outcome: pass
+outputs:
+  findings:
+    type: findings
+    requiredOn:
+      - fail
+    value:
+      - ref: steps.work
+      - ref: steps.formatting
+      - ref: steps.lint
+      - ref: steps.unit-tests
+      - ref: steps.build
+      - ref: steps.integration
+  revision:
+    type: source-revision
+    requiredOn:
+      - pass
+    value:
+      ref: steps.work.outputs.revision
+  criteria:
+    type: result
+    requiredOn:
+      - pass
+    value:
+      assignment:
+        description: Inspect assigned source, criteria, ownership, review plan, budget and commit policy
+        validation:
+          kind: review
+          method: Compare the delivered source or requested artifact with the accepted brief and the referenced skill requirement
+          passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Inspect assigned source, criteria, ownership, review plan, budget and commit policy'
+      requirements:
+        description: Implement accepted behavior within the approved module design, reusing existing behavior
+        validation:
+          kind: review
+          method: Compare the delivered source or requested artifact with the accepted brief and the referenced skill requirement
+          passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Implement accepted behavior within the approved module design, reusing existing behavior'
+      regressions:
+        description: Independently verify meaningful regression detection and current GREEN behavior
+        validation:
+          kind: review
+          method: Assess authentic failure evidence, pre-fix replay or safe targeted faults against observable assertions, then verify the current candidate passes
+          passWhen: Relevant assertions detect the intended defect and current required behavior passes. Historical execution order is not a reviewer gate; producer claims alone do not prove test effectiveness.
+      allocators:
+        description: Preserve explicit allocator ownership and valid zero/init states
+        validation:
+          kind: review
+          method: Compare the delivered source or requested artifact with the accepted brief and the referenced skill requirement
+          passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Preserve explicit allocator ownership and valid zero/init states'
+      errors:
+        description: Preserve error-union handling and propagation
+        validation:
+          kind: review
+          method: Compare the delivered source or requested artifact with the accepted brief and the referenced skill requirement
+          passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Preserve error-union handling and propagation'
+      cleanup:
+        description: Verify defer/errdefer cleanup and resource lifetimes
+        validation:
+          kind: review
+          method: Compare the delivered source or requested artifact with the accepted brief and the referenced skill requirement
+          passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Verify defer/errdefer cleanup and resource lifetimes'
+      resources:
+        description: Request heavy-check capacity and honor granted job, CPU and memory limits; no global cleanup or persistent profiles
+        validation:
+          kind: review
+          method: Compare the delivered source or requested artifact with the accepted brief and the referenced skill requirement
+          passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Request heavy-check capacity and honor granted job, CPU and memory limits; no global cleanup or persistent profiles'
+      candidate:
+        description: Freeze a new candidate for independent code/test and triggered specialist reviews; never reuse stale passes
+        validation:
+          kind: review
+          method: Compare the delivered source or requested artifact with the accepted brief and the referenced skill requirement
+          passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Freeze a new candidate for independent code/test and triggered specialist reviews; never reuse stale passes'
+      scope:
+        description: Preserve assigned ownership, existing work and approval boundaries
+        validation:
+          kind: review
+          method: Compare the delivered source or requested artifact with the accepted brief and the referenced skill requirement
+          passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Preserve assigned ownership, existing work and approval boundaries'
+      leaks:
+        description: Verify clean std.testing.allocator leak detection wherever tests allocate
+        validation:
+          kind: review
+          method: Compare the delivered source or requested artifact with the accepted brief and the referenced skill requirement
+          passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Verify clean std.testing.allocator leak detection wherever tests allocate'
+requiredReviews:
+  - zig:code
+  - zig:test
