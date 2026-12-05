@@ -2,7 +2,6 @@ skill: prd
 mode: dispatchable
 activity: planning
 profile: agent
-common: ../../agent-contracts/workflow-common.template.yaml
 criteria:
   problem:
     description: State the problem, affected users, current behavior and why it matters before proposing solutions
@@ -70,11 +69,6 @@ criteria:
       kind: review
       method: Compare the delivered requirements document with supplied evidence, accepted scope and requirement IDs
       passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Provide sufficient background and clear prose for unfamiliar readers'
-finish:
-  state: completed
-  requires: Required local executable checks pass on committed clean source; judgment criteria remain pending for independent reviewers
-  doesNotMean: Coordinator acceptance or another role's checks
-command: agent-work
 id: prd
 version: 1
 specialty: requirements-document

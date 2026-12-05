@@ -2,7 +2,6 @@ skill: skill-creation
 mode: dispatchable
 activity: authoring
 profile: agent
-common: ../../agent-contracts/workflow-common.template.yaml
 criteria:
   role:
     description: Identify role, inputs, owned decisions, procedure and output; separate accountability from language references
@@ -64,11 +63,6 @@ criteria:
       kind: review
       method: Inspect the delivered skill and actual evaluation limits against the authoring contract
       passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Distinguish canonical-source edits from deployed or already loaded agent behavior'
-finish:
-  state: completed
-  requires: Required local executable checks pass on committed clean source; judgment criteria remain pending for independent reviewers
-  doesNotMean: Coordinator acceptance or another role's checks
-command: agent-work
 id: skill-creation
 version: 1
 specialty: skill-authoring

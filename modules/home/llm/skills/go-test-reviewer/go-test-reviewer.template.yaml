@@ -3,7 +3,6 @@ mode: dispatchable
 activity: reviewing
 profile: agent
 reviewKey: go:test
-common: ../../agent-contracts/workflow-common.template.yaml
 criteria:
   revision:
     description: Independently confirm the frozen build identity
@@ -53,11 +52,6 @@ criteria:
       kind: command
       optional: false
       command: task test
-finish:
-  state: completed
-  requires: Every assigned review rubric is evaluated with a current source/scenario reference; executable gates run through approved bindings
-  doesNotMean: Coordinator acceptance or another role's checks
-command: agent-work
 id: go-test-reviewer
 version: 1
 specialty: go-test-review

@@ -141,9 +141,13 @@ esac
 func TestCLIStoryThroughRealLocalActorProcesses(t *testing.T) {
 	e, r, repo, binary, runner := cliFixture(t, 1)
 	command := exec.Command(binary, "--store", e.Root, "runtime", "start", r.RunID, "--runner", runner)
-	if output, err := command.CombinedOutput(); err != nil {
-		t.Fatalf("CLI delivery: %v %s", err, output)
+	var diagnostics bytes.Buffer
+	command.Stderr = &diagnostics
+	output, err := command.Output()
+	if err != nil {
+		t.Fatalf("CLI delivery: %v %s", err, diagnostics.String())
 	}
+	assertProgressJSON(t, output, diagnostics.Bytes())
 	final, err := e.Run(r.RunID)
 	if err != nil {
 		t.Fatal(err)

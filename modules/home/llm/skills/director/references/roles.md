@@ -36,5 +36,5 @@ because implementation was approved.
 
 The engine stores current run/step/execution records, source bindings and concise
 results, not transcript/activity journals. Requested code and design artifacts are
-work products. Older legacy protocols remain compatibility-only; see
+work products. `workflow` is the sole supported orchestration path; see
 [the engine guide](../../../agent-contracts/ENGINE.md).

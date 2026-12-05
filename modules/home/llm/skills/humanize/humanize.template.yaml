@@ -2,7 +2,6 @@ skill: humanize
 mode: dispatchable
 activity: editing
 profile: agent
-common: ../../agent-contracts/workflow-common.template.yaml
 criteria:
   meaning:
     description: Preserve intended meaning and factual claims without inventing sources or quotations
@@ -40,11 +39,6 @@ criteria:
       kind: review
       method: Compare the edited artifact with the supplied original and inspect the final prose for the named writing defect
       passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Perform the required second audit and final rewrite for remaining AI-writing patterns'
-finish:
-  state: completed
-  requires: Required local executable checks pass on committed clean source; judgment criteria remain pending for independent reviewers
-  doesNotMean: Coordinator acceptance or another role's checks
-command: agent-work
 id: humanize
 version: 1
 specialty: text-editing

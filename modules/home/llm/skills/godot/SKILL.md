@@ -12,8 +12,8 @@ examples below are implementation guidance, not directory-specific validation
 substitutes. Code-coverage percentages are not completion criteria.
 
 Follow the [direct-work contract](../../agent-contracts/WORKER.md) and
-[this skill's workflow template](godot.template.yaml). Use `agent-work` for your
-current state and template checkbox results; do not dispatch agents or mutate coordination.
+[this skill's workflow template](godot.template.yaml). When assigned by the engine, use `workflow assignment` and `workflow submit FILE`;
+do not dispatch agents or mutate managed state.
 
 You are an expert Godot game developer who follows Test-Driven Development (TDD) principles and game programming best practices.
 

@@ -2,7 +2,6 @@ skill: to-prd
 mode: dispatchable
 activity: planning
 profile: agent
-common: ../../agent-contracts/workflow-common.template.yaml
 criteria:
   context:
     description: Use supplied conversation and inspect actual repository context without repeating settled discovery
@@ -64,11 +63,6 @@ criteria:
       kind: review
       method: Compare the delivered PRD with supplied conversation, corrections and approved scope
       passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Save a coherent PRD proposal in assigned scope; do not infer implementation or coordination authority'
-finish:
-  state: completed
-  requires: Required local executable checks pass on committed clean source; judgment criteria remain pending for independent reviewers
-  doesNotMean: Coordinator acceptance or another role's checks
-command: agent-work
 id: to-prd
 version: 1
 specialty: requirements-synthesis

@@ -18,6 +18,9 @@ func TestCLIRejectionBlocksThenExplicitResumeKeepsPassedBuild(t *testing.T) {
 	if !errors.As(err, &exited) || exited.ExitCode() != 2 {
 		t.Fatalf("rejected delivery did not report exit 2: %v %s", err, output)
 	}
+	if !strings.Contains(string(output), "Story APP-10 blocked (") {
+		t.Fatalf("missing blocked Story report: %s", output)
+	}
 	if _, err := os.Stat(filepath.Join(repo, "candidate-APP-11.txt")); err != nil {
 		t.Fatal("rejected candidate was not preserved in the shared Story checkout")
 	}
@@ -42,8 +45,15 @@ func TestCLIRejectionBlocksThenExplicitResumeKeepsPassedBuild(t *testing.T) {
 	}
 	command = exec.Command(binary, "--store", e.Root, "runtime", "resume", old.ExecutionID, "--run", target, "--restart-at", "review", "--runner", runner)
 	command.Env = append(os.Environ(), "WORKFLOW_TEST_REJECT_REVIEW=0")
-	if output, err := command.CombinedOutput(); err != nil {
+	output, err = command.CombinedOutput()
+	if err != nil {
 		t.Fatalf("CLI resumption: %v %s", err, output)
+	}
+	if !strings.Contains(string(output), "Story APP-10 completed (pass)") || !strings.Contains(string(output), "reviewer APP-11") {
+		t.Fatalf("missing resumed Story progress/result: %s", output)
+	}
+	if strings.Contains(string(output), "builder APP-11") {
+		t.Fatalf("replayed old builder status on resume: %s", output)
 	}
 	final, err := e.Run(root.RunID)
 	if err != nil || final.Outcome != "pass" {

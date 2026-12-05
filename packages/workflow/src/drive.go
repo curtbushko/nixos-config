@@ -4,7 +4,6 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"path/filepath"
 	"sort"
 	"strings"
 )
@@ -444,8 +443,20 @@ func (e *Engine) children(ctx context.Context, runID string, g Child, owner Exec
 				}
 				target = asValues(normalized["target"])
 				input["integrationTarget"] = target
-				keys, lockErr := reserve(d, r, Step{Resources: []Resource{{Resource: target, Access: "exclusive"}}}, owner.ExecutionID)
-				if lockErr != nil && !errors.Is(lockErr, ErrResourceBusy) {
+				var binding Target
+				if err := convert(target, &binding); err != nil {
+					return err
+				}
+				resources, err := targetResources(ctx, binding)
+				if err != nil {
+					return err
+				}
+				keys, lockErr := reserve(d, r, Step{Resources: resources}, owner.ExecutionID)
+				if errors.Is(lockErr, ErrResourceBusy) {
+					d.Runs[runID] = r
+					return nil
+				}
+				if lockErr != nil {
 					return lockErr
 				}
 				if lockErr == nil {
@@ -772,11 +783,11 @@ func (e *Engine) performLeaf(ctx context.Context, r Run, s Step, owner Execution
 				repository = binding.Repository
 			}
 			if repository != "" {
-				canonical, err := filepath.EvalSymlinks(repository)
+				resource, err := checkoutResource(ctx, repository)
 				if err != nil {
 					return err
 				}
-				s.Resources = append(s.Resources, Resource{Resource: "story-checkout:" + canonical, Access: "exclusive"})
+				s.Resources = append(s.Resources, resource)
 			}
 		}
 		resources, err = reserve(d, live, s, x.ExecutionID)
@@ -995,7 +1006,15 @@ func (e *Engine) finish(ctx context.Context, runID string, outcome Outcome, owne
 		if outcome == "pass" && t.IssueType == "Story" && r.Inputs["integrationTarget"] != nil && outputs["revision"] != nil {
 			// The store lock fences new reservations; reject an already active
 			// writer before observing Git and committing the Done transition.
-			keys, err := reserve(d, r, Step{Resources: []Resource{{Resource: Ref("inputs.integrationTarget"), Access: "exclusive"}}}, owner.ExecutionID)
+			var target Target
+			if err := convert(r.Inputs["integrationTarget"], &target); err != nil {
+				return err
+			}
+			resources, err := targetResources(ctx, target)
+			if err != nil {
+				return err
+			}
+			keys, err := reserve(d, r, Step{Resources: resources}, owner.ExecutionID)
 			if err != nil {
 				return err
 			}

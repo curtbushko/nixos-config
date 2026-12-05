@@ -2,7 +2,6 @@ skill: to-stories
 mode: dispatchable
 activity: planning
 profile: agent
-common: ../../agent-contracts/workflow-common.template.yaml
 criteria:
   approval:
     description: Read approved Epic requirements/design, stable IDs, constraints, public contracts and actual approval sources
@@ -59,18 +58,13 @@ criteria:
       method: Compare deferrals and open decisions with actual approval sources
       passWhen: Deferrals and unresolved scope are explicit and no proposal is represented as approved
   output:
-    description: Save the readable Story proposal in the assigned output location without coordination mutations or mirrored progress
+    description: Write one draft YAML work-item file per Story under .workflow/stories/; a Markdown index is optional
     validation:
       kind: review
-      method: Inspect the requested artifact and assignment boundaries
-      passWhen: The Story plan exists at the assigned location and preserves existing artifacts and coordination ownership
-finish:
-  state: completed
-  requires: Required local executable checks pass on committed clean source; judgment criteria remain pending for independent reviewers
-  doesNotMean: Coordinator acceptance or another role's checks
-command: agent-work
+      method: Parse each separate Story file against work-item fields and approved Epic context; inspect paths, unique keys, criteria, links and reporting
+      passWhen: Every proposed Story has its own valid YAML object and reported path; Markdown-only output is incomplete; no draft is imported, dispatched or implicitly approved
 id: to-stories
-version: 1
+version: 2
 specialty: story-decomposition
 role: advisor
 inputs:
@@ -97,8 +91,13 @@ steps:
       - Describe self-contained implementation Sub-tasks with concrete acceptance and verification
       - Keep RED/GREEN/refactor within each eventual Sub-task rather than independently completable test work
       - Identify deferred scope, rationale and consequential unresolved choices without inventing approval
-      - Save the readable Story proposal in the assigned output location without coordination mutations or mirrored progress
+      - Write one plain YAML Story object per .workflow/stories/<KEY>.yaml using work-item.template.yaml fields and an approved Epic parent
+      - Parse and check every Story file; preserve existing paths and keys; an optional index is not an authoritative record
+      - Return every created path in outputs.storyFiles with a concise outputs.result; do not import, dispatch or approve drafts
     outputs:
+      storyFiles:
+        type: list
+        requiredOn: [pass]
       result:
         type: result
         requiredOn:
@@ -120,3 +119,8 @@ outputs:
       - pass
     value:
       ref: steps.work.outputs.result
+  storyFiles:
+    type: list
+    requiredOn: [pass]
+    value:
+      ref: steps.work.outputs.storyFiles

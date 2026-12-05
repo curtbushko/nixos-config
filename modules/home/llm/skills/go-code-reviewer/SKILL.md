@@ -6,8 +6,8 @@ description: Use when independently reviewing a frozen Go implementation for cor
 # Go Code Reviewer
 
 Follow the [direct-work contract](../../agent-contracts/WORKER.md) and
-[this skill's workflow template](go-code-reviewer.template.yaml). Use `agent-work` for your
-current state and template checkbox results; do not dispatch agents or mutate coordination.
+[this skill's workflow template](go-code-reviewer.template.yaml). When assigned by the engine, use `workflow assignment` and `workflow submit FILE`;
+do not dispatch agents or mutate managed state.
 
 Read `go-reviewer` and the [direct-work contract](../../agent-contracts/WORKER.md) worker contract for review authority,
 then `golang` for language standards. Consult [code patterns](references/code-patterns.md) and
@@ -39,10 +39,9 @@ Test-review approval is a separate gate; do not treat it as code approval.
 Return typed review evidence for assigned scope `go:code`, using `go-reviewer`:
 criterion evidence; stable findings with file:line, impact and required outcome;
 actual validation; nonblocking suggestions; limitations; verdict.
-Use `agent-work criteria`: execute command validations with `run-check`; assess review
-rubrics with `check --result pass|fail|unverified --note TEXT`, then `finish`.
-Include a concise source/scenario reference and observed result; do not construct JSON.
-Retain only current template checkbox results and the current blocking reason. Do not save activity logs, transcripts, past reports or action histories.
+Submit the assigned outputs and pass/fail/unverified outcome with `workflow submit FILE`.
+Include concise source/scenario evidence and observed results. The engine owns declared
+command steps and aggregate gates; focused non-mutating verification remains permitted. Do not save activity logs, transcripts, past reports or action histories.
 
 A missing requirement blocks approval, but does not make a known safety defect
 irrelevant. Record both. Personal preference alone is not a blocker.
@@ -51,4 +50,4 @@ A supported external API is not dead code solely for lacking internal callers:
 require accepted purpose, consumer scenario and behavior tests. Distinguish unused
 internals, intentional extension points and speculative overbuilding; never invent
 callers to satisfy a heuristic.
-No source fixes, record mutations or coordinator-owned completion.
+No source fixes, managed-record mutations or Sub-task acceptance.

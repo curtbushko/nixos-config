@@ -2,7 +2,6 @@ skill: godot-csharp
 mode: dispatchable
 activity: coding
 profile: agent
-common: ../../agent-contracts/workflow-common.template.yaml
 criteria:
   requirements:
     description: Implement assigned behavior within owned scope and established Godot C# conventions
@@ -94,11 +93,6 @@ criteria:
       kind: review
       method: Compare the delivered source or requested artifact with the accepted brief and the referenced skill requirement
       passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Check applicable SOLID principles without mandatory speculative scaffolding'
-finish:
-  state: completed
-  requires: Required local executable checks pass on committed clean source; judgment criteria remain pending for independent reviewers
-  doesNotMean: Coordinator acceptance or another role's checks
-command: agent-work
 id: godot-csharp
 version: 2
 specialty: godot-csharp-development

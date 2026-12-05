@@ -19,13 +19,14 @@ surface. Examples are not mandatory scaffolding.
 4. Before each candidate, satisfy required build/lint/test and assigned integration
    gates. Use the exact root Task commands declared in the template; the Taskfile
    owns npm/Nix/framework commands and directory selection.
-5. Perform actual regression-first checks; retain current checkbox outcomes, not command output or activity history. Missing required
+5. Perform actual regression-first checks; report concise evidence, not command output or activity history. Missing required
    checks mean blocked, not passing. Freeze the candidate for separate Node code/test
    reviewers and triggered specialists.
 
-Execute declared command validations through `agent-work run-check`, then `finish`
-to submit clean committed source; judgment criteria await independent review.
-Retain only current state and checkbox results; do not save command logs, transcripts
+Read `workflow assignment`; submit clean committed source with `workflow submit FILE`.
+The engine owns declared command steps; focused development checks remain required.
+Judgment criteria await independent review. Report assigned outputs and concise evidence;
+do not save command logs, transcripts
 or historical reports. Code and requested work products remain in the repository.
 Fixes address stable finding IDs and require current reviews.
 

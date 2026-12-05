@@ -321,7 +321,7 @@ func (e *Engine) Runtime(ctx context.Context, runID, node string) (Execution, er
 		if !ok || d.Templates[r.Template.String()].Template.Profile != "runtime" {
 			return fmt.Errorf("runtime template required")
 		}
-		x = Execution{ExecutionID: newID("exec-"), RunID: runID, Actor: "runtime", Kind: "agent", Node: node, State: "in-progress", ProcessState: "running", Token: newID("cap-")}
+		x = Execution{ExecutionID: newID("exec-"), RunID: runID, Actor: "runtime", Kind: "agent", Node: node, State: "in-progress", ProcessState: "running", Token: newID("cap-"), PID: os.Getpid()}
 		d.Executions[x.ExecutionID] = x
 		return nil
 	})

@@ -12,12 +12,13 @@ import (
 )
 
 type managedRequest struct {
-	Store       string `json:"store"`
-	RunID       string `json:"runID"`
-	ExecutionID string `json:"executionID"`
-	Token       string `json:"token"`
-	Model       string `json:"model,omitempty"`
-	Runner      string `json:"runner,omitempty"`
+	Store       string       `json:"store"`
+	RunID       string       `json:"runID"`
+	ExecutionID string       `json:"executionID"`
+	Token       string       `json:"token"`
+	Model       string       `json:"model,omitempty"`
+	Runner      string       `json:"runner,omitempty"`
+	Rex         *RexLocation `json:"rex,omitempty"`
 }
 
 func nodeName() string {
@@ -37,7 +38,10 @@ func (l *LocalExecutor) launch(ctx context.Context, e *Engine, runID string, x E
 	if !director && x.Node != l.Node {
 		return fmt.Errorf("workers must stay on Director node")
 	}
-	req := managedRequest{e.Root, runID, x.ExecutionID, x.Token, l.Model, l.AgentRunner}
+	if l.Rex != nil {
+		return l.launchRex(ctx, e, runID, x, director)
+	}
+	req := managedRequest{Store: e.Root, RunID: runID, ExecutionID: x.ExecutionID, Token: x.Token, Model: l.Model, Runner: l.AgentRunner}
 	b, err := json.Marshal(req)
 	if err != nil {
 		return err
@@ -65,7 +69,10 @@ func (l *LocalExecutor) launch(ctx context.Context, e *Engine, runID string, x E
 	}
 	cmd.Stdin = bytes.NewReader(b)
 	code, runErr := runProcess(ctx, cmd)
-	if cmd.Process == nil && runErr != nil {
+	return managedExit(ctx, e, x, code, runErr, cmd.Process != nil)
+}
+func managedExit(ctx context.Context, e *Engine, x Execution, code int, runErr error, started bool) error {
+	if !started && runErr != nil {
 		if err := e.endManaged(context.WithoutCancel(ctx), x.ExecutionID, x.Token, runErr); err != nil {
 			return err
 		}
@@ -83,7 +90,7 @@ func (l *LocalExecutor) launch(ctx context.Context, e *Engine, runID string, x E
 	}
 	return fmt.Errorf("%w: missing execution completion publication", ErrUncertain)
 }
-func (e *Engine) beginManaged(ctx context.Context, id, token, node, actor, runID string) error {
+func (e *Engine) beginManaged(ctx context.Context, id, token, node, actor, runID string, placement *RexLocation) error {
 	return e.tx(ctx, func(d *database) error {
 		x, err := authorize(d, id, token)
 		if err != nil {
@@ -91,6 +98,9 @@ func (e *Engine) beginManaged(ctx context.Context, id, token, node, actor, runID
 		}
 		if x.Actor != actor || x.Node != node || x.RunID != runID || x.ProcessState != "starting" {
 			return fmt.Errorf("wrong actor/node or execution already started")
+		}
+		if (x.Rex == nil) != (placement == nil) || (x.Rex != nil && *x.Rex != *placement) {
+			return fmt.Errorf("managed Rex placement differs from execution binding")
 		}
 		x.ProcessState = "running"
 		x.PID = os.Getpid()
@@ -120,7 +130,7 @@ func (e *Engine) endManaged(ctx context.Context, id, token string, runErr error)
 			return fmt.Errorf("invalid execution capability")
 		}
 		r := d.Runs[x.RunID]
-		uncertain := x.ProcessState == "unknown"
+		uncertain := x.ProcessState == "unknown" || errors.Is(runErr, ErrUncertain)
 		for _, child := range d.Executions {
 			if child.ExecutionID != id && executionDescends(d, child.ExecutionID, id) && child.ProcessState != "exited" {
 				uncertain = true

@@ -6,8 +6,8 @@ description: Use when the user wants to stress-test a plan or design through rel
 # Grill Me - Relentless Design Interview
 
 Follow the [direct-work contract](../../agent-contracts/WORKER.md) and
-[this skill's workflow template](grill-me.template.yaml). Use `agent-work` for your
-current state and template checkbox results; do not dispatch agents or mutate coordination.
+[this skill's workflow template](grill-me.template.yaml). When assigned by the engine, use `workflow assignment` and `workflow submit FILE`;
+do not dispatch agents or mutate managed state.
 
 ## Core Principle
 

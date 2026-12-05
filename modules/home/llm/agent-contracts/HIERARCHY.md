@@ -37,6 +37,12 @@ Sub-tasks integrate into the Story working source. Final Story checks and accept
 assess the combined result. Explicit template transitions, not process exit, control
 issue status. Execution state and pass/fail/unverified outcomes remain separate.
 
-PRDs/RFCs are supporting artifacts, not hierarchy/progress levels. Legacy `task`
-command names and runtime fields remain compatibility names, not additional Jira
-issue types. Existing live records are not migrated. See [ENGINE.md](ENGINE.md).
+`to-stories` and `write-story` author separate draft Story YAML files under
+`.workflow/stories/<KEY>.yaml`, following the [Story-file contract](STORY-FILES.md).
+An optional Markdown index is navigation, not an authoritative Story record. Draft
+files are not imported engine records or executable workflow templates; publication
+requires separate approval/authorization.
+
+PRDs/RFCs are supporting artifacts, not hierarchy/progress levels. `workflow` is
+the sole supported orchestration path. Retired runtime records are not Jira issues
+or engine stores and are not migrated automatically. See [ENGINE.md](ENGINE.md).

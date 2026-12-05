@@ -4,6 +4,7 @@ for tool in jq yq dirname find sort grep uniq basename; do command -v "$tool" >/
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 yaml_json() { yq -o=json '.' "$1"; }
 bash "$root/tests/agent-template_test.sh"
+bash "$root/tests/workflow_only_test.sh"
 # Every authored template must have a distinctive basename.
 [[ -z "$(find "$root/skills" "$root/agent-contracts" -name '*.template.yaml' -exec basename {} \; | sort | uniq -d)" ]]
 # Removed skills must not remain discoverable or be shipped as retired stubs.
@@ -26,7 +27,7 @@ while IFS= read -r skill; do
 	  .skill==$skill and .mode==$catalog[0][$skill].mode and
 	  (if .mode=="dispatchable" then
 	    (.criteria|type=="object" and length>0 and all(to_entries[];(.key|test("^[a-zA-Z0-9._-]+$")) and (.value|type=="object" and (.description|type=="string" and length>0) and (.validation.kind|IN("command","review","state")) and (if .validation.kind=="command" then (.validation.optional|type=="boolean") and (.validation.command|type=="string" and test("^task [a-z][a-z0-9:_-]*$")) elif .validation.kind=="review" then (.validation.method|type=="string" and length>0) and (.validation.passWhen|type=="string" and length>0) else true end)))) and
-	    .common=="../../agent-contracts/workflow-common.template.yaml" and
+	    (has("common")|not) and (has("command")|not) and (has("finish")|not) and
 	    (.activity!="reviewing" or .reviewKey==$catalog[0][$skill].reviewKey)
 	  else .canonical==$catalog[0][$skill].canonical end) and
 	  ([..|objects|keys[]|select(.=="schemaVersion" or .=="templateVersion" or .=="resultFields")]|length==0)
@@ -36,6 +37,33 @@ done < <(jq -r 'keys[]' "$root/agent-contracts/skills.json")
 [[ "$count" == "$(jq 'length' "$root/agent-contracts/skills.json")" ]]
 # Discovery and the catalog must agree; no obsolete directory may be deployed.
 [[ "$(find "$root/skills" -mindepth 1 -maxdepth 1 -type d -exec basename {} \; | sort)" == "$(jq -r 'keys[]' "$root/agent-contracts/skills.json" | sort)" ]]
+# Team entry points require Story-named Rex sessions and per-agent tabs without extra checkouts.
+for skill in go-team zig-team node-team; do
+	file="$root/skills/$skill/SKILL.md"
+	grep -Fq 'Reuse the existing Story-named Rex session' "$file"
+	grep -Fq 'new Rex session named after the Story' "$file"
+	grep -Fq 'separate Rex tab for each sub-agent' "$file"
+	grep -Fq 'same shared Story checkout' "$file"
+	grep -Fq '../rex/SKILL.md' "$file"
+	grep -Fq 'workflow runtime start RUN --model PROVIDER/MODEL --rex' "$file"
+done
+# Descriptions hold stable requirements; execution state has its own records.
+grep -Fq '## Stable task descriptions' "$root/agent-contracts/WORKER.md"
+grep -Fq 'Descriptions are stable requirements, not execution state.' "$root/agent-contracts/WORKER.md"
+grep -Fq 'Only an explicitly approved requirements change permits editing a description.' "$root/agent-contracts/WORKER.md"
+for file in "$root/agent-contracts/ENGINE.md" "$root/agent-contracts/STORY-FILES.md"; do
+	grep -Fq 'WORKER.md#stable-task-descriptions' "$file"
+done
+for skill in write-story to-stories director go-team node-team zig-team; do
+	file="$root/skills/$skill/SKILL.md"
+	grep -Fq 'WORKER.md#stable-task-descriptions' "$file"
+done
+# Catch known affirmative accumulation recipes, not prohibitions against them.
+if grep -Ein '^[[:space:]]*([0-9]+[.)][[:space:]]*|[-*][[:space:]]*)?(Always[[:space:]]+)?(Append|Prepend)[[:space:]]+(progress|status|findings|repair|handoff|history).*description' \
+	"$root/agent-contracts/"*.md "$root/skills/"{write-story,to-stories,director,go-team,node-team,zig-team}/SKILL.md; then
+	printf 'Task guidance encourages accumulating execution state in descriptions\n' >&2
+	exit 1
+fi
 # Distinct language code/test roles remain independently customizable.
 for language in bash nix node go zig; do
 	jq -e --arg language "$language" '[to_entries[]|select(.value.reviewKey==($language+":code") or .value.reviewKey==($language+":test"))]|length==2' "$root/agent-contracts/skills.json" >/dev/null

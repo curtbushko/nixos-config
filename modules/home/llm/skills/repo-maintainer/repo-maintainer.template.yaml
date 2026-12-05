@@ -2,7 +2,6 @@ skill: repo-maintainer
 mode: dispatchable
 activity: maintenance
 profile: agent
-common: ../../agent-contracts/workflow-common.template.yaml
 criteria:
   scope:
     description: Inspect and implement only the approved repository/infrastructure scope, not unassigned application changes
@@ -100,11 +99,6 @@ criteria:
       kind: review
       method: Compare the delivered source or requested artifact with the accepted brief and the referenced skill requirement
       passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Preserve unrelated work, resources and activation/publication/cleanup authority; no implicit deployment or risk acceptance'
-finish:
-  state: completed
-  requires: Required local executable checks pass on committed clean source; judgment criteria remain pending for independent reviewers
-  doesNotMean: Coordinator acceptance or another role's checks
-command: agent-work
 id: repo-maintainer
 version: 2
 specialty: repository-maintenance

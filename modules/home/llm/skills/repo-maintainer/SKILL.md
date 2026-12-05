@@ -6,8 +6,8 @@ description: Use when repository health, dependency automation, developer enviro
 # Repository Maintainer
 
 Follow the [direct-work contract](../../agent-contracts/WORKER.md) and
-[this skill's workflow template](repo-maintainer.template.yaml). Use `agent-work` for your
-current state and template checkbox results; do not dispatch agents or mutate coordination.
+[this skill's workflow template](repo-maintainer.template.yaml). When assigned by the engine, use `workflow assignment` and `workflow submit FILE`;
+do not dispatch agents or mutate managed state.
 
 Own repository/infrastructure planning and implementation. Read
 [maintenance guidance](references/maintenance.md),
@@ -54,6 +54,6 @@ Implementation handoffs use the [direct-work contract](../../agent-contracts/WOR
 
 No hidden advisories, disabled checks, leaked credentials, coordination-state writes
 when delegated, unauthorized upgrades, releases or destructive cleanup.
-The coordinator owns integration; deployment/publishing retain existing permissions.
+The engine owns declared integration gates; deployment/publishing retain existing permissions.
 Missing checks are unavailable, not passing. Maintenance risk acceptance belongs
 to the user, not a bot or reviewer.

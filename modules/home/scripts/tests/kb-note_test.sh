@@ -4,7 +4,7 @@ command -v jq >/dev/null
 script="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)/kb-note"
 work="$(mktemp -d)"
 mkdir -p "$work/bin"
-export KB_NOTE_LOG="$work/calls" KB_NOTE_WORK="$work"
+export KB_NOTE_LOG="$work/calls"
 export REX_SERVER=https://remote.example REX_SESSION=session:unrelated
 cat >"$work/bin/rex" <<'MOCK'
 #!/usr/bin/env bash
@@ -15,45 +15,17 @@ if [[ "$*" == 'whoami --json' ]]; then
 	printf '%s\n' '{"principal":{"transport":"unix"},"endpoint":"unix:///test/rex.sock"}'
 	exit
 fi
-[[ "$1" == -S && "$2" == unix:///test/rex.sock ]] || exit 91
-shift 2
-case "$1" in
-do)
-	if [[ "$2" == session.select ]]; then
-		[[ "$*" == 'do session.select session_id=session:kb window_id=window:note --json' ]] || exit 92
-		[[ "${KB_NOTE_FAIL:-}" != focus ]] || exit 9
-		printf 'null\n'
-		exit
-	fi
-	[[ "$*" == 'do ui_input question={"title":"New note title?"} --json' ]] || {
-		printf 'Expected the init.lua ui_input action, not a CLI script\n' >&2
-		exit 92
-	}
-	[[ "${KB_NOTE_FAIL:-}" != prompt ]] || exit 9
-	printf '%s\n' "$KB_NOTE_REPLY"
-	;;
-ls)
-	printf '%s\n' '{"sessions":[{"session_id":"session:kb","label":"kb"}]}'
-	;;
-window)
-	[[ "$2" == new ]] || exit 92
-	[[ -f "$HOME/workspace/github.com/curtbushko/kb/20261123-090000.md" ]] || exit 93
-	[[ "${KB_NOTE_FAIL:-}" != window ]] || exit 9
-	if [[ -n "${KB_NOTE_WINDOW_REPLY:-}" ]]; then
-		printf '%s\n' "$KB_NOTE_WINDOW_REPLY"
-	else
-		printf '%s\n' '{"window_id":"window:note","block_ids":["block:note"]}'
-	fi
-	;;
-*) exit 94 ;;
-esac
+[[ "$*" == '-S unix:///test/rex.sock do ui_input question={"title":"New note title?"} --json' ]] || exit 91
+[[ "${KB_NOTE_FAIL:-}" != prompt ]] || exit 9
+printf '%s\n' "$KB_NOTE_REPLY"
 MOCK
-cat >"$work/bin/kb-session" <<'MOCK'
+cat >"$work/bin/kb-daily" <<'MOCK'
 #!/usr/bin/env bash
 set -euo pipefail
-[[ -f "$HOME/workspace/github.com/curtbushko/kb/20261123-090000.md" ]] || exit 95
-printf '["kb-session"]\n' >>"$KB_NOTE_LOG"
-[[ "${KB_NOTE_FAIL:-}" != session ]]
+[[ "$1" == --open && "$2" == "$HOME/workspace/github.com/curtbushko/kb/20261123-090000.md" ]] || exit 95
+[[ -f "$2" ]] || exit 95
+jq -cn --args '$ARGS.positional' -- kb-daily "$@" >>"$KB_NOTE_LOG"
+[[ "${KB_NOTE_FAIL:-}" != daily ]]
 MOCK
 cat >"$work/bin/date" <<'MOCK'
 #!/usr/bin/env bash
@@ -65,10 +37,8 @@ case "$1" in
 *) exit 96 ;;
 esac
 MOCK
-printf '#!/usr/bin/env bash\nexit 97\n' >"$work/bin/nvim"
 chmod +x "$work/bin/"*
 export PATH="$work/bin:$PATH"
-
 setup_case() {
 	export HOME="$work/$1"
 	kb="$HOME/workspace/github.com/curtbushko/kb"
@@ -79,9 +49,8 @@ setup_case() {
 assert_no_note() {
 	local notes=("$kb/"*.md)
 	[[ ! -e "${notes[0]}" ]]
-	jq -se 'all(.[]; .[0] != "kb-session" and .[2] != "window")' "$KB_NOTE_LOG" >/dev/null
+	jq -se 'all(.[]; .[0] != "kb-daily")' "$KB_NOTE_LOG" >/dev/null
 }
-
 setup_case cancelled
 export KB_NOTE_REPLY='{"reason":"cancelled"}'
 bash "$script"
@@ -95,21 +64,17 @@ bash "$script"
 note="$kb/20261123-090000.md"
 expected="$(printf '# %s\nDate: 2026-11-23 09:00\nAgain: %s\n' "$KB_NOTE_TITLE" "$KB_NOTE_TITLE")"
 [[ "$(<"$note")" == "$expected" ]]
-# The GUI-started server cannot resolve programs from the caller's PATH.
-jq -se --arg title "$KB_NOTE_TITLE" --arg kb "$kb" --arg note "$note" --arg editor "$work/bin/nvim" '
-	map(select(.[0] == "kb-session" or .[2] == "window" or .[3] == "session.select")) as $calls |
-	$calls[0] == ["kb-session"] and
-	$calls[1] == ["-S","unix:///test/rex.sock","window","new","-s","session:kb",$title,"-c",$kb,"--shell=none","--json","--",$editor,$note] and
-	$calls[2] == ["-S","unix:///test/rex.sock","do","session.select","session_id=session:kb","window_id=window:note","--json"] and
-	($calls | length) == 3
+# Reuse the daily editor rather than creating a note window.
+jq -se --arg note "$note" '
+	map(select(.[0] == "kb-daily" or .[2] == "window" or .[3] == "session.select")) ==
+	[["kb-daily", "--open", $note]]
 ' "$KB_NOTE_LOG" >/dev/null
 
-# Timestamp collisions must not overwrite an existing note or open another window.
+# Timestamp collisions must not overwrite an existing note or open the editor.
 : >"$KB_NOTE_LOG"
 if bash "$script" >"$work/output" 2>&1; then exit 1; fi
 [[ "$(<"$note")" == "$expected" ]]
-jq -se 'all(.[]; .[0] != "kb-session" and .[2] != "window")' "$KB_NOTE_LOG" >/dev/null
-
+jq -se 'all(.[]; .[0] != "kb-daily")' "$KB_NOTE_LOG" >/dev/null
 for reason in timeout no_client unsupported busy failed; do
 	setup_case "$reason"
 	KB_NOTE_REPLY="$(jq -cn --arg reason "$reason" '{reason:$reason}')"
@@ -125,25 +90,14 @@ done
 setup_case prompt-error
 if KB_NOTE_FAIL=prompt bash "$script" >"$work/output" 2>&1; then exit 1; fi
 assert_no_note
-
 setup_case missing-template
 mv "$kb/templates/new_note.md" "$kb/templates/unused.md"
 KB_NOTE_REPLY='{"value":"Missing template"}'
 if bash "$script" >"$work/output" 2>&1; then exit 1; fi
 assert_no_note
-
-for failure in session window focus; do
-	setup_case "$failure"
-	KB_NOTE_REPLY='{"value":"Retained note"}'
-	if KB_NOTE_FAIL="$failure" bash "$script" >"$work/output" 2>&1; then exit 1; fi
-	grep -qx '# Retained note' "$kb/20261123-090000.md"
-	grep -Fq "$kb/20261123-090000.md" "$work/output"
-done
-# A malformed creation response must not switch to an arbitrary tab/session.
-setup_case invalid-window
+setup_case daily-error
 KB_NOTE_REPLY='{"value":"Retained note"}'
-export KB_NOTE_WINDOW_REPLY='{}'
-if bash "$script" >"$work/output" 2>&1; then exit 1; fi
-[[ -f "$kb/20261123-090000.md" ]]
-jq -se 'all(.[]; .[3] != "session.select")' "$KB_NOTE_LOG" >/dev/null
+if KB_NOTE_FAIL=daily bash "$script" >"$work/output" 2>&1; then exit 1; fi
+grep -qx '# Retained note' "$kb/20261123-090000.md"
+grep -Fq "$kb/20261123-090000.md" "$work/output"
 printf 'kb-note tests passed\n'

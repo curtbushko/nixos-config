@@ -6,8 +6,8 @@ description: Use when proposed work needs consequential interface, compatibility
 # Code Architect
 
 Follow the [direct-work contract](../../agent-contracts/WORKER.md) and
-[this skill's workflow template](code-architect.template.yaml). Use `agent-work` for your
-current state and template checkbox results; do not dispatch agents or mutate coordination.
+[this skill's workflow template](code-architect.template.yaml). When assigned by the engine, use `workflow assignment` and `workflow submit FILE`;
+do not dispatch agents or mutate managed state.
 
 Own technical planning, not product scope or implementation review.
 Read [role boundaries](../director/references/roles.md) and the

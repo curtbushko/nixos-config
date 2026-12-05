@@ -1,79 +1,62 @@
-# Direct skill work: enforced validation
+# Direct skill work
 
-## Workflow-engine execution
+Follow [ENGINE.md](ENGINE.md) for managed execution and the
+[Epic → Story → Sub-task hierarchy](HIERARCHY.md). `workflow` is the sole
+supported orchestration path. Skills describe how to perform assigned work;
+they do not create actors or confer Story ownership.
 
-When `WORKFLOW_EXECUTION_ID` is set, follow [ENGINE.md](ENGINE.md). This section
-supersedes legacy `agent-work` examples in individual skills. Read `workflow assignment`;
-perform only the assigned step and submit its result with `workflow submit FILE`.
-Directors may read their own Story/Sub-tasks with `workflow item show KEY`; workers
-cannot use that interface to read sibling or unrelated work.
-The engine runs declared command steps, records source bindings and computes gates.
-Do not self-approve implementation, launch agents, edit managed state, merge/push,
-deploy or choose remote placement. Builders commit their candidate; independent
-reviewers assess the supplied revision and return source/scenario evidence and findings.
-Story acceptance supplies an assessment for every criterion ID. Missing evidence is
-unverified, not passing. Keep requested artifacts outside managed state and retain no
-transcripts/activity logs. Specific templates govern your procedure; they do not
-create extra actors.
+## Stable task descriptions
 
-## Legacy compatibility only
+Descriptions are stable requirements, not execution state.
+Only an explicitly approved requirements change permits editing a description.
+Starting, reviewing, failing, repairing, resuming or completing work does not.
+This applies to Story and Sub-task descriptions and acceptance-criterion definitions.
 
-The following commands apply only when `WORKFLOW_EXECUTION_ID` is absent. They do
-not define the new engine's work-item, run or execution schemas.
+Use work-item status and current run/step results for progress; use structured
+findings/repair feedback and acceptance assessments for failures and verification.
+Do not append or prepend progress, findings, retries, handoffs or completion notes
+to descriptions, or rewrite them to recover an execution. Shared procedures belong
+in skills; shared design belongs in referenced approved documents, not repeated
+parent/skill text in every task. Keep descriptions task-local and refer to relevant
+requirement IDs/sections without dropping essential task-specific requirements.
 
-A Sub-task defines what to do. A skill explains how to do it well. A criterion defines
-how the delivered result is validated. Instructions and self-attestations are not
-completion evidence. Use the [Epic → Story → Sub-task hierarchy](HIERARCHY.md);
-`task` in command names and JSON keys remains a compatibility term.
+This rule does not authorize shrinking existing live scope. An approved requirements
+change follows normal scope/replanning gates; an oversized description is not
+permission to silently compact it or bypass frozen-source/approval checks.
 
-Read `agent-work assignment` and `agent-work criteria`, then `start`. Work only in
-your assigned scope. Criteria declare their enforcement under `validation`:
+## Engine assignment
 
-- **command**: request capacity, then `run-check --criterion ID`. The runner uses
-  the exact template-defined Task command from the assigned repository root, with
-  isolated stdin and discarded
-  output. Exit status determines the result; `check --result pass` cannot override
-  it. A different `--command`, directory override or native substitute is rejected.
-  Sub-task creation binds the standard commands automatically. Missing root Taskfiles,
-  targets or tools fail; there is no fallback. Commit before acquiring validation.
-- **review**: builders leave these unchecked. Independent reviewers receive fresh
-  copies as `acceptance.skill.ID`, plus Sub-task outcomes as `acceptance.task.ID`.
-  Compare the frozen result with the declared method and pass condition. Only a
-  reviewer can use `check --criterion ID --result pass|fail|unverified --note TEXT`.
-  A passing or failing assessment needs a concise source/scenario reference and
-  observed result. A note is an accountable judgment, not mechanically proven truth.
-- **state**: coordinator criteria are computed from current Sub-task/delivery state,
-  not supplied booleans. Use `agent-coordinate check --criterion ID`.
+When `WORKFLOW_EXECUTION_ID` is set:
 
-For commands marked optional by the template, the coordinator may bind an explicit
-inapplicability reason at Sub-task creation. Running that criterion records
-`not-applicable`, not a passing command. Optional does not mean silently skippable;
-applicable commands use their template's standard Task target. Missing access/tools
-are not reasons to waive a required gate.
+1. Read `workflow assignment`, the assigned skill and its pinned step's inputs,
+   criteria and output contracts. Work only in the supplied scope and checkout.
+2. Perform the assigned procedure. Developers follow TDD and focused local checks.
+   The engine executes declared command steps, records source bindings and computes
+   aggregate gates. Never fabricate a command pass or edit managed records.
+3. Submit a bounded YAML or JSON Result using `workflow submit FILE`. Include
+   `state: completed|blocked`, `outcome: pass|fail|unverified`, assigned typed
+   `outputs`, a concise `reason` when needed, and source/scenario `evidence`.
+   Match the actual assignment; a generic sample cannot replace required outputs.
+4. Builders submit clean committed candidates, not acceptance. Independent reviewers
+   assess the frozen source in fresh contexts. Failed reviews supply findings;
+   unavailable required evidence remains unverified and blocks delivery.
 
-Code-coverage percentages are not criteria or completion gates. Validate observable
-behavior, intended failure detection and relevant failure/recovery paths instead.
+Directors may additionally use `workflow item show KEY` for their own Story and
+Sub-tasks. Other workers cannot read sibling or unrelated work through that API.
+Only Runtime places Directors; the engine supervises the declared local workers.
+Do not launch agents, self-approve, mutate issue status, merge/push, deploy, activate
+host configuration or choose remote placement.
 
-`finish` on a builder means **source submitted for independent validation**: all
-local command criteria must pass (or have explicitly bound inapplicability), the
-candidate must be clean and committed, and judgment criteria remain unchecked.
-It is not Sub-task acceptance. Sub-task creation requires independent review whenever
-judgment criteria exist. The coordinator observes successful writer exit before
-accepting the submission and dispatching reviewers.
+An actor's submission or exit is not delivery. Source changes require current
+checks and independent reviews; integration and combined Story acceptance remain
+separate gates. Retain requested work products, concise findings and evidence,
+not transcripts, command logs or activity reports. Preserve engine records and
+historical template versions; do not purge or overwrite them to retry work.
 
-A reviewer finishes only when every assigned criterion is evaluated, including
-inherited skill and Sub-task acceptance rubrics. A false result permits completion of
-the assessment but blocks integration. An unverified/null required result blocks
-review completion. Use `block --note TEXT` for unavailable verification; resume
-with `start` when resolved. Never copy a builder's results or fix reviewed source.
+## Direct conversational work
 
-Current validation is bound to the assignment, template, command and committed
-source. Source changes invalidate current results; completed source cannot be
-silently replaced. Release capacity after checks. Interrupted commands fail closed:
-no automatic rerun, lock removal, owner takeover or duplicate launch.
-
-Retain only current state and each criterion's latest result, source binding and
-concise assessment/inapplicability reason. Updates replace values. No command logs,
-transcripts, past reports, receipts or activity histories. Requested code, PRDs and
-design documents are project work products, not agent reports. Parent input is one
-current instruction via `receive`. After `finish`, give a short acknowledgement.
+Without an engine assignment, follow the user's authorized scope and report directly
+to the user. Do not invent execution IDs, capabilities, workflow results or ownership.
+Using a skill conversationally does not start an orchestrated delivery. If delivery
+is requested, help the operator prepare an approved Runtime run as described in
+[the operator guide](USAGE.md); do not create a parallel coordination system.

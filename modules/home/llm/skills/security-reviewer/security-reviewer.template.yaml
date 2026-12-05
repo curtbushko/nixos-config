@@ -3,7 +3,6 @@ mode: dispatchable
 activity: reviewing
 profile: agent
 reviewKey: security
-common: ../../agent-contracts/workflow-common.template.yaml
 criteria:
   revision:
     description: Independently confirm exact frozen build/revision/scope in a fresh context
@@ -65,11 +64,6 @@ criteria:
       kind: review
       method: Inspect the input-to-sensitive-operation code path and relevant isolated negative-test behavior against the accepted trust model
       passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Distinguish verified behavior, code-path evidence and suspicion; no production probing, secrets, fixes or user risk acceptance'
-finish:
-  state: completed
-  requires: Every assigned review rubric is evaluated with a current source/scenario reference; executable gates run through approved bindings
-  doesNotMean: Coordinator acceptance or another role's checks
-command: agent-work
 id: security-reviewer
 version: 1
 specialty: security-review

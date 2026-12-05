@@ -22,7 +22,7 @@ contradictory handoff, not routine details already delegated to you.
    Cobra/Viper remain optional; Taskfile internals own tool and path selection.
    Planned expensive/platform checks run at their specified boundary.
 5. Self-review scope, errors, messages, security-sensitive paths and cleanup. Commit
-   only authorized source. Perform real regression-first checks and retain only current template checkbox results.
+   only authorized source. Perform real regression-first checks and report concise source/scenario evidence.
 6. Freeze the exact committed tree for separate Go code/test reviews and triggered specialists.
 
 ## Concrete types first
@@ -39,9 +39,10 @@ for a demonstrated requirement or existing consumers—not hypothetical reuse, t
 convenience or anticipated implementations. Test concrete behavior without inventing
 production abstractions solely to mock it.
 
-Use `agent-work criteria` and `run-check --criterion ID` for bound executable checks.
-Commit clean source and `finish` to submit it; judgment criteria await independent review. Keep current checkbox results,
-not command logs or activity history. Do not construct a JSON payload or version field.
+Read `workflow assignment`; submit clean committed source with `workflow submit FILE`.
+The engine owns declared command steps; focused development checks remain required.
+Judgment criteria await independent review. Report assigned outputs and concise evidence,
+not command logs or activity history; never edit managed records.
 Missing required checks are blocked/unavailable, never passes. In fixes address stable
 finding IDs and deliver a new candidate; old reviews do not approve changed code.
 

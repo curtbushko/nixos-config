@@ -1,6 +1,8 @@
 # Agent ownership cleanup: proposed plan and task breakdown
 
-> Historical planning snapshot: the open transport/implementation statements below
+> Historical planning snapshot: shell-runtime commands below are retired under
+> `WORKFLOW-20261203-204414`; use the [workflow engine](../modules/home/llm/agent-contracts/ENGINE.md).
+> The open transport/implementation statements below
 > predate **SKILLS-20261127-141030 — Accepted** (owner files and durable messages).
 > They are retained as history, not current approval blockers. See the
 > [implementation report](agent-ownership-implementation.md) and current

@@ -47,31 +47,6 @@
   makelintwatcher = pkgs.writeScriptBin "makelintwatcher" (builtins.readFile ./makelintwatcher);
   makeunitwatcher = pkgs.writeScriptBin "makeunitwatcher" (builtins.readFile ./makeunitwatcher);
   workflow = pkgs.callPackage ../../../packages/workflow/default.nix {};
-  agentResources = import ../llm/agent-contracts/resources.nix {inherit pkgs;};
-  agentLib = "${agentResources}/agent-contracts";
-  agentSkills = "${agentResources}/skills";
-  mkAgentCommand = name: extraInputs:
-    pkgs.writeShellApplication {
-      inherit name;
-      extraShellCheckFlags = ["-x"];
-      runtimeInputs =
-        [pkgs.bash pkgs.git pkgs.jq pkgs.yq-go pkgs.coreutils pkgs.go-task]
-        ++ lib.optionals isLinux [pkgs.procps pkgs.util-linux]
-        ++ extraInputs;
-      text =
-        ''
-          export AGENT_PACKAGED=1
-          export AGENT_CONTRACT_ROOT=${agentLib}
-          export AGENT_SKILL_ROOT=${agentSkills}
-        ''
-        + lib.replaceStrings
-        ["# shellcheck source=../llm/agent-contracts/"]
-        ["# shellcheck source=${agentLib}/"]
-        (builtins.readFile (./. + "/${name}"));
-    };
-  agent-work = mkAgentCommand "agent-work" [];
-  agent-coordinate = mkAgentCommand "agent-coordinate" [agent-work];
-  agent-dispatch = mkAgentCommand "agent-dispatch" [agent-coordinate];
   new-review = pkgs.writeScriptBin "new-review" (builtins.readFile ./new-review);
   nodewatcher = pkgs.writeScriptBin "nodewatcher" (builtins.readFile ./nodewatcher);
   omniwm-permissions = pkgs.writeScriptBin "omniwm-permissions" (builtins.readFile ./omniwm-permissions);
@@ -148,9 +123,6 @@ in {
         levity
         makelintwatcher
         makeunitwatcher
-        agent-work
-        agent-coordinate
-        agent-dispatch
         workflow
         new-review
         nodewatcher

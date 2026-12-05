@@ -1,26 +1,25 @@
-# Zig Delivery Example
+# Zig delivery example
 
-An approved plan includes each task's semantic review plan: materially affected
-languages/paths and all specialist trigger booleans/reasons. A mixed-language task
-is not reviewed only according to its primary label.
+An approved Story includes accepted outcomes, explicit Sub-task dependencies and
+review scopes for materially affected languages and triggered specialists.
+Runtime places one Director; the Director selects pinned Zig builder, independent
+Zig code/test reviewers and scenario acceptance bindings before dispatch.
 
-The developer (or repo maintainer for infrastructure) implements one owned task,
-records focused RED/GREEN and candidate-required checks, and freezes the build.
-Separate language code/test reviewers and triggered specialist reviewers assess
-that exact candidate in fresh contexts. The coordinator publishes each required
-scoped verdict serially; one language's approval cannot replace another's.
+The builder uses TDD and focused checks in the prepared shared Story checkout,
+commits its candidate and submits assigned outputs through `workflow submit FILE`.
+The engine observes successful exit and runs source-bound command steps. Fresh
+independent reviewers assess the frozen candidate and engine-supplied review evidence;
+each reports its own findings and pass/fail/unverified assessment.
 
-Blocking findings route to the implementer. Material risks or conflicts escalate;
-preferences/unrelated debt are recorded as advice. No reviewer fixes source.
-A new build needs current language verdicts. Unaffected specialist assessments may
-carry only through a fresh attestation with explicit scope/assumption evidence and
-available prior review/build linkage.
+One language's approval cannot replace another's. Blocking findings return through
+bounded repair; changed source requires current checks and reviews. Missing required
+evidence remains unverified. No reviewer edits the candidate or publishes issue status.
 
-After all current scopes approve, the coordinator integrates serially and verifies
-the combined target. Product management assesses accepted Story scenarios with
-actual workflow/E2E evidence as demonstrated, unmet or unverified. Record delivery
-and perform authorized cleanup; do not confuse a closed worker with completion.
+After every required scope passes, engine-owned integration and combined verification
+assess the Story source. Scenario acceptance supplies evidence for every criterion;
+code approval or a closed actor tab alone does not establish delivery.
 
-After interruption, reconcile persisted identities, blockers, live resources and
-current scope verdicts. Resume missing reviews or integration rather than launching
-duplicate workers. Preserve historical evidence; live migration needs authorization.
+Local actors/checks share the checkout sequentially and use separate tabs in the
+same Story Rex session. Explicit recovery preserves pinned runs, budgets and evidence,
+creates a fresh actor and reuses the session. Unknown writers retain exclusion.
+No implicit relaunch, source rewind, host activation, migration or deployment.

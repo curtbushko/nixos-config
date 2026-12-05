@@ -171,19 +171,20 @@ type Run struct {
 	Node           string              `json:"node,omitempty"`
 }
 type Execution struct {
-	ExecutionID           string `json:"executionID"`
-	RunID                 string `json:"runID"`
-	Actor                 string `json:"actor,omitempty"`
-	Kind                  string `json:"kind"`
-	Role                  string `json:"role,omitempty"`
-	Node                  string `json:"node"`
-	SupervisorExecutionID string `json:"supervisorExecutionID,omitempty"`
-	State                 string `json:"state"`
-	ProcessState          string `json:"processState"`
-	Reason                string `json:"reason,omitempty"`
-	Token                 string `json:"token,omitempty"`
-	PID                   int    `json:"pid,omitempty"`
-	ExitCode              *int   `json:"exitCode,omitempty"`
+	ExecutionID           string       `json:"executionID"`
+	RunID                 string       `json:"runID"`
+	Actor                 string       `json:"actor,omitempty"`
+	Kind                  string       `json:"kind"`
+	Role                  string       `json:"role,omitempty"`
+	Node                  string       `json:"node"`
+	SupervisorExecutionID string       `json:"supervisorExecutionID,omitempty"`
+	State                 string       `json:"state"`
+	ProcessState          string       `json:"processState"`
+	Reason                string       `json:"reason,omitempty"`
+	Token                 string       `json:"token,omitempty"`
+	PID                   int          `json:"pid,omitempty"`
+	ExitCode              *int         `json:"exitCode,omitempty"`
+	Rex                   *RexLocation `json:"rex,omitempty"`
 }
 type Revision struct {
 	Repository string `json:"repository"`

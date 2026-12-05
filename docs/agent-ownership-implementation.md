@@ -1,4 +1,9 @@
-# Agent ownership: current implementation
+# Historical shell ownership implementation
+
+> Historical evidence, not current operating instructions. The shell runtime and
+> its public commands are retired under `WORKFLOW-20261203-204414`.
+> Use the [workflow engine](../modules/home/llm/agent-contracts/ENGINE.md).
+> Dated results below describe the earlier implementation, not the current package.
 
 ## Accepted contract
 

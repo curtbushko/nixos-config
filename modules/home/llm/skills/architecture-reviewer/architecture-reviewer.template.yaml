@@ -3,7 +3,6 @@ mode: dispatchable
 activity: reviewing
 profile: agent
 reviewKey: architecture
-common: ../../agent-contracts/workflow-common.template.yaml
 criteria:
   revision:
     description: Independently confirm the frozen revision, approved constraints and review scope
@@ -53,11 +52,6 @@ criteria:
       kind: review
       method: Trace affected callers, implementation boundaries and accepted design constraints at the frozen revision
       passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Perform relevant safe automated checks or experiments within the assigned budget; missing required verification stays unverified'
-finish:
-  state: completed
-  requires: Every assigned review rubric is evaluated with a current source/scenario reference; executable gates run through approved bindings
-  doesNotMean: Coordinator acceptance or another role's checks
-command: agent-work
 id: architecture-reviewer
 version: 1
 specialty: architecture-review

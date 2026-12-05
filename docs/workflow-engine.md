@@ -5,6 +5,9 @@
 Implementation is authorized by the user's request to implement the accepted decisions
 from the 2026-11-29 design discussion. Jira synchronization is excluded. Existing live
 records are not migrated. Source installation does not activate a host configuration.
+`workflow` is the sole supported orchestration path under `WORKFLOW-20261203-204414`;
+the former shell launchers/runtime are retired, not fallback interfaces. Historical
+verification below remains dated evidence, not current instructions to use those tools.
 
 The authoritative decisions are indexed in [the decision register](workflow-decisions.md).
 This document distinguishes the accepted design from the operational implementation
@@ -84,6 +87,15 @@ The engine enforces its API and source bindings; it is not a sandbox against mal
 code running as the same OS user. Command/agent runners receive bounded assignment
 context, not ownership of unrelated records. Tests use isolated repositories and fake
 agent adapters; no live remote node or paid model is needed for deterministic checks.
+
+## Director terminal visibility
+
+The current [Director pane analysis](director-panes.md) traces native Pi planning,
+worker output, concise coordination, final-result retention and the internal
+terminal bridge. Accepted correction `WORKFLOW-20261204-215624` separates live
+visibility from saved history: no separate Runtime/progress pane is required,
+and the stopped Director result remains readable while verified-stopped workers
+close. Existing running executions are not retrofitted or replaced.
 
 ## Verification
 

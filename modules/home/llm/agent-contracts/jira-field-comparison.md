@@ -24,8 +24,9 @@ field/create metadata remains authoritative for an eventual adapter.
 Work-item records contain no node, skill, process, run or execution fields. See
 [work-item shape](work-item.template.yaml), [run shape](workflow-run.template.yaml),
 [execution shape](execution.template.yaml) and [engine contract](ENGINE.md).
-The old runtime state/recordRef/parentDir vocabulary remains on compatibility records,
-not on Jira-shaped issues. Existing legacy records are not migrated.
+Historical runtime state/recordRef/parentDir fields are not Jira issue fields.
+The retired runtime is not a supported orchestration path; its existing records
+are preserved without migration or reinterpretation.
 
 Standard references inspected during the design:
 

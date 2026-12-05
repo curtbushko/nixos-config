@@ -6,8 +6,10 @@ description: Use when proposing Stories and their dependency graph and requireme
 # Requirements to Delivery Stories
 
 Follow [direct-work ownership](../../agent-contracts/WORKER.md) and your
-[workflow template](to-stories.template.yaml) and the [hierarchy](../../agent-contracts/HIERARCHY.md).
-Produce a Story plan proposal under the human-owned Epic, not coordination state.
+[workflow template](to-stories.template.yaml), [hierarchy](../../agent-contracts/HIERARCHY.md)
+and [Story-file contract](../../agent-contracts/STORY-FILES.md).
+Produce separate draft Story work-item files under the human-owned Epic, not engine
+records or one combined Markdown plan.
 
 1. Read the supplied approved requirements/design, stable requirement IDs, constraints,
    public contracts and actual approval sources. Identify consequential gaps.
@@ -18,10 +20,22 @@ Produce a Story plan proposal under the human-owned Epic, not coordination state
    Numbering/order never creates a dependency or forces independent work into a chain.
 4. Map every requirement to Stories, eventual Sub-tasks and observable evidence. Keep
    deferred scope/rationale and unresolved choices explicit; do not invent approval.
-5. Describe self-contained, ownership-bounded implementation Sub-tasks including their own
-   RED/GREEN/refactor cycle. Do not separate tests into independently completable work.
-6. Save the requested readable Story-plan proposal in the assigned output
-   location, run bound executable validations with `agent-work run-check`, then finish. The coordinator assesses it and applies approved Sub-task edges with its scripts.
+5. Describe ownership-bounded implementation Sub-tasks with their own RED/GREEN/refactor
+   cycle, not independently completable test work. Follow [stable task descriptions](../../agent-contracts/WORKER.md#stable-task-descriptions):
+   keep each description task-local; reference shared design/skills instead of copying
+   parent text. Execution updates, findings and retries belong in workflow results.
+6. Write one plain YAML work-item object per Story at project-root
+   `.workflow/stories/<KEY>.yaml`, following `work-item.template.yaml` fields:
+   key, Story issuetype, Epic parent, summary, description, status, structured
+   acceptanceCriteria and issuelinks. Preserve stable keys and existing files.
+7. Parse/check each file against the Story-file contract and approved Epic context.
+   An optional `index.md` may link files and summarize coverage/dependencies; it is
+   not the authoritative Story record. Markdown-only output is incomplete.
+8. Report all created paths. In managed execution return `outputs.storyFiles` and
+   `outputs.result` through the assigned reporting protocol; run executable checks
+   only when bound to that assignment. Outside managed execution, report artifacts
+   without initializing engine context. Drafts remain unpublished until approval;
+   the operator imports approved records through `workflow`; the engine enforces dependencies.
 
 No tracker initialization, raw JSON, mirrored progress, agent launches, source implementation,
 scope approval or Sub-task acceptance. Preserve existing artifacts and stable identities.

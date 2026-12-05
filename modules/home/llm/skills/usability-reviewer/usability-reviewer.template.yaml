@@ -3,7 +3,6 @@ mode: dispatchable
 activity: reviewing
 profile: agent
 reviewKey: usability
-common: ../../agent-contracts/workflow-common.template.yaml
 criteria:
   revision:
     description: Independently confirm candidate/integrated revision, audience, tasks and accepted interaction criteria
@@ -53,11 +52,6 @@ criteria:
       kind: review
       method: Exercise the accepted user/automation scenario or inspect authentic execution from this exact revision
       passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Classify outcomes demonstrated, unmet or unverified; source/screenshots alone do not certify interactions or user research'
-finish:
-  state: completed
-  requires: Every assigned review rubric is evaluated with a current source/scenario reference; executable gates run through approved bindings
-  doesNotMean: Coordinator acceptance or another role's checks
-command: agent-work
 id: usability-reviewer
 version: 1
 specialty: usability-review

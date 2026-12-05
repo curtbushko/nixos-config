@@ -2,7 +2,6 @@ skill: godot
 mode: dispatchable
 activity: coding
 profile: agent
-common: ../../agent-contracts/workflow-common.template.yaml
 criteria:
   requirements:
     description: Implement assigned behavior within owned scope using established project conventions
@@ -94,11 +93,6 @@ criteria:
       kind: review
       method: Compare the delivered source or requested artifact with the accepted brief and the referenced skill requirement
       passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Keep reusable components single-responsibility'
-finish:
-  state: completed
-  requires: Required local executable checks pass on committed clean source; judgment criteria remain pending for independent reviewers
-  doesNotMean: Coordinator acceptance or another role's checks
-command: agent-work
 id: godot
 version: 2
 specialty: godot-development

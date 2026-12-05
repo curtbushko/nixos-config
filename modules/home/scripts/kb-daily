@@ -2,16 +2,23 @@
 set -euo pipefail
 
 if [[ "${1:-}" == --help || "${1:-}" == -h ]]; then
-	printf 'Usage: kb-daily [--ensure [YYYYMMDD]]\nOpen today in a focused Rex kb tab. --ensure only creates missing notes, without opening Rex.\n'
+	printf 'Usage: kb-daily [--ensure [YYYYMMDD] | --open FILE]\nOpen today in a focused Rex kb tab. --ensure only creates missing notes, without opening Rex. --open opens an existing file in the daily editor.\n'
 	exit 0
 fi
 ensure_only=false
 requested=""
-if [[ "${1:-}" == --ensure && $# -le 2 ]]; then
+open_file=""
+if [[ "$#" == 2 && "${1:-}" == --open ]]; then
+	open_file="$2"
+	if [[ "$open_file" != /* || ! -f "$open_file" ]]; then
+		printf 'kb-daily: --open requires an existing absolute file path\n' >&2
+		exit 1
+	fi
+elif [[ "${1:-}" == --ensure && $# -le 2 ]]; then
 	ensure_only=true
 	requested="${2:-}"
 elif [[ $# -ne 0 ]]; then
-	printf 'Usage: kb-daily [--ensure [YYYYMMDD]]\n' >&2
+	printf 'Usage: kb-daily [--ensure [YYYYMMDD] | --open FILE]\n' >&2
 	exit 1
 fi
 tools=(jq date mkdir)
@@ -174,7 +181,7 @@ if [[ "$matched" != true ]]; then
 	printf 'kb-daily: editor socket belongs to a different pane; no buffers changed\n' >&2
 	exit 1
 fi
-encoded="$(jq -cn --arg path "$daily_filename" '$path')"
+encoded="$(jq -cn --arg path "${open_file:-$daily_filename}" '$path')"
 encoded="${encoded//\'/\'\'}"
 # :edit refuses a modified current note; switching to its existing buffer is safe.
 path_expression="json_decode('$encoded')"

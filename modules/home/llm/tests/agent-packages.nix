@@ -9,7 +9,7 @@
     inherit (pkgs) lib;
     config.ns.scripts.enable = true;
   };
-  names = ["agent-work" "agent-coordinate" "agent-dispatch" "workflow"];
+  names = ["workflow"];
 in
   builtins.listToAttrs (map (package: {
       name = pkgs.lib.getName package;

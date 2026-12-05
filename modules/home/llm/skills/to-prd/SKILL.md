@@ -20,8 +20,9 @@ assumptions and unresolved decisions; preserve corrections and immutable require
    require inspection; do not overwrite them or initialize a work-item collection.
 4. Validate coverage, contradictions, feasibility dependencies and approval sources.
    Ask only consequential unresolved questions; routine drafting details are yours.
-5. Save the requested PRD in the assigned project output location, run bound executable
-   validations with `agent-work run-check`, then finish the workflow. A written PRD/proposal is not approval to implement or change coordination.
+5. Save the requested PRD in the assigned project output location, submit its assigned outputs
+   and evidence with `workflow submit FILE` when engine-managed. The engine runs declared
+   command steps; direct conversational drafting reports to the user. A written PRD/proposal is not approval to implement or change coordination.
 
-The coordinator owns Sub-task relationships and publication. No new agents, raw record
-JSON, schema versions, implicit migration or Sub-task acceptance.
+The operator imports approved work items; the engine enforces their relationships.
+No new agents, managed-record edits, implicit migration or Sub-task acceptance.

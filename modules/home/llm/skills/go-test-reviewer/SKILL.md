@@ -6,8 +6,8 @@ description: Use when independently assessing whether a Go task's tests detect m
 # Go Test Reviewer
 
 Follow the [direct-work contract](../../agent-contracts/WORKER.md) and
-[this skill's workflow template](go-test-reviewer.template.yaml). Use `agent-work` for your
-current state and template checkbox results; do not dispatch agents or mutate coordination.
+[this skill's workflow template](go-test-reviewer.template.yaml). When assigned by the engine, use `workflow assignment` and `workflow submit FILE`;
+do not dispatch agents or mutate managed state.
 
 Read `go-reviewer`, the [direct-work contract](../../agent-contracts/WORKER.md) worker contract, `golang`, and relevant portions of
 [TDD guidance](../golang/references/tdd-workflow.md) and
@@ -47,10 +47,9 @@ The developer writes the tests. The code reviewer owns implementation correctnes
 Return typed review evidence for assigned scope `go:test`: REQ-to-test/assertion map;
 plausible-regression evidence; actual commands/results; stable blocking findings;
 nonblocking suggestions; limitations; verdict.
-Use `agent-work criteria`: execute command validations with `run-check`; assess review
-rubrics with `check --result pass|fail|unverified --note TEXT`, then `finish`.
-Include a concise source/scenario reference and observed result; do not construct JSON.
-Retain only current template checkbox results and the current blocking reason. Do not save activity logs, transcripts, past reports or action histories.
+Submit the assigned outputs and pass/fail/unverified outcome with `workflow submit FILE`.
+Include concise source/scenario evidence and observed results. The engine owns declared
+command steps and aggregate gates; focused non-mutating verification remains permitted. Do not save activity logs, transcripts, past reports or action histories.
 
 Code-coverage percentages are not criteria. Validate observable behavior and
 intended regression detection. Use shared contract suites only

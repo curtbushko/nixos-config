@@ -2,7 +2,6 @@ skill: write-story
 mode: dispatchable
 activity: planning
 profile: agent
-common: ../../agent-contracts/workflow-common.template.yaml
 criteria:
   approval:
     description: Preserve agreed Epic requirements/design, stable IDs, decisions, approval sources and non-goals
@@ -53,18 +52,13 @@ criteria:
       method: Compare the proposal with existing artifacts, stable identities and approved scope
       passWhen: Existing evidence and identities remain intact and new requirements are not treated as accepted
   output:
-    description: Save the Story proposal in assigned output scope without coordination writes or duplicated progress
+    description: Write exactly one draft YAML Story work-item file under .workflow/stories/ and report its path
     validation:
       kind: review
-      method: Inspect the requested artifact and assignment boundaries
-      passWhen: The Story exists at the assigned location without unauthorized coordination mutations
-finish:
-  state: completed
-  requires: Required local executable checks pass on committed clean source; judgment criteria remain pending for independent reviewers
-  doesNotMean: Coordinator acceptance or another role's checks
-command: agent-work
+      method: Parse the separate Story file against work-item fields and approved Epic context; inspect path, stable identity, criteria and reporting
+      passWhen: Exactly one valid Story YAML object exists with a one-element storyFiles result; Markdown alone is incomplete; no import, dispatch or implicit approval occurs
 id: write-story
-version: 1
+version: 2
 specialty: story-capture
 role: advisor
 inputs:
@@ -90,8 +84,13 @@ steps:
       - Identify actual producer/consumer prerequisites rather than numbering
       - Identify safe parallelization boundaries
       - Preserve occupied artifact paths and existing evidence; keep new requirements proposed
-      - Save the Story proposal in assigned output scope without coordination writes or duplicated progress
+      - Write exactly one plain YAML Story object at .workflow/stories/<KEY>.yaml using work-item.template.yaml fields and an approved Epic parent
+      - Parse and check the Story file; preserve existing paths and keys; Markdown is optional, never a replacement
+      - Return its path in a one-element outputs.storyFiles list with concise outputs.result; do not import, dispatch or approve the draft
     outputs:
+      storyFiles:
+        type: list
+        requiredOn: [pass]
       result:
         type: result
         requiredOn:
@@ -113,3 +112,8 @@ outputs:
       - pass
     value:
       ref: steps.work.outputs.result
+  storyFiles:
+    type: list
+    requiredOn: [pass]
+    value:
+      ref: steps.work.outputs.storyFiles

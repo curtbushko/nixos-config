@@ -15,8 +15,8 @@ and work-item status transitions. Results bind to the assessed source and scope.
 Completed execution is not passing assessment or delivered work. Story acceptance
 requires criterion-level evidence against the combined integrated source.
 
-The [legacy common checklist](../modules/home/llm/agent-contracts/workflow-common.template.yaml)
-and `agent-*` commands remain compatibility interfaces for isolated old assignments.
-Their state/recordRef fields are runtime-specific, not Jira fields. No live record
-migration, automatic takeover, Jira synchronization, transcript journal or host
-activation is implied by source changes.
+`workflow` is the sole supported orchestration path. Retired shell-runtime records
+are not engine stores and are not migrated, reinterpreted or deleted automatically.
+Historical template versions and engine payload meanings remain intact. No live
+agent replacement, automatic takeover, Jira synchronization, transcript journal or
+host activation is implied by source changes.

@@ -40,11 +40,27 @@ supervises the declared actor assignments; planning does not directly launch the
 - Request only template-declared status transitions. Engine completion gates,
   source bindings and ownership claims remain authoritative.
 
-Code approval is not scenario acceptance. Report authentic evidence and precise
-blockers; new material scope needs the user's decision. Existing authorization
-covers routine work. No automatic takeover, cross-node worker placement, release,
-deployment, host activation or destructive/global cleanup.
+Code approval is not scenario acceptance. Keep [task descriptions stable](../../agent-contracts/WORKER.md#stable-task-descriptions).
+Progress/findings belong in results, not requirements. New scope needs the user's
+decision; routine work remains authorized. No automatic takeover, cross-node
+placement, release, deployment, host activation or destructive/global cleanup.
 
-With `WORKFLOW_EXECUTION_ID`, report only through `workflow submit FILE`; never use
-legacy coordinator APIs. Outside engine execution, `agent-coordinate` remains a
-compatibility interface for existing isolated legacy assignments, not Jira records.
+## Operator visibility
+
+Keep user-facing status brief: `Launching builder APP-11 — Add validation`,
+`Running reviewer APP-11 — Add validation`, or the current check/integration.
+The managed Director displays these summaries in its own Rex pane, then the Story
+key, actual state/outcome and a concise blocker. Its finished result stays readable;
+workers close after verified exit. Do not open a separate Runtime/progress pane.
+Planning and worker panes show native Pi responses/tools/results live with
+`--no-session`; no saved transcript is required for visibility. After planning,
+the engine drives delivery in the Director process; the planning model is not
+continuously narrating or launching workers. A submission or closed window is not
+Story success.
+
+With `WORKFLOW_EXECUTION_ID`, submit structured evidence through
+`workflow submit FILE`; the engine derives brief coordination from current records.
+Outside engine execution, give brief progress and a final result directly to the
+user. When preparing delivery, help the operator prepare an approved Runtime run;
+only `workflow runtime start` or explicit recovery places a Director. Do not
+self-assign ownership or launch a second orchestration system.

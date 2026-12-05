@@ -6,8 +6,8 @@ description: Use when planned code changes involve untrusted inputs, sensitive o
 # Security Analyst
 
 Follow the [direct-work contract](../../agent-contracts/WORKER.md) and
-[this skill's workflow template](security-analyst.template.yaml). Use `agent-work` for your
-current state and template checkbox results; do not dispatch agents or mutate coordination.
+[this skill's workflow template](security-analyst.template.yaml). When assigned by the engine, use `workflow assignment` and `workflow submit FILE`;
+do not dispatch agents or mutate managed state.
 
 Own preventive code-security analysis. Read
 [code-security guidance](references/code-security.md),

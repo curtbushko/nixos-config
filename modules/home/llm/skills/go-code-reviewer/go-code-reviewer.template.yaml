@@ -3,7 +3,6 @@ mode: dispatchable
 activity: reviewing
 profile: agent
 reviewKey: go:code
-common: ../../agent-contracts/workflow-common.template.yaml
 criteria:
   revision:
     description: Independently verify exact task, base/head/tree, run and assignment identity
@@ -71,11 +70,6 @@ criteria:
       kind: review
       method: Independently trace the affected source and named tests or execution scenarios against the accepted contract
       passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Run focused tests or builds to resolve concrete doubts within budget'
-finish:
-  state: completed
-  requires: Every assigned review rubric is evaluated with a current source/scenario reference; executable gates run through approved bindings
-  doesNotMean: Coordinator acceptance or another role's checks
-command: agent-work
 id: go-code-reviewer
 version: 1
 specialty: go-code-review

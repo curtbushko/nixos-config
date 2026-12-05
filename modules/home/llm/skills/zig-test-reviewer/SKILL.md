@@ -6,8 +6,8 @@ description: Use when independently reviewing a zig-team task for regression str
 # Zig Test Reviewer
 
 Follow the [direct-work contract](../../agent-contracts/WORKER.md) and
-[this skill's workflow template](zig-test-reviewer.template.yaml). Use `agent-work` for your
-current state and template checkbox results; do not dispatch agents or mutate coordination.
+[this skill's workflow template](zig-test-reviewer.template.yaml). When assigned by the engine, use `workflow assignment` and `workflow submit FILE`;
+do not dispatch agents or mutate managed state.
 
 Read and follow [direct-work contract](../../agent-contracts/WORKER.md), `zig-reviewer`, and the testing sections of `zig` before reviewing. This
 agent owns whether tests prove required behavior and would catch plausible regressions.
@@ -28,7 +28,7 @@ agent owns whether tests prove required behavior and would catch plausible regre
    plausible broken implementation. Broaden validation when risk or missing evidence
    warrants it.
 7. Return typed evidence for assigned scope `zig:test` using the shared contract;
-   deliver it through `agent-work` and report your current template checkbox results. Never edit coordination state.
+   submit assigned outputs and source/scenario evidence with `workflow submit FILE`. Never edit managed state.
 
 Code-coverage percentages are not criteria. Validate observable behavior and
 intended regression detection. Shared contracts serve actual consistency promises,

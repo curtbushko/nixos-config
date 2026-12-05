@@ -44,7 +44,7 @@ longer used. Custom YAML definitions can still be installed with `template insta
 workflow template bootstrap
 workflow item put .workflow/work-items.yaml
 workflow run create .workflow/story-run.yaml
-workflow runtime start story-run --model PROVIDER/MODEL
+workflow runtime start story-run --model PROVIDER/MODEL --rex
 workflow run show story-run
 ```
 
@@ -53,6 +53,13 @@ alongside the engine state. The file arguments above are relative to your curren
 working directory; repository-root store discovery does not rewrite input paths.
 For remote nodes, explicitly share that store path rather than creating independent
 node-local stores.
+
+Planning skills author separate draft Story files under `.workflow/stories/`, not
+one combined Markdown plan. See [the Story-file contract](STORY-FILES.md). Draft
+creation is not engine publication or scope acceptance; version 2 planner results
+report `storyFiles` paths. An authorized operator imports approved records separately.
+Parents and linked records must be available; cross-referencing drafts can be
+assembled into an array for atomic import using the existing interface.
 
 `item put` accepts one work item or an array, validates independent keys, hierarchy,
 acceptance IDs and typed issue links atomically. It cannot directly change an existing
@@ -80,6 +87,20 @@ bindings:
   director:
     - template: {id: director, version: 1}
 ```
+
+For Go/Node/Zig team delivery, use `--rex` from the assigned Director node with
+a same-user local Unix Rex server. Runtime reuses the Story-key session, creating
+one only if none exists. A new session starts with the Director; explicit recovery
+uses a fresh Director execution tab in the existing session. Each worker has its
+own role/execution-ID tab. Ambiguous legacy matches require `--rex-session FULL_ID`,
+not another duplicate session.
+Actual tty-backed actors remain direct children of their engine supervisors;
+capabilities, cancellation, exit/quiescence and source gates remain enforced.
+Known-stopped worker terminals close automatically; the stopped Director result
+remains readable. Workflow records retain authoritative evidence, not terminal
+history. Unknown writers remain blocked.
+Unsupported remote Rex placement fails closed, without a headless fallback.
+See [supervised Rex launch](REX.md) for exact invocation, recovery and rebuilding.
 
 Prepare one clean Story working branch/checkout before launch, and use that same
 repository path for `sourceRevision` and `integrationTarget`. The Director, builders,
@@ -201,6 +222,14 @@ when that template version is selected, including legacy rubrics formerly marked
 applicability-dependent. Choose an explicitly approved specialized version where
 needed; do not silently skip absent tools/Task targets.
 
+Follow [stable task descriptions](WORKER.md#stable-task-descriptions): ordinary
+execution, review, repair, completion and resume leave descriptions and acceptance
+criterion definitions unchanged. Work-item status, run/step results, current
+findings/feedback and criterion assessments carry execution state separately.
+Only an explicitly approved requirements change permits a description edit, under
+normal scope/replanning gates. Do not republish descriptions with progress/handoffs
+to recover a run, and do not compact live descriptions automatically.
+
 Template versions and bindings are immutable snapshots per prepared run. Installing
 changed content under an existing ID/version fails. Canonical `workItem` (or Runtime
 `story`) identifies ownership; unrelated literal artifact keys do not. Preparing
@@ -231,7 +260,7 @@ run IDs, pinned rules, valid completed steps and consumed recovery budgets:
 
 ```bash
 workflow --store /absolute/shared/workflow runtime resume PREVIOUS_EXECUTION \
-  --run AFFECTED_DELIVERY_RUN --restart-at build --model PROVIDER/MODEL
+  --run AFFECTED_DELIVERY_RUN --restart-at build --model PROVIDER/MODEL --rex
 ```
 
 Find the operands with `workflow run show STORY_RUNTIME_RUN`: follow
@@ -259,7 +288,16 @@ workflow --store /absolute/shared/workflow runtime release APP-10 \
 Release revokes old capabilities and cancels unfinished runs without deleting their
 records. Neither command can prove unknown writers stopped, reset budgets, migrate a
 Director, waive gates or steal an interrupted store lock. Operator delivery commands
-`runtime start` and `runtime resume` exit 0 only on pass, 2 for a reported non-pass,
+`runtime start` and `runtime resume` keep stdout as the structured run result.
+With `--rex`, the managed Director shows brief role/task and command progress and
+a final Story state/outcome in its own pane; no separate Runtime/progress pane is
+needed. Its finished result stays readable after actor exit. Planning and workers
+use native live Pi UI with no saved session; workers close after verified exit.
+Without Rex, summaries go to launching-terminal stderr. Progress is sampled from
+published records; fast work may first appear as finished. Existing completed work
+is not replayed on resume. Control/transport errors remain unverified, not success.
+See [Rex lifecycle and visibility](REX.md).
+These commands exit 0 only on pass, 2 for a reported non-pass,
 and 1 for a command/control error. `run show` exits 0 when retrieval succeeds, even
 for a blocked run; automation must inspect its `state` and `outcome`.
 
@@ -270,17 +308,26 @@ and reject interrupted/busy state rather than exposing an uncommitted snapshot. 
 migration, retention purge, Jira sync or deployment is implemented. Recovery needing
 uncertain external effects must remain blocked, not invent success.
 
-The old `agent-dispatch`, `agent-coordinate` and `agent-work` interfaces remain for
-isolated legacy assignments outside `WORKFLOW_EXECUTION_ID`. Their runtime-specific
-state/recordRef fields are not renamed to Jira fields. Existing live records are not
-migrated or silently interpreted as new engine records. The old rubric metadata in
-skill YAML supports that compatibility path; the new engine executes `steps`.
+`workflow` is the sole supported orchestration path. The former shell launchers
+and compatibility runtime are retired; there is no fallback outside
+`WORKFLOW_EXECUTION_ID`. Direct conversational skill work reports to the user,
+not a fabricated execution. Existing installed generations, running actors and old
+records remain untouched; retirement does not migrate or reinterpret their state.
+
+Skill discovery/rubric metadata is descriptive. Only the versioned engine `steps`,
+outputs and completion gates govern execution. Historical versioned templates may
+retain ignored compatibility headers, but no old reader or launcher is shipped.
+Removing ignored launcher/envelope fields does not change an engine template digest.
+See [USAGE.md](USAGE.md) for deployment boundaries.
 
 ## Verification boundaries
 
 `task agent-verify-engine` runs race-enabled Go tests, vet and format checks, including
 real Git/Task commands, real local actor processes and synthetic agent submissions.
 `task agent-build-engine` tests the native Nix package without activation.
+`task agent-verify-rex` separately exercises the installed local Rex server using
+disposable fixture Stories/sessions, actual tty placement, Ctrl-C and tab closure.
+It does not publish existing project state or assess live-model judgment.
 Fixture agents do not prove live-model compliance, and simulated remote transport
 does not prove connectivity to any particular node. No paid model or live SSH probe
 is part of these checks.

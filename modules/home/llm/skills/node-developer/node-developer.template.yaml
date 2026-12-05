@@ -2,7 +2,6 @@ skill: node-developer
 mode: dispatchable
 activity: coding
 profile: agent
-common: ../../agent-contracts/workflow-common.template.yaml
 criteria:
   assignment:
     description: Inspect exact source, owned paths, criteria, review scopes, gate budget and commit policy
@@ -88,11 +87,6 @@ criteria:
       kind: review
       method: Compare the delivered source or requested artifact with the accepted brief and the referenced skill requirement
       passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Preserve assigned ownership, existing work and authorization boundaries'
-finish:
-  state: completed
-  requires: Required local executable checks pass on committed clean source; judgment criteria remain pending for independent reviewers
-  doesNotMean: Coordinator acceptance or another role's checks
-command: agent-work
 id: node-developer
 version: 2
 specialty: node-development

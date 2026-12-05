@@ -342,9 +342,23 @@ tasks:
   agent-verify-engine:
     desc: Test the workflow engine contracts, delivery, process isolation and packaged templates
     cmds:
+      - node --test modules/home/llm/tests/pi-actor-ui.test.mjs
       - go -C packages/workflow/src test -race ./...
       - go -C packages/workflow/src vet ./...
       - test -z "$(gofmt -l packages/workflow/src)"
+      - shellcheck packages/workflow/src/testdata/rex-runner.sh packages/workflow/src/testdata/git-probe.sh packages/workflow/src/testdata/probe-task.sh
+      - shfmt -d packages/workflow/src/testdata/rex-runner.sh packages/workflow/src/testdata/git-probe.sh packages/workflow/src/testdata/probe-task.sh
+
+  agent-verify-rex:
+    desc: Exercise installed local Rex with disposable fixture Stories (creates/closes their sessions)
+    cmds:
+      - WORKFLOW_TEST_LIVE_REX=1 go -C packages/workflow/src test -race -run '^TestRuntimeRexLiveServer$' -count=1 -v
+
+  agent-verify-pi-ui:
+    desc: Exercise installed Pi UI with test-owned PTYs and a loopback synthetic provider
+    cmds:
+      - node --test modules/home/llm/tests/pi-actor-ui.test.mjs
+      - WORKFLOW_TEST_LIVE_PI=1 go -C packages/workflow/src test -race -run '^TestPiNativeUIWithFixtureProvider$' -count=1 -v
 
   agent-build-engine:
     desc: Build and test the native workflow engine package without activation
@@ -352,14 +366,13 @@ tasks:
       - nix-build --no-out-link --expr 'let flake = builtins.getFlake ("git+file://" + toString ./.); pkgs = import flake.inputs.nixpkgs { config = {}; overlays = []; }; in pkgs.callPackage ./packages/workflow/default.nix {}'
 
   agent-verify-contracts:
-    desc: Check current-state ownership and template checkbox contracts
+    desc: Check workflow-only ownership, template declarations and engine parser contracts
     cmds:
-      - shellcheck -x -P SCRIPTDIR modules/home/llm/agent-contracts/current.sh modules/home/llm/agent-contracts/validation.sh modules/home/llm/tests/agent-template_test.sh
-      - bash modules/home/llm/tests/agent-skill-contracts_test.sh
-      - bash modules/home/llm/tests/agent-current_test.sh
+      - task: agent-verify-skills
+      - go -C packages/workflow/src test -race -run '^Test(RepositoryTemplatesUseExecutableSchema|YAMLContractsAndSingleDocument|PreviousProducerVersionsRetainTheirOriginalRubric)$' ./...
 
   agent-verify-ownership-plan:
-    desc: Validate the proposed agent ownership plan and task dependency graph
+    desc: Validate the historical ownership-plan snapshot and static dependency graph
     cmds:
       - shellcheck modules/home/llm/tests/agent-ownership-plan_test.sh
       - shfmt -d modules/home/llm/tests/agent-ownership-plan_test.sh
@@ -368,23 +381,17 @@ tasks:
   agent-verify-skills:
     desc: Check skill declarations, typed workflow inheritance and provider guidance
     cmds:
-      - shellcheck -x -P SCRIPTDIR modules/home/llm/tests/agent-skill-contracts_test.sh modules/home/llm/tests/agent-template_test.sh modules/home/llm/tests/collaboration_protocol_test.sh
-      - shfmt -d modules/home/llm/tests/agent-skill-contracts_test.sh modules/home/llm/tests/agent-template_test.sh modules/home/llm/tests/collaboration_protocol_test.sh
+      - shellcheck -x -P SCRIPTDIR modules/home/llm/tests/agent-skill-contracts_test.sh modules/home/llm/tests/agent-template_test.sh modules/home/llm/tests/workflow_only_test.sh modules/home/llm/tests/collaboration_protocol_test.sh
+      - shfmt -d modules/home/llm/tests/agent-skill-contracts_test.sh modules/home/llm/tests/agent-template_test.sh modules/home/llm/tests/workflow_only_test.sh modules/home/llm/tests/collaboration_protocol_test.sh
       - bash modules/home/llm/tests/agent-skill-contracts_test.sh
       - bash modules/home/llm/tests/collaboration_protocol_test.sh
 
   agent-verify-ownership:
-    desc: Check current state, independent template checkboxes and no-history retention
+    desc: Check workflow-only contracts and native/cross-platform packaging without activation
     cmds:
-      - shellcheck -x modules/home/scripts/agent-dispatch modules/home/scripts/agent-coordinate modules/home/scripts/agent-work
-      - shellcheck -x -P SCRIPTDIR modules/home/llm/agent-contracts/execute.sh modules/home/llm/agent-contracts/current.sh modules/home/llm/agent-contracts/validation.sh modules/home/llm/tests/agent-template_test.sh
-      - shellcheck modules/home/llm/tests/agent-current_test.sh modules/home/llm/tests/agent-retention_test.sh modules/home/llm/tests/agent-skill-contracts_test.sh modules/home/llm/tests/agent-packaging_test.sh modules/home/llm/tests/agent-validation_test.sh
-      - shfmt -d modules/home/scripts/agent-dispatch modules/home/scripts/agent-coordinate modules/home/scripts/agent-work modules/home/llm/agent-contracts/current.sh modules/home/llm/agent-contracts/execute.sh modules/home/llm/agent-contracts/validation.sh modules/home/llm/tests/agent-current_test.sh modules/home/llm/tests/agent-retention_test.sh modules/home/llm/tests/agent-skill-contracts_test.sh modules/home/llm/tests/agent-packaging_test.sh modules/home/llm/tests/agent-validation_test.sh modules/home/llm/tests/agent-template_test.sh
-      - bash modules/home/llm/tests/agent-skill-contracts_test.sh
-      - node --test modules/home/llm/tests/agent-current-notifications.test.mjs modules/home/llm/tests/agent-no-history-tools.test.mjs
-      - bash modules/home/llm/tests/agent-validation_test.sh
-      - bash modules/home/llm/tests/agent-current_test.sh
-      - bash modules/home/llm/tests/agent-retention_test.sh
+      - task: agent-verify-contracts
+      - shellcheck modules/home/llm/tests/agent-packaging_test.sh
+      - shfmt -d modules/home/llm/tests/agent-packaging_test.sh
       - nix-instantiate --read-write-mode --eval --strict --expr 'import ./modules/home/llm/tests/agent-packaging.nix {}'
       - bash modules/home/llm/tests/agent-packaging_test.sh
 

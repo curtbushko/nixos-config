@@ -18,7 +18,7 @@ research or sign-off. Document status/checklists are not delivery state. Changes
 require impact assessment; only material departures need a new user decision.
 Use the [Epic → Story → Sub-task hierarchy](../../agent-contracts/HIERARCHY.md).
 `to-stories` maps accepted Epic requirements to Stories, Sub-tasks and tests;
-the coordinator owns execution state.
+the workflow engine owns execution state.
 
 ## What is a PRD?
 

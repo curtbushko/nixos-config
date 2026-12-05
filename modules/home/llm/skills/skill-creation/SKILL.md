@@ -6,8 +6,8 @@ description: Use when creating, editing, evaluating, or preparing to deploy an a
 # Skill Authoring
 
 Follow the [direct-work contract](../../agent-contracts/WORKER.md) and
-[this skill's workflow template](skill-creation.template.yaml). Use `agent-work` for your
-current state and template checkbox results; do not dispatch agents or mutate coordination.
+[this skill's workflow template](skill-creation.template.yaml). When assigned by the engine, use `workflow assignment` and `workflow submit FILE`;
+do not dispatch agents or mutate managed state.
 
 Edit canonical source under `modules/home/llm/skills/<name>/`, not deployed
 Home Manager links. Skills are reusable guidance, not session narratives.

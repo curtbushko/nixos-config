@@ -11,7 +11,7 @@ func validateTestResources(root string) error {
 	if root == "" {
 		return fmt.Errorf("empty resource root")
 	}
-	for _, name := range []string{"skills/director/director.template.yaml", "skills/go-builder/go-builder.template.yaml", "skills/zig-builder/zig-builder.template.yaml"} {
+	for _, name := range []string{"skills/director/director.template.yaml", "skills/go-builder/go-builder.template.yaml", "skills/zig-builder/zig-builder.template.yaml", "agent-contracts/pi-actor-ui.mjs"} {
 		info, err := os.Stat(filepath.Join(root, name))
 		if err != nil || !info.Mode().IsRegular() {
 			return fmt.Errorf("missing packaged resource %s", name)

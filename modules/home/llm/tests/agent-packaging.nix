@@ -5,18 +5,17 @@
     overlays = [];
   };
   inherit (pkgs) lib;
-  names = ["agent-work" "agent-coordinate" "agent-dispatch"];
-  allNames = names ++ ["workflow"];
+  retired = ["agent-work" "agent-coordinate" "agent-dispatch"];
+  names = retired ++ ["workflow"];
   scripts = system: enabled: let
     real = import nixpkgs {
       inherit system;
       config = {};
       overlays = [];
     };
-    observed = real // {writeShellApplication = args: (real.writeShellApplication args) // {testRuntimeInputs = args.runtimeInputs;};};
     configuration =
       (lib.evalModules {
-        specialArgs.pkgs = observed;
+        specialArgs.pkgs = real;
         modules =
           [
             {
@@ -30,26 +29,19 @@
           ++ lib.optional (enabled != null) {ns.scripts.enable = enabled;};
       }).config;
   in
-    builtins.filter (package: builtins.elem (lib.getName package) allNames) configuration.home.packages;
+    builtins.filter (package: builtins.elem (lib.getName package) names) configuration.home.packages;
   platform = system: let
     allEnabled = scripts system true;
-    enabled = builtins.filter (package: builtins.elem (lib.getName package) names) allEnabled;
-    engine = builtins.head (builtins.filter (package: lib.getName package == "workflow") allEnabled);
-    runtimeNames = package: map lib.getName package.testRuntimeInputs;
-    runtimePaths = package: map toString package.testRuntimeInputs;
+    engine = builtins.head allEnabled;
     expected = import nixpkgs {
       inherit system;
       config = {};
       overlays = [];
     };
-    linux = lib.hasSuffix "linux" system;
-    dependencies = [expected.bash expected.git expected.jq expected.yq-go expected.coreutils expected.go-task] ++ lib.optionals linux [expected.procps expected.util-linux];
   in
-    assert lib.assertMsg (map lib.getName allEnabled == allNames) "workflow/ownership commands missing from enabled scripts";
+    assert lib.assertMsg (map lib.getName allEnabled == ["workflow"]) "workflow must be the sole installed orchestration command";
     assert builtins.all (dependency: builtins.elem (toString dependency) (map toString engine.runtimeInputs)) [expected.yq-go expected.git expected.go-task expected.bash expected.openssh];
-    assert scripts system false == [] && scripts system null == [];
-    assert builtins.all (package: builtins.all (dependency: builtins.elem (toString dependency) (runtimePaths package)) dependencies) enabled;
-    assert linux || builtins.all (package: !lib.any (name: lib.hasPrefix "procps" name || lib.hasPrefix "util-linux" name) (runtimeNames package)) enabled; true;
+    assert scripts system false == [] && scripts system null == []; true;
   harness = path: prefix: enabled: let
     configuration =
       (lib.evalModules {

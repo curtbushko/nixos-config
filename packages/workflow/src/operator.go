@@ -44,6 +44,8 @@ func runtimeCommand(ctx context.Context, e *Engine, args []string, out, errout i
 	}
 	model := opts.String("model", "", "live agent model")
 	runner := opts.String("runner", "", "explicit trusted fixture adapter")
+	rex := opts.Bool("rex", false, "place supervised actors in a local Story-named Rex session")
+	rexSession := opts.String("rex-session", "", "explicit existing Story session ID when selection is ambiguous")
 	runID, restartAt := "", ""
 	if args[0] == "resume" {
 		opts.StringVar(&runID, "run", "", "enclosing delivery run to restart")
@@ -55,8 +57,69 @@ func runtimeCommand(ctx context.Context, e *Engine, args []string, out, errout i
 	if opts.NArg() != 0 || (*model == "") == (*runner == "") {
 		return fmt.Errorf("choose exactly one of --model or --runner, without positional extras")
 	}
+	if *rexSession != "" && !*rex {
+		return fmt.Errorf("--rex-session requires --rex")
+	}
+	if args[0] == "resume" && !*rex {
+		old, err := e.Execution(args[1])
+		if err != nil {
+			return err
+		}
+		if old.Rex != nil {
+			return fmt.Errorf("resuming a Rex-backed Director requires --rex; no headless fallback")
+		}
+	}
 	node := nodeName()
-	local := &LocalExecutor{Engine: e, Skills: os.Getenv("WORKFLOW_SKILL_ROOT"), Model: *model, AgentRunner: *runner, Node: node}
+	local := &LocalExecutor{Engine: e, Skills: os.Getenv("WORKFLOW_SKILL_ROOT"), Model: *model, AgentRunner: *runner, Node: node, RexSession: *rexSession}
+	if *rex {
+		var targetNode string
+		if args[0] == "resume" {
+			x, err := e.Execution(args[1])
+			if err != nil {
+				return err
+			}
+			targetNode = x.Node
+		} else {
+			r, err := e.Run(args[1])
+			if err != nil {
+				return err
+			}
+			targetNode, _ = r.Inputs["targetNode"].(string)
+		}
+		if targetNode != node {
+			return fmt.Errorf("Rex requires Runtime on the assigned Director node %s; no remote placement or headless fallback", targetNode)
+		}
+		var err error
+		local.Rex, err = discoverRex(ctx)
+		if err != nil {
+			return err
+		}
+		placementRunID := args[1]
+		if args[0] == "resume" {
+			old, err := e.Execution(args[1])
+			if err != nil {
+				return err
+			}
+			placementRunID = old.RunID
+			if old.Rex != nil && old.Rex.Server == local.Rex.Server {
+				local.Rex.SessionID = old.Rex.SessionID
+			}
+		}
+		placementRun, err := e.Run(placementRunID)
+		if err != nil {
+			return err
+		}
+		local.Rex.SessionID, err = local.storyRexSession(ctx, e, placementRun)
+		if err != nil {
+			return err
+		}
+	}
+	report := func(owner Execution, deliver func() (Run, error)) (Run, error) {
+		if local.Rex != nil {
+			return deliver() // The managed Director owns its visible coordination UI.
+		}
+		return reportDelivery(e, owner, errout, deliver)
+	}
 	if args[0] == "resume" {
 		if runID == "" || restartAt == "" {
 			return fmt.Errorf("resume requires --run and --restart-at")
@@ -65,7 +128,9 @@ func runtimeCommand(ctx context.Context, e *Engine, args []string, out, errout i
 		if err != nil {
 			return err
 		}
-		r, err := e.ContinueDirector(ctx, session, local)
+		r, err := report(session.Runtime, func() (Run, error) {
+			return e.ContinueDirector(ctx, session, local)
+		})
 		if err != nil {
 			return err
 		}
@@ -75,9 +140,12 @@ func runtimeCommand(ctx context.Context, e *Engine, args []string, out, errout i
 	if err != nil {
 		return err
 	}
-	r, driveErr := e.Drive(ctx, args[1], x.ExecutionID, x.Token, local)
-	endErr := e.endManaged(context.WithoutCancel(ctx), x.ExecutionID, x.Token, driveErr)
-	if err := errors.Join(driveErr, endErr); err != nil {
+	r, err := report(x, func() (Run, error) {
+		r, driveErr := e.Drive(ctx, args[1], x.ExecutionID, x.Token, local)
+		endErr := e.endManaged(context.WithoutCancel(ctx), x.ExecutionID, x.Token, driveErr)
+		return r, errors.Join(driveErr, endErr)
+	})
+	if err != nil {
 		return err
 	}
 	return deliveredResult(out, r)

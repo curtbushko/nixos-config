@@ -2,7 +2,6 @@ skill: rfc
 mode: dispatchable
 activity: planning
 profile: agent
-common: ../../agent-contracts/workflow-common.template.yaml
 criteria:
   overview:
     description: Provide a concise standalone overview of the proposed solution and expected outcome
@@ -76,11 +75,6 @@ criteria:
       kind: review
       method: Compare the delivered source or requested artifact with the accepted brief and the referenced skill requirement
       passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Distinguish proposals, accepted choices, open questions and actual approval; prose plans are not delivery state'
-finish:
-  state: completed
-  requires: Required local executable checks pass on committed clean source; judgment criteria remain pending for independent reviewers
-  doesNotMean: Coordinator acceptance or another role's checks
-command: agent-work
 id: rfc
 version: 1
 specialty: technical-proposal

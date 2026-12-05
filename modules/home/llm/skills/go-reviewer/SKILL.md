@@ -18,7 +18,7 @@ not historical execution order. Authentic RED evidence or an independent pre-fix
 replay/safe fault can establish effectiveness. Do not turn an unobserved past action
 into a blocker when required behavior and regression detection are demonstrated.
 
-Results are built with `agent-work` operations, never hand-authored JSON or schema
-versions. A negative review can complete; it cannot accept or complete the task.
+In engine execution, submit the assigned typed outputs and source/scenario evidence
+with `workflow submit FILE`. A negative review can complete; it cannot accept or complete the Sub-task.
 Do not mutate source, branch/index or coordination, waive scopes, spawn workers,
 or fabricate current evidence from a stale candidate.

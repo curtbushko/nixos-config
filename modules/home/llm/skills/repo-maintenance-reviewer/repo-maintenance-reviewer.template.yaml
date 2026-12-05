@@ -3,7 +3,6 @@ mode: dispatchable
 activity: reviewing
 profile: agent
 reviewKey: maintenance
-common: ../../agent-contracts/workflow-common.template.yaml
 criteria:
   revision:
     description: Independently confirm revision, approved scope, platforms, review key and budget
@@ -71,11 +70,6 @@ criteria:
       kind: review
       method: Independently trace the affected source and named tests or execution scenarios against the accepted contract
       passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Preserve frozen source, secrets, risk-acceptance, activation, publication and cleanup boundaries'
-finish:
-  state: completed
-  requires: Every assigned review rubric is evaluated with a current source/scenario reference; executable gates run through approved bindings
-  doesNotMean: Coordinator acceptance or another role's checks
-command: agent-work
 id: repo-maintenance-reviewer
 version: 1
 specialty: repository-maintenance-review

@@ -32,6 +32,21 @@ func git(ctx context.Context, repo string, args ...string) (string, error) {
 	return strings.TrimSpace(output.String()), nil
 }
 func cleanRevision(ctx context.Context, repo string) (string, error) {
+	canonical, err := canonicalCheckout(ctx, repo)
+	if err != nil {
+		return "", err
+	}
+	root, err := git(ctx, canonical, "rev-parse", "--show-toplevel")
+	if err != nil {
+		return "", err
+	}
+	root, err = filepath.EvalSymlinks(root)
+	if err != nil {
+		return "", err
+	}
+	if root != canonical {
+		return "", fmt.Errorf("prepared Story checkout differs from the actual Git worktree root")
+	}
 	head, err := git(ctx, repo, "rev-parse", "HEAD")
 	if err != nil {
 		return "", err
@@ -71,6 +86,9 @@ type LocalExecutor struct {
 	AgentRunner string
 	Node        string
 	Binary      string
+	Rex         *RexLocation
+	RexSession  string // Explicit operator selection; never a new actor capability.
+	console     *actorConsole
 }
 
 // Agents and checks share the Story checkout, so local role dispatch is serial.
@@ -93,7 +111,7 @@ func (l *LocalExecutor) Execute(ctx context.Context, task Task) (Result, error) 
 			return Result{}, fmt.Errorf("source revision needs absolute repository and commit")
 		}
 		var err error
-		workspace, err = l.storyCheckout(task, revision)
+		workspace, err = l.storyCheckout(ctx, task, revision)
 		if err != nil {
 			return Result{}, err
 		}
@@ -154,7 +172,10 @@ func (l *LocalExecutor) Execute(ctx context.Context, task Task) (Result, error) 
 			return Result{}, fmt.Errorf("assigned skill unavailable")
 		}
 		prompt := fmt.Sprintf("Read %s and %s. Perform only this assignment in %s. You are role %s on node %s. Do not launch agents, change workflow state, merge/push/deploy, or approve your own implementation. Declared command steps after your work are engine-owned; that does not prohibit focused, non-mutating verification of the frozen candidate during review. A reviewEvidence field, when present in your assignment, separates producerClaims (reported assertions, not independent proof) from checks (already completed engine-run results bound to the candidate). Assess that evidence independently against source and the assigned rubrics; do not assume a producer claim is true or demand transcript/history retention. Missing evidence remains unverified. Submit a JSON Result with state completed, outcome pass/fail/unverified, outputs, concise reason and source/scenario evidence via workflow submit FILE. Builder pass means clean committed candidate submitted, not accepted. Reviewers inspect the supplied revision independently; fail needs findings. Use workflow assignment for context. Do not use legacy agent-work/agent-coordinate commands for this run. No transcripts or activity logs.", assignment, skill, workspace, task.Execution.Role, task.Execution.Node)
-		command = exec.Command("pi", "--no-extensions", "--no-mcp", "--no-session", "--print", "--no-skills", "--skill", skill, "--tools", "read,edit,write,bash", "--model", l.Model, "--thinking", "medium", "--", prompt)
+		command, err = l.piCommand(skill, prompt)
+		if err != nil {
+			return Result{}, err
+		}
 	}
 	command.Dir = workspace
 	binary := l.Binary
@@ -165,7 +186,23 @@ func (l *LocalExecutor) Execute(ctx context.Context, task Task) (Result, error) 
 		}
 	}
 	command.Env = append(os.Environ(), "WORKFLOW_BIN="+binary, "WORKFLOW_STORE="+l.Engine.Root, "WORKFLOW_ASSIGNMENT="+assignment, "WORKFLOW_EXECUTION_ID="+task.Execution.ExecutionID, "WORKFLOW_STEP_ID="+task.Step.ID, "WORKFLOW_TOKEN="+task.Execution.Token, "WORKFLOW_RESULT="+resultPath, "WORKFLOW_WORKSPACE="+workspace)
-	code, err := runProcess(ctx, command)
+	var code int
+	if l.Rex != nil {
+		if l.console != nil {
+			// Only Pi owns rendering while its native UI is active. Coordinator
+			// messages wait until the planning UI has shut down cleanly.
+			l.console.mu.Lock()
+			defer l.console.mu.Unlock()
+		}
+		command.Stdin, command.Stdout, command.Stderr = os.Stdin, os.Stdout, os.Stderr
+		command.SysProcAttr = &syscall.SysProcAttr{Setpgid: true, Foreground: true, Ctty: 0}
+		code, err = runGroup(ctx, command)
+		if !errors.Is(err, ErrUncertain) {
+			err = errors.Join(err, restoreActorForeground(os.Stdin))
+		}
+	} else {
+		code, err = runProcess(ctx, command)
+	}
 	if err != nil {
 		return Result{}, err
 	}
@@ -278,7 +315,10 @@ func (l *LocalExecutor) command(ctx context.Context, task Task, revision Revisio
 		result.Outputs["findings"] = []any{Values{"reason": result.Reason, "revision": revision.Commit}}
 	}
 	head, err := cleanRevision(ctx, task.Workspace)
-	if err != nil || head != revision.Commit {
+	if err != nil {
+		return result, fmt.Errorf("post-command source validation: %w", err)
+	}
+	if head != revision.Commit {
 		return result, fmt.Errorf("check changed its bound source")
 	}
 	result.Outputs["result"] = Values{"exitCode": code, "revision": revision.Commit}
@@ -343,7 +383,9 @@ func runGroup(ctx context.Context, cmd *exec.Cmd) (int, error) {
 	if cmd.Stdin == nil {
 		cmd.Stdin = strings.NewReader("")
 	}
-	cmd.SysProcAttr = &syscall.SysProcAttr{Setpgid: true}
+	if cmd.SysProcAttr == nil {
+		cmd.SysProcAttr = &syscall.SysProcAttr{Setpgid: true}
+	}
 	if err := cmd.Start(); err != nil {
 		return -1, err
 	}

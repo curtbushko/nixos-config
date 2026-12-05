@@ -25,9 +25,9 @@ Overrides: --store ABSOLUTE_PATH, then WORKFLOW_STORE. No global home-directory 
   item show KEY                Show a work item
   run create FILE              Prepare a run with typed inputs/pinned bindings
   run show RUN                 Show current progress and outcomes
-  runtime start RUN [--model PROVIDER/MODEL] [--runner FILE]
+  runtime start RUN [--model PROVIDER/MODEL] [--runner FILE] [--rex] [--rex-session ID]
                                Launch and supervise the assigned Director
-  runtime resume EXEC --run RUN --restart-at NODE --model PROVIDER/MODEL
+  runtime resume EXEC --run RUN --restart-at NODE --model PROVIDER/MODEL [--rex] [--rex-session ID]
                                Explicit same-run, same-node recovery after known stop
   runtime release STORY --execution EXEC
                                Release known-stopped ownership for an explicit new run
@@ -38,6 +38,10 @@ Overrides: --store ABSOLUTE_PATH, then WORKFLOW_STORE. No global home-directory 
 
 Nodes must use the same owner-controlled shared store. Runtime uses SSH for a
 remote Director; the remote node must have workflow, Pi, and the skills installed.
+--rex requires a same-user local Unix Rex server and Runtime on the assigned
+Director node. It reuses the Story session or creates one if none exists;
+--rex-session ID selects an existing session explicitly when matches are ambiguous.
+closing a tab requests cancellation, never delivery or proof of quiescence.
 No automatic takeover, restart, Jira synchronization, deployment or activation.
 `
 
@@ -61,6 +65,9 @@ func command(ctx context.Context, args []string, in io.Reader, out, errOut io.Wr
 	if len(args) == 0 || args[0] == "--help" || args[0] == "help" {
 		_, err := io.WriteString(out, usage)
 		return err
+	}
+	if args[0] == "rex-terminal" {
+		return rexTerminal(ctx, args)
 	}
 	if args[0] == "director" || args[0] == "worker" {
 		return managed(ctx, args, in, out)
@@ -344,19 +351,31 @@ func strictJSON(b []byte, to any) error {
 	return dec.Decode(to)
 }
 func managed(ctx context.Context, args []string, in io.Reader, out io.Writer) error {
-	if len(args) != 2 || args[1] != "--context-stdin" {
-		return fmt.Errorf("managed execution requires generated stdin context")
+	if len(args) != 2 || (args[1] != "--context-stdin" && args[1] != "--context-fd") {
+		return fmt.Errorf("managed execution requires generated private context")
 	}
 	var req managedRequest
-	data, err := io.ReadAll(io.LimitReader(in, (1<<20)+1))
-	if err != nil {
-		return err
-	}
-	if len(data) > 1<<20 {
-		return fmt.Errorf("managed context exceeds bounded size")
-	}
-	if err := strictJSON(data, &req); err != nil {
-		return err
+	if args[1] == "--context-fd" {
+		child, request, closeContext, err := managedRexContext(ctx)
+		if err != nil {
+			return err
+		}
+		defer closeContext()
+		ctx, req = child, request
+	} else {
+		data, err := io.ReadAll(io.LimitReader(in, (1<<20)+1))
+		if err != nil {
+			return err
+		}
+		if len(data) > 1<<20 {
+			return fmt.Errorf("managed context exceeds bounded size")
+		}
+		if err := strictJSON(data, &req); err != nil {
+			return err
+		}
+		if req.Rex != nil {
+			return fmt.Errorf("Rex actors require a generated context pipe and terminal")
+		}
 	}
 	e, err := Open(req.Store)
 	if err != nil {
@@ -367,29 +386,42 @@ func managed(ctx context.Context, args []string, in io.Reader, out io.Writer) er
 		actor = "director"
 	}
 	node := nodeName()
-	if err = e.beginManaged(ctx, req.ExecutionID, req.Token, node, actor, req.RunID); err != nil {
+	if err = e.beginManaged(ctx, req.ExecutionID, req.Token, node, actor, req.RunID, req.Rex); err != nil {
 		return errors.Join(err, e.rejectStart(ctx, req.ExecutionID, req.Token, err))
 	}
-	local := &LocalExecutor{Engine: e, Skills: os.Getenv("WORKFLOW_SKILL_ROOT"), Model: req.Model, AgentRunner: req.Runner, Node: node}
-	var r Run
-	var driveErr error
-	for {
-		r, driveErr = e.Drive(ctx, req.RunID, req.ExecutionID, req.Token, local)
-		if driveErr != nil || (r.State != "pending" && r.State != "in-progress") {
-			break
+	local := &LocalExecutor{Engine: e, Skills: os.Getenv("WORKFLOW_SKILL_ROOT"), Model: req.Model, AgentRunner: req.Runner, Node: node, Rex: req.Rex}
+	deliver := func() (Run, error) {
+		var r Run
+		var driveErr error
+		for {
+			r, driveErr = e.Drive(ctx, req.RunID, req.ExecutionID, req.Token, local)
+			if driveErr != nil || (r.State != "pending" && r.State != "in-progress") {
+				break
+			}
+			select {
+			case <-ctx.Done():
+				driveErr = ctx.Err()
+			case <-time.After(250 * time.Millisecond):
+			}
+			if driveErr != nil {
+				break
+			}
 		}
-		select {
-		case <-ctx.Done():
-			driveErr = ctx.Err()
-		case <-time.After(250 * time.Millisecond):
-		}
-		if driveErr != nil {
-			break
-		}
+		endErr := e.endManaged(context.WithoutCancel(ctx), req.ExecutionID, req.Token, driveErr)
+		return r, errors.Join(driveErr, endErr)
 	}
-	endErr := e.endManaged(context.WithoutCancel(ctx), req.ExecutionID, req.Token, driveErr)
-	if err := errors.Join(driveErr, endErr); err != nil {
+	if req.Rex != nil && actor == "director" {
+		owner, err := e.Execution(req.ExecutionID)
+		if err != nil {
+			return err
+		}
+		local.console = &actorConsole{Writer: out}
+		_, err = reportDelivery(e, owner, local.console, deliver)
 		return err
+	}
+	r, err := deliver()
+	if err != nil || req.Rex != nil {
+		return err // Actor terminals display Pi, not internal run JSON.
 	}
 	return dump(out, r)
 }

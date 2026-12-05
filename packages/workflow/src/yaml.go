@@ -54,8 +54,8 @@ func LoadTemplate(ctx context.Context, path string) (Template, error) {
 	if err := LoadDocument(ctx, path, &raw); err != nil {
 		return Template{}, err
 	}
-	// The compatibility skill rubric may accompany the new workflow definition.
-	// Its existing reader still enforces it for legacy agent-work sessions.
+	// Historical skill metadata may accompany a pinned workflow definition.
+	// It is not executable; only the engine fields below define the template.
 	for _, key := range []string{"skill", "mode", "activity", "specialty", "canonical", "common", "criteria", "finish", "command"} {
 		delete(raw, key)
 	}

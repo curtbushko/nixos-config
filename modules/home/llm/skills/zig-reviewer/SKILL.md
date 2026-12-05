@@ -14,7 +14,7 @@ findings once. Preserve separate code correctness and test-effectiveness judgmen
 stable finding IDs, actual evidence, Block/Advise/Escalate and honest limitations.
 Use the project's supported command surface and allocated heavy-check budget.
 
-Results are built with `agent-work` operations, never hand-authored JSON or schema
-versions. A negative review can complete; it cannot accept or complete the task.
+In engine execution, submit the assigned typed outputs and source/scenario evidence
+with `workflow submit FILE`. A negative review can complete; it cannot accept or complete the Sub-task.
 Do not mutate source, branch/index or coordination, waive scopes, spawn workers,
 or fabricate current evidence from a stale candidate.

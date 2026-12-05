@@ -7,6 +7,20 @@ import (
 	"testing"
 )
 
+func TestManagedUncertaintyBeforeLeafCannotBecomeKnownExit(t *testing.T) {
+	e, run, owner, _ := completionFixture(t)
+	if err := e.endManaged(t.Context(), owner.ExecutionID, owner.Token, ErrUncertain); err != nil {
+		t.Fatal(err)
+	}
+	observed, _ := e.Execution(owner.ExecutionID)
+	if observed.ProcessState != "unknown" {
+		t.Fatalf("uncertain control operation reported stopped: %+v", observed)
+	}
+	if err := e.ReleaseStory(t.Context(), run.StoryKey, owner.ExecutionID); err == nil {
+		t.Fatal("uncertain control process allowed ownership release")
+	}
+}
+
 func TestManagedContextRejectsWrongRunAndTrailingJSONBeforeStart(t *testing.T) {
 	for _, kind := range []string{"wrong-run", "trailing-json"} {
 		t.Run(kind, func(t *testing.T) {

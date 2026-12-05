@@ -2,7 +2,6 @@ skill: grill-me
 mode: dispatchable
 activity: discovery
 profile: agent
-common: ../../agent-contracts/workflow-common.template.yaml
 criteria:
   branches:
     description: Map major technical, process, tradeoff and assumption branches
@@ -46,11 +45,6 @@ criteria:
       kind: review
       method: Compare the delivered source or requested artifact with the accepted brief and the referenced skill requirement
       passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Distinguish explicit agreement from recommendations; if stopped, identify unexplored critical decisions'
-finish:
-  state: completed
-  requires: Required local executable checks pass on committed clean source; judgment criteria remain pending for independent reviewers
-  doesNotMean: Coordinator acceptance or another role's checks
-command: agent-work
 id: grill-me
 version: 1
 specialty: design-interview

@@ -2,7 +2,6 @@ skill: code-architect
 mode: dispatchable
 activity: planning
 profile: agent
-common: ../../agent-contracts/workflow-common.template.yaml
 criteria:
   current-state:
     description: Trace existing responsibilities, public contracts, dependencies and real callers
@@ -52,11 +51,6 @@ criteria:
       kind: review
       method: Compare the delivered source or requested artifact with the accepted brief and the referenced skill requirement
       passWhen: 'The independent assessment establishes this outcome without an unmet accepted requirement: Preserve approved choices and distinguish proposals, assumptions and decisions requiring the user'
-finish:
-  state: completed
-  requires: Required local executable checks pass on committed clean source; judgment criteria remain pending for independent reviewers
-  doesNotMean: Coordinator acceptance or another role's checks
-command: agent-work
 id: code-architect
 version: 1
 specialty: technical-design

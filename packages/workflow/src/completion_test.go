@@ -2,6 +2,9 @@ package workflow
 
 import (
 	"context"
+	"errors"
+	"os"
+	"path/filepath"
 	"testing"
 )
 
@@ -17,6 +20,58 @@ func completionFixture(t *testing.T) (*Engine, Run, Execution, string) {
 	}
 	return e, r, owner, repo
 }
+func TestStoryCompletionUsesCanonicalCheckoutLease(t *testing.T) {
+	for _, state := range []string{"running", "unknown"} {
+		t.Run(state, func(t *testing.T) {
+			e, r, owner, repo := completionFixture(t)
+			alias := filepath.Join(t.TempDir(), "alias")
+			if err := os.Symlink(repo, alias); err != nil {
+				t.Fatal(err)
+			}
+			var err error
+			r, err = e.Create(t.Context(), CreateRequest{Template: r.Template, Inputs: Values{"workItem": "APP-10", "integrationTarget": encode(Target{Repository: alias, Branch: "main"})}})
+			if err != nil {
+				t.Fatal(err)
+			}
+			executor := executorFunc(func(ctx context.Context, task Task) (Result, error) {
+				if err := e.tx(ctx, func(d *database) error {
+					d.Resources[digest("story-checkout:"+repo)] = "writer"
+					d.Executions["writer"] = Execution{ExecutionID: "writer", Kind: "command", ProcessState: state}
+					return nil
+				}); err != nil {
+					return Result{}, err
+				}
+				return passingDeliveryTask(ctx, task)
+			})
+			got, err := e.Drive(t.Context(), r.RunID, owner.ExecutionID, owner.Token, executor)
+			if err != nil && !errors.Is(err, ErrUncertain) {
+				t.Fatal(err)
+			}
+			got, _ = e.Run(r.RunID)
+			if got.Steps["verified"].Outcome != "pass" {
+				t.Fatalf("did not reach completion: %+v", got)
+			}
+			item, _ := e.Item("APP-10")
+			if got.State == "completed" || got.Outcome == "pass" || item.Status == "Done" {
+				t.Fatalf("completed during canonical checkout writer (%s): %+v", state, got)
+			}
+			if state == "running" {
+				if err := e.tx(t.Context(), func(d *database) error { delete(d.Resources, digest("story-checkout:"+repo)); return nil }); err != nil {
+					t.Fatal(err)
+				}
+				resumed, err := e.Drive(t.Context(), r.RunID, owner.ExecutionID, owner.Token, executor)
+				if err != nil || resumed.Outcome != "pass" {
+					t.Fatalf("completion did not resume after writer release: %+v %v", resumed, err)
+				}
+				db, _ := e.read()
+				if len(db.Resources) != 0 {
+					t.Fatal("completion leaked canonical reservations")
+				}
+			}
+		})
+	}
+}
+
 func TestStoryCompletionWaitsForExistingTargetWriter(t *testing.T) {
 	e, r, owner, _ := completionFixture(t)
 	key := digest(r.Inputs["integrationTarget"])

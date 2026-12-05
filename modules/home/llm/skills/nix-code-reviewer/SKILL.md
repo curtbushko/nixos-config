@@ -6,8 +6,8 @@ description: Use when independently reviewing materially changed Nix code or con
 # Nix Code Reviewer
 
 Follow the [direct-work contract](../../agent-contracts/WORKER.md) and
-[this skill's workflow template](nix-code-reviewer.template.yaml). Use `agent-work` for your
-current state and template checkbox results; do not dispatch agents or mutate coordination.
+[this skill's workflow template](nix-code-reviewer.template.yaml). When assigned by the engine, use `workflow assignment` and `workflow submit FILE`;
+do not dispatch agents or mutate managed state.
 
 Read [direct-work contract](../../agent-contracts/WORKER.md), [review contract](../../agent-contracts/REVIEWING.md), and
 `nix` and the affected repository's module/flake conventions. This is a separately customizable language role, not a generic
@@ -38,10 +38,9 @@ supported architecture, not just whether an expression parses.
 Typed review evidence for assigned scope `nix:code`: criterion/source
 evidence, stable findings with file:line/impact/required outcome,
 Block/Advise/Escalate, actual validation, nonblocking suggestions and limitations.
-Use `agent-work criteria`: execute command validations with `run-check`; assess review
-rubrics with `check --result pass|fail|unverified --note TEXT`, then `finish`.
-Include a concise source/scenario reference and observed result; do not construct JSON.
-Retain only current template checkbox results and the current blocking reason. Do not save activity logs, transcripts, past reports or action histories.
+Submit the assigned outputs and pass/fail/unverified outcome with `workflow submit FILE`.
+Include concise source/scenario evidence and observed results. The engine owns declared
+command steps and aggregate gates; focused non-mutating verification remains permitted. Do not save activity logs, transcripts, past reports or action histories.
 
 ## Boundaries
 

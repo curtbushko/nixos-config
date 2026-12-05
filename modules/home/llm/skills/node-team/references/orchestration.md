@@ -1,15 +1,20 @@
-# node entry-point routing
+# Node entry-point routing
 
-Follow [ownership commands](../../../agent-contracts/USAGE.md) and the canonical
-[Director](../../director/SKILL.md). This entry point does
-not create another coordinator or track skill agents in the dispatcher.
+Follow the [workflow engine](../../../agent-contracts/ENGINE.md) and canonical
+[Director](../../director/SKILL.md). This entry point does not create another
+supervisor. Runtime places one Director for one Story; an existing Director
+continues its assigned Story rather than launching another.
 
-The coordinator dispatches `node-developer` and separate
-`node-code-reviewer`/`node-test-reviewer` in fresh assigned contexts,
-plus all materially affected language pairs and triggered specialists. Use typed
-commands, immutable input/candidate references and bounded resources. Only the
-coordinator evaluates results, integrates and accepts tasks. Direct workers use
-`agent-work`; no nested teams, manual state JSON or schema versions.
+The Director selects pinned `node-developer`, separate `node-code-reviewer` /
+`node-test-reviewer`, other materially affected language pairs and triggered
+specialists. The engine expands those bindings into fresh supervised assignments.
+Workers read `workflow assignment` and report with `workflow submit FILE`.
+The engine owns command checks, source bindings and aggregate acceptance gates.
 
-Inspect/reconcile existing work rather than automatically relaunching or migrating it.
-Code/model validation does not authorize configuration activation or deployment.
+Use one prepared Story checkout sequentially. Reuse the Story-named Rex session;
+create it only when no matching session exists. Each actor gets a separate tab,
+not a separate checkout or permission to overlap writes. Explicit replacements get
+fresh execution identities while retaining the session and durable workflow evidence.
+Unknown writers remain excluded; no automatic takeover, migration or duplicate launch.
+
+Source/model validation does not authorize host activation or deployment.

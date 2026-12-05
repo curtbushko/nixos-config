@@ -1,30 +1,27 @@
-# Current-state communication and retention
+# Workflow communication and retention
 
-Authoritative data is current state owned by each role, not a message/event history.
-The latest explicit user correction replaces historical actions, immutable report
-archives and receipt journals with current state plus skill-template checkboxes.
+The shared engine store is authoritative. Work items, immutable template snapshots,
+runs, executions, source bindings, findings and assessments remain distinct.
+Runtime supervises Directors; each current Director owns one Story and its local
+workers. Logical child runs and Rex tabs do not create additional ownership.
 
-- Dispatcher reads only its current coordinator's runtime and checklist status.
-- Coordinator reads current assigned builders/reviewers, dependencies and capacity.
-- A direct agent owns only its current workflow/checklist; it cannot coordinate.
-- Current questions/directives may occupy one input slot until handled. Wake markers
-  and FIFOs are hints; scripts validate current identity/state before effects.
+Managed actors read `workflow assignment` and report assigned outputs and concise
+source/scenario evidence with `workflow submit FILE`. The engine validates actor
+capability, input/source bindings, process exit and aggregate gates. A disconnected
+or unknown writer retains exclusion; communication failure never permits takeover.
+Explicit operator recovery creates a fresh execution without deleting prior records.
 
-A builder runs bound executable validations and submits clean committed source.
-Judgment criteria remain unchecked until independent reviewers assess fresh role,
-producing-skill and task acceptance rubrics. A completed review with false criteria is not approval.
-The coordinator verifies current successful stopped writers, candidate identity,
-required review outcomes and actual integration before declaring work completed.
+Retain requested project work products and durable workflow evidence. Do not save
+native sessions, stdout/stderr logs, transcripts, receipts or activity journals.
+Managed Pi uses `--no-session`; external provider retention is outside this runtime's
+control. Live visibility is independent of persistence: native Pi responses, tools,
+results and errors remain visible during execution. Finished workers close only
+after known quiescence. The Director displays brief coordination/final results and
+keeps its stopped terminal readable; no transcript/log file is created. It is not
+an active owner merely because the result pane remains. Preserve unknown actors
+and unrelated user panes.
 
-No native sessions, stdout/stderr logs, archived envelopes, receipts, action traces,
-per-action workflow snapshots, old verdict lists or historical result reports are
-saved. Current result/source/command bindings and concise assessment or explicit
-inapplicability reasons replace values in the same current files. Requested
-work products and current requirement/design/decision documents are not activity logs.
-Existing historical records and live agents are not rewritten or activated.
-
-No arbitrary historical replay, exactly-once/distributed guarantee or automatic
-reconstruction of a past run is promised. Current sequence guards, current uncertain
-operation state and observed writer identity prevent blind retries/takeover. API
-role enforcement is not a same-user OS sandbox. External provider/platform retention
-is outside this local runtime's control; managed Pi execution uses `--no-session`.
+Source edits do not activate configuration, restart agents, migrate records or
+publish project state. Existing historical records remain untouched. Same-user
+filesystem authority is not an OS sandbox. See [ENGINE.md](ENGINE.md) and
+[REX.md](REX.md) for supervision, recovery and session reuse.

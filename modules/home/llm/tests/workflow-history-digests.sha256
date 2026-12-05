@@ -1,0 +1,11 @@
+5661f07bcaec81c860b7f02788f5f6c237ed534559bc9062e782d6950f8fbc55  skills/go-builder/go-builder.v1.template.yaml
+67a7c352380e47fd0fecd7b21634afaef5c6b89055e9e0d5d8d15146f036ac69  skills/go-developer/go-developer.v1.template.yaml
+a1422bc78219bda914ade27ac1816aaa01f3e6d4895c1c0a35c84eedd7fc6493  skills/godot-csharp/godot-csharp.v1.template.yaml
+c8d58640248a8bdd5a58d033b01ecf5478ae332a4bb564310ae446cb2e878791  skills/godot/godot.v1.template.yaml
+0929cf5fbf06294ff011fbac5d64272209ee401240eee73a1dc8bd3a4d459f7f  skills/node-builder/node-builder.v1.template.yaml
+4cb67736e24b6012bf192252f0a1c5b1bbc94b9f634b520d1b8cb3cbd6cc1056  skills/node-developer/node-developer.v1.template.yaml
+8c787788ab9e1b27ef1dd64ac5c76ee8d9277e46b3ccaac483350040688a1bef  skills/repo-maintainer/repo-maintainer.v1.template.yaml
+c25e4911aba14200f3497c8fd5c46463bb8e1a7fe6f728820fcb1252be3230eb  skills/to-stories/to-stories.v1.template.yaml
+9e048f6de7d0938fcd2fd13dd05cd829958c2243aa8a83a19d06167aeb5a0966  skills/write-story/write-story.v1.template.yaml
+56ff65ee084556b76017009e5fd62a27f6f6610a1e062177575fc0b22f49da72  skills/zig-builder/zig-builder.v1.template.yaml
+3f417d0c6c113ead338a8894bda87d7f1ca16f3df14fcb5408f6c17829a3dc17  skills/zig-developer/zig-developer.v1.template.yaml

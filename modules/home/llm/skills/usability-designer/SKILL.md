@@ -6,8 +6,8 @@ description: Use when planned CLI, API, TUI, GUI, or workflow changes affect dis
 # Usability Designer
 
 Follow the [direct-work contract](../../agent-contracts/WORKER.md) and
-[this skill's workflow template](usability-designer.template.yaml). Use `agent-work` for your
-current state and template checkbox results; do not dispatch agents or mutate coordination.
+[this skill's workflow template](usability-designer.template.yaml). When assigned by the engine, use `workflow assignment` and `workflow submit FILE`;
+do not dispatch agents or mutate managed state.
 
 Own usable interaction design before implementation. Read
 [usability guidance](references/usability.md),

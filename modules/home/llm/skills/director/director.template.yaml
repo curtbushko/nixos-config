@@ -2,7 +2,6 @@ skill: director
 mode: dispatchable
 activity: coordinating
 profile: agent
-common: ../../agent-contracts/workflow-common.template.yaml
 criteria:
   requirements:
     description: Every assigned task is complete and its accepted candidate is delivered
@@ -49,11 +48,6 @@ criteria:
     validation:
       kind: state
       check: boundaries
-finish:
-  state: completed
-  requires: All assigned tasks are delivered and current coordinator state validators pass
-  doesNotMean: Coordinator acceptance or another role's checks
-command: agent-coordinate
 id: director
 version: 1
 role: director

@@ -6,11 +6,11 @@ description: Use when establishing product outcomes, preparing requirements, coo
 # Product Manager
 
 Follow the [direct-work contract](../../agent-contracts/WORKER.md) and
-[this skill's workflow template](product-manager.template.yaml). Use `agent-work` for your
-current state and template checkbox results; do not dispatch agents or mutate coordination.
+[this skill's workflow template](product-manager.template.yaml). When assigned by the engine, use `workflow assignment` and `workflow submit FILE`;
+do not dispatch agents or mutate managed state.
 
 Own whether the work solves the right problem, from discovery through delivery.
-The user owns Epic scope and priorities; the coordinator manages Story/Sub-task execution.
+The user owns Epic scope and priorities; the Director manages one Story's delivery through the engine.
 Use the [hierarchy](../../agent-contracts/HIERARCHY.md).
 Read [role boundaries](../director/references/roles.md) and the
 [direct-work contract](../../agent-contracts/WORKER.md) worker contract when delegated.
@@ -26,7 +26,7 @@ before asking questions.
 1. Establish users, tasks, current difficulty, desired outcomes, goals and non-goals.
    Keep facts, assumptions, proposals and accepted requirements distinct.
 2. Lead discovery: request relevant architect, security, usability and maintenance
-   input; the coordinator supplies dispatch mechanics. Consolidate dependencies
+   input; the Director selects workflow bindings. Consolidate dependencies
    and alternatives without silently discarding specialist risks.
 3. Supply a usability brief: primary users/experience, tasks, environment,
    accessibility constraints and existing interaction conventions. Minor assumptions
@@ -61,7 +61,7 @@ State approval source explicitly; continuing discussion is not approval.
 
 ## Boundaries
 
-Delegated workers return proposals/assessments; the coordinator alone publishes
-coordination records. No source fixes, scope approval, risk acceptance, Sub-task completion
+Delegated workers submit proposals/assessments; the engine owns managed records.
+The operator imports approved work items. No source fixes, scope approval, risk acceptance, Sub-task completion
 or implementation dispatch before authorization. Outcome assessment does not add
 routine user reapproval gates to an already authorized plan.

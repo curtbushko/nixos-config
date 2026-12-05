@@ -46,9 +46,16 @@ window)
 	[[ "${DAILY_NOTE_FAIL:-}" != window ]] || exit 9
 	if [[ "${DAILY_NOTE_FAIL:-}" == invalid-window ]]; then
 		printf '{}\n'
+	elif [[ "${DAILY_NOTE_EMPTY:-}" == true ]]; then
+		printf '%s\n' '{"windows":[{"window_id":"window:daily","label":"daily","focused_block_id":"block:shell","layers":[{"blocks":[]}]}]}'
 	else
 		printf '%s\n' '{"windows":[{"window_id":"window:daily","label":"daily","focused_block_id":"block:daily","layers":[{"blocks":[{"block_id":"block:daily","label":"kb-daily"}]}]}]}'
 	fi
+	;;
+split)
+	[[ "$*" == *'--label kb-daily --shell=none --json -- '* ]] || exit 95
+	[[ "$*" == *' --listen '* ]] || exit 95
+	printf '%s\n' '{"block_ids":["block:daily"]}'
 	;;
 block)
 	[[ "$*" == 'block call -s session:kb -b block:daily process' ]]
@@ -179,4 +186,20 @@ grep -qx 'User edits' "$kb/daily/20240229.md"
 for invalid in 20230229 20260431 20261301 20260001 20261100 00000101 '../bad' '20261123;false'; do
 	if bash "$script" --ensure "$invalid" >"$work/output" 2>&1; then exit 1; fi
 done
+# Opening a new note reuses the daily pane, or launches it if absent.
+for state in running missing; do
+	setup_case "open-$state"
+	path="$kb/a 'quoted' note.md"
+	printf 'New note\n' >"$path"
+	DAILY_NOTE_EMPTY="$([[ "$state" == missing ]] && printf true || printf false)" bash "$script" --open "$path"
+	jq -se --arg path "${path//\'/\'\'}" --arg state "$state" '
+		any(.[]; .[0] == "nvim" and .[-1] != "getpid()" and (.[-1] | contains($path))) and
+		([.[] | select(.[2] == "split")] | length) == (if $state == "missing" then 1 else 0 end) and
+		all(.[]; .[2] != "window" or .[3] == "ls")
+	' "$DAILY_NOTE_LOG" >/dev/null
+	grep -qx 'New note' "$path"
+done
+setup_case open-missing-file
+if bash "$script" --open "$kb/missing.md" >"$work/output" 2>&1; then exit 1; fi
+[[ ! -s "$DAILY_NOTE_LOG" ]]
 printf 'kb-daily tests passed\n'

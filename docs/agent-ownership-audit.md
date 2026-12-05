@@ -3,7 +3,9 @@
 > Superseded for runtime retention by the user's current-state/checkbox-only
 > correction, `SKILLS-20261128-101050`. This existing source audit is preserved as
 > historical project documentation, not current instructions to retain agent logs
-> or histories. See [current implementation](agent-ownership-implementation.md).
+> or histories. The shell runtime is now retired under `WORKFLOW-20261203-204414`.
+> See the [workflow engine](../modules/home/llm/agent-contracts/ENGINE.md) for current
+> operation and the [historical implementation](agent-ownership-implementation.md) for prior evidence.
 
 Evidence recorded at 2026-11-28T07:33:20Z. This is an implementation assessment,
 not new requirements, rollout approval or a claim that every planned scenario passed.
