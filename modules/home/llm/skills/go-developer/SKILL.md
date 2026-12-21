@@ -7,7 +7,11 @@ description: Use when implementing or fixing an approved Go Sub-task in a suppli
 
 Follow [direct-work ownership](../../agent-contracts/WORKER.md), your
 [workflow template](go-developer.template.yaml), `golang` and
-[implementation guidance](references/implementation.md).
+[implementation guidance](references/implementation.md). Before writing Go code,
+read and follow [Family Tree Architecture](references/family-tree-architecture.md):
+preserve directory-owned resources, immediate-child dependencies, parent composition
+and interface locality. Check these boundaries during self-review; do not silently
+restructure incompatible existing code outside the approved scope.
 
 Inspect the generated assignment: approved criteria, base/starting revision, owned
 paths, requirements, review scopes, resource budget and commit policy. Resolve a

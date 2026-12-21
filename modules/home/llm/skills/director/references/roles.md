@@ -10,7 +10,7 @@ choices and refinements. Source intent is not proof of deployed/live-model behav
 | Builder | Implement the assigned Sub-task and its tests; submit a clean committed candidate |
 | Reviewer | Independently assess the candidate; report findings and source/scenario evidence |
 | Product manager | Discover intended outcomes; assess each integrated Story scenario without inventing acceptance |
-| Code architect | Contracts, constraints, compatibility and operational design; architecture reviewer independently assesses |
+| Code architect | Contracts, constraints, compatibility and operational design; language-specific architecture reviewers independently assess |
 | Security analyst | Preventive coding-risk constraints; security reviewer independently assesses implemented risks |
 | Repo maintainer | Implement repository/CI/Nix/packaging work with relevant language expertise; maintenance reviewer independently assesses |
 | Usability designer | User/automation journeys, errors/recovery/accessibility; usability reviewer independently assesses |

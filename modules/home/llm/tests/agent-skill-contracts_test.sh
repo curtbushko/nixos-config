@@ -8,17 +8,34 @@ bash "$root/tests/workflow_only_test.sh"
 # Every authored template must have a distinctive basename.
 [[ -z "$(find "$root/skills" "$root/agent-contracts" -name '*.template.yaml' -exec basename {} \; | sort | uniq -d)" ]]
 # Removed skills must not remain discoverable or be shipped as retired stubs.
-jq -e 'all(.[];.mode!="retired")' "$root/agent-contracts/skills.json" >/dev/null
+jq -e 'all(.[];.mode!="retired" and .mode!="alias")' "$root/agent-contracts/skills.json" >/dev/null
 # Jira-compatible planning names must be discoverable without obsolete aliases.
 for skill in to-stories write-story; do
 	[[ -f "$root/skills/$skill/SKILL.md" ]]
 	grep -qx "name: $skill" "$root/skills/$skill/SKILL.md"
 	jq -e --arg skill "$skill" 'has($skill)' "$root/agent-contracts/skills.json" >/dev/null
 done
-for skill in to-phases write-phase; do
+for skill in to-phases write-phase go-reviewer go-code-review node-reviewer zig-reviewer zig-code-review go-builder node-builder zig-builder architecture-reviewer; do
 	[[ ! -e "$root/skills/$skill" ]]
 	jq -e --arg skill "$skill" 'has($skill)|not' "$root/agent-contracts/skills.json" >/dev/null
 done
+# Review guidance and pattern libraries live under canonical reviewers, not aliases.
+for language in go node zig; do
+	file="$root/skills/$language-code-reviewer/references/review-contract.md"
+	[[ -f "$file" ]]
+	grep -Fq 'independent review rules' "$file"
+done
+for file in go-code-reviewer/references/knowledge-base.md go-code-reviewer/references/real-world-patterns.md zig-code-reviewer/references/knowledge-base.md zig-code-reviewer/references/safety-checks.md; do
+	[[ -s "$root/skills/$file" ]]
+done
+# Evaluation contexts must resolve after reference consolidation.
+while IFS= read -r context; do
+	if [[ "$context" == *.md ]]; then
+		[[ -f "$root/skills/$context" ]]
+	else
+		[[ -f "$root/skills/$context/SKILL.md" ]]
+	fi
+done < <(jq -r '.[] | .skill, .context[]' "$root/skills/skill-creation/tests/scenarios.json")
 grep -q 'Epic → Story → Sub-task' "$root/agent-contracts/HIERARCHY.md"
 count=0
 while IFS= read -r skill; do
@@ -68,6 +85,15 @@ fi
 for language in bash nix node go zig; do
 	jq -e --arg language "$language" '[to_entries[]|select(.value.reviewKey==($language+":code") or .value.reviewKey==($language+":test"))]|length==2' "$root/agent-contracts/skills.json" >/dev/null
 done
+# Architecture judgments belong to independently customizable language roles.
+for language in go node zig; do
+	skill="$language-architecture-reviewer"
+	jq -e --arg skill "$skill" --arg key "$language:architecture" '.[$skill] | .mode=="dispatchable" and .reviewKey==$key' "$root/agent-contracts/skills.json" >/dev/null
+	grep -Fq "$skill" "$root/skills/director/references/review-plans.md"
+	[[ -f "$root/codex/agents/$skill.toml" ]]
+	[[ -f "$root/claude/agents/review/$skill.md" ]]
+done
+[[ ! -e "$root/codex/agents/architecture-reviewer.toml" && ! -e "$root/claude/agents/review/architecture-reviewer.md" ]]
 # Minimum criterion IDs mirror the named skill procedures and their required guidance.
 # Keep build, formatting, lint and test duties separate; reviewers own different checks.
 while IFS='|' read -r skill minimum; do
@@ -78,7 +104,9 @@ while IFS='|' read -r skill minimum; do
 		exit 1
 	}
 done <<'CRITERIA'
-architecture-reviewer|revision constraints interfaces migration lifetime recovery documentation focused-checks
+go-architecture-reviewer|revision constraints interfaces migration lifetime recovery documentation focused-checks family-tree
+node-architecture-reviewer|revision constraints interfaces migration lifetime recovery documentation focused-checks async-boundaries
+zig-architecture-reviewer|revision constraints interfaces migration lifetime recovery documentation focused-checks build-boundaries
 bash-code-reviewer|revision requirements quoting status stdin cleanup portability shellcheck shfmt focused-checks documentation
 bash-test-reviewer|revision requirements regressions failure-paths fixtures assertions focused-tests
 code-architect|current-state alternatives contracts migration operations task-criteria readiness authority

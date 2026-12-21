@@ -9,7 +9,7 @@ import (
 
 func TestProducerReviewRubricDoesNotRequireHistoricalExecutionProof(t *testing.T) {
 	root := testResources(t)
-	for _, skill := range []string{"go-builder", "go-developer", "node-builder", "node-developer", "zig-builder", "zig-developer", "godot", "godot-csharp", "repo-maintainer"} {
+	for _, skill := range []string{"go-developer", "node-developer", "zig-developer", "godot", "godot-csharp", "repo-maintainer"} {
 		t.Run(skill, func(t *testing.T) {
 			template, err := LoadTemplate(context.Background(), filepath.Join(root, "skills", skill, skill+".template.yaml"))
 			if err != nil {
@@ -29,7 +29,7 @@ func TestProducerReviewRubricDoesNotRequireHistoricalExecutionProof(t *testing.T
 
 func TestPreviousProducerVersionsRetainTheirOriginalRubric(t *testing.T) {
 	root := testResources(t)
-	for _, skill := range []string{"go-builder", "go-developer", "node-builder", "node-developer", "zig-builder", "zig-developer", "godot", "godot-csharp", "repo-maintainer"} {
+	for _, skill := range []string{"go-developer", "node-developer", "zig-developer", "godot", "godot-csharp", "repo-maintainer"} {
 		t.Run(skill, func(t *testing.T) {
 			previous, err := LoadTemplate(t.Context(), filepath.Join(root, "skills", skill, skill+".v1.template.yaml"))
 			if err != nil {

@@ -70,7 +70,7 @@ tasks:
 	head, _ = cleanRevision(context.Background(), repo)
 	// For this fixture, builder integration gates verify the local candidate rather
 	// than requiring the other Sub-task before the final combined check.
-	for _, id := range []string{"go-builder", "go-code-reviewer", "go-test-reviewer", "zig-builder", "zig-code-reviewer", "zig-test-reviewer", "director"} {
+	for _, id := range []string{"go-developer", "go-code-reviewer", "go-test-reviewer", "zig-developer", "zig-code-reviewer", "zig-test-reviewer", "director"} {
 		v, err := LoadTemplate(context.Background(), filepath.Join(resources, "skills", id, id+".template.yaml"))
 		if err != nil {
 			t.Fatal(err)
@@ -105,7 +105,7 @@ else
 fi
 case "$role" in
  director)
-  jq -n '{state:"completed",outcome:"pass",outputs:{bindings:{acceptance:[{template:{id:"story-acceptance",version:1}}]},childBindings:{"APP-11":{builder:[{template:{id:"go-builder",version:2}}],reviewer:[{template:{id:"go-code-reviewer",version:1}},{template:{id:"go-test-reviewer",version:1}}]},"APP-12":{builder:[{template:{id:"zig-builder",version:2}}],reviewer:[{template:{id:"zig-code-reviewer",version:1}},{template:{id:"zig-test-reviewer",version:1}}]}}}}' >"$result"
+  jq -n '{state:"completed",outcome:"pass",outputs:{bindings:{acceptance:[{template:{id:"story-acceptance",version:1}}]},childBindings:{"APP-11":{builder:[{template:{id:"go-developer",version:2}}],reviewer:[{template:{id:"go-code-reviewer",version:1}},{template:{id:"go-test-reviewer",version:1}}]},"APP-12":{builder:[{template:{id:"zig-developer",version:2}}],reviewer:[{template:{id:"zig-code-reviewer",version:1}},{template:{id:"zig-test-reviewer",version:1}}]}}}}' >"$result"
   ;;
  builder)
   key="$(jq -r .inputs.workItem.key "$WORKFLOW_ASSIGNMENT")"

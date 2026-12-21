@@ -198,7 +198,7 @@ No edge cases (empty input, max size, null, off-by-one).
 
 ## dead-code (semantic)
 
-See the six-check dead code review in `SKILL.md`. Common patterns:
+See the six-check [dead code review](safety-checks.md#dead-code-review-mandatory). Common patterns:
 
 - **only-test-callers**: Symbol referenced only from `test { ... }` blocks or `tests/` files.
 - **instantiated-but-unused**: Constructor called, methods never called on the result.

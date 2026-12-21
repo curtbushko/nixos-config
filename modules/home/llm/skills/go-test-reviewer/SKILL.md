@@ -9,7 +9,8 @@ Follow the [direct-work contract](../../agent-contracts/WORKER.md) and
 [this skill's workflow template](go-test-reviewer.template.yaml). When assigned by the engine, use `workflow assignment` and `workflow submit FILE`;
 do not dispatch agents or mutate managed state.
 
-Read `go-reviewer`, the [direct-work contract](../../agent-contracts/WORKER.md) worker contract, `golang`, and relevant portions of
+Read the [review contract](../go-code-reviewer/references/review-contract.md),
+the [direct-work contract](../../agent-contracts/WORKER.md), `golang`, and relevant portions of
 [TDD guidance](../golang/references/tdd-workflow.md) and
 [contract testing](../golang/references/contract-testing.md).
 

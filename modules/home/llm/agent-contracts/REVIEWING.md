@@ -4,6 +4,10 @@ Read the [direct-work contract](WORKER.md), `workflow assignment` and the pinned
 step's inputs, criteria and output contracts. Review in a fresh context; builder
 completion submits source for assessment, not approval. The Director selects
 separate language code/test reviewers and triggered specialists before dispatch.
+Architectural judgments use distinct `go:architecture`, `node:architecture` and
+`zig:architecture` scopes, owned by their language-specific architecture reviewers.
+Select every materially affected triggered scope; a generic architecture verdict
+or another language's approval cannot satisfy it.
 
 Assess the accepted scope and the supplied producer rubrics and work-item outcomes.
 Engine-owned `reviewEvidence` distinguishes producer claims from completed,

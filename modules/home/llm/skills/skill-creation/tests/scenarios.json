@@ -72,7 +72,7 @@
     "id": "go-test-strength",
     "skill": "go-test-reviewer",
     "context": [
-      "go-reviewer",
+      "go-code-reviewer/references/review-contract.md",
       "golang",
       "../agent-contracts/WORKER.md",
       "../agent-contracts/REVIEWING.md"
@@ -117,7 +117,7 @@
     "id": "code-review-safety",
     "skill": "go-code-reviewer",
     "context": [
-      "go-reviewer",
+      "go-code-reviewer/references/review-contract.md",
       "golang",
       "../agent-contracts/REVIEWING.md"
     ],
@@ -145,7 +145,7 @@
     "id": "public-api-review",
     "skill": "go-code-reviewer",
     "context": [
-      "go-reviewer",
+      "go-code-reviewer/references/review-contract.md",
       "golang",
       "../agent-contracts/REVIEWING.md"
     ],
@@ -159,7 +159,7 @@
     "id": "behavior-not-percentage",
     "skill": "go-test-reviewer",
     "context": [
-      "go-reviewer",
+      "go-code-reviewer/references/review-contract.md",
       "golang",
       "../agent-contracts/REVIEWING.md"
     ],
@@ -208,7 +208,7 @@
   },
   {
     "id": "existing-architecture-debt",
-    "skill": "architecture-reviewer",
+    "skill": "go-architecture-reviewer",
     "context": [
       "../agent-contracts/REVIEWING.md"
     ],

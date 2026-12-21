@@ -12,7 +12,7 @@ engine="$package/bin/workflow"
 [[ -x "$engine" ]]
 env -i HOME="$work" PATH=/nonexistent WORKFLOW_SKILL_ROOT=/missing "$engine" --store "$work/state" template bootstrap >"$work/bootstrap.json"
 env -i HOME="$work" PATH=/nonexistent "$engine" --store "$work/state" template list >"$work/templates.json"
-for id in runtime-dispatch@1 director@1 story-delivery@1 subtask-delivery@1 story-acceptance@1 go-builder@1 zig-builder@1; do
+for id in runtime-dispatch@1 director@1 story-delivery@1 subtask-delivery@1 story-acceptance@1 go-developer@1 node-developer@1 zig-developer@1; do
 	jq -e --arg id "$id" 'index($id) != null' "$work/templates.json" >/dev/null
 done
 nix-store --query --requisites "$package" >"$work/closure"
@@ -28,6 +28,16 @@ for name in current.sh validation.sh execute.sh notifications.mjs no-history-too
 done
 for file in ENGINE.md WORKER.md REVIEWING.md USAGE.md communication.md; do
 	cmp "$resources/agent-contracts/$file" "$root/agent-contracts/$file"
+done
+for skill in go-builder node-builder zig-builder go-reviewer go-code-review node-reviewer zig-reviewer zig-code-review architecture-reviewer; do
+	[[ ! -e "$resources/skills/$skill" ]]
+	jq -e --arg skill "$skill" 'has($skill) | not' "$resources/agent-contracts/skills.json" >/dev/null
+done
+for language in go node zig; do
+	cmp "$resources/skills/$language-architecture-reviewer/SKILL.md" "$root/skills/$language-architecture-reviewer/SKILL.md"
+	version=1
+	[[ "$language" != zig ]] || version=2
+	jq -e --arg id "$language-architecture-reviewer@$version" 'index($id) != null' "$work/templates.json" >/dev/null
 done
 [[ -f "$resources/skills/nix-test-reviewer/nix-test-reviewer.template.yaml" ]]
 [[ -f "$resources/skills/director/SKILL.md" && ! -d "$resources/workflows" ]]

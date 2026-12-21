@@ -1,13 +1,8 @@
----
-name: zig-reviewer
-description: Use when a zig review handoff needs revision, scope, evidence, or verdict rules.
----
-
 # Zig Review Reference
 
 This is shared guidance, not an independent combined review or extra verdict.
 Use the distinct `zig-code-reviewer` and `zig-test-reviewer` skills and
-their templates. Follow [independent review rules](../../agent-contracts/REVIEWING.md).
+their templates. Follow [independent review rules](../../../agent-contracts/REVIEWING.md).
 
 Read the frozen assigned source, accepted criteria, current candidate and scoped
 findings once. Preserve separate code correctness and test-effectiveness judgments,

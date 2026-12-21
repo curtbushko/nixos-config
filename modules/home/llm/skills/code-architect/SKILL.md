@@ -12,7 +12,8 @@ do not dispatch agents or mutate managed state.
 Own technical planning, not product scope or implementation review.
 Read [role boundaries](../director/references/roles.md) and the
 [direct-work contract](../../agent-contracts/WORKER.md) worker contract when delegated. Independent verification belongs to
-`architecture-reviewer`.
+the relevant `go-architecture-reviewer`, `node-architecture-reviewer` or
+`zig-architecture-reviewer`; materially affected language scopes remain separate.
 
 ## Inputs
 

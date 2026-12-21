@@ -69,4 +69,4 @@ PASS / NEEDS_CHANGES / BLOCKED
 
 Works with:
 - `subagent-driven-development` skill (second-stage review)
-- `architecture-reviewer` for deeper architecture analysis
+- `go-architecture-reviewer`, `node-architecture-reviewer` or `zig-architecture-reviewer` for the relevant language's architectural analysis

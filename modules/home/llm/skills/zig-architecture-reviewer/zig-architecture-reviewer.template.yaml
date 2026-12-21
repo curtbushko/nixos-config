@@ -1,58 +1,101 @@
 skill: zig-architecture-reviewer
-mode: alias
-canonical: architecture-reviewer
-id: zig-architecture-reviewer
-version: 1
+mode: dispatchable
+activity: reviewing
 profile: agent
-specialty: architecture-review
+reviewKey: zig:architecture
+criteria:
+  revision:
+    description: Independently bind Zig architecture findings to the frozen revision and accepted scope
+    validation:
+      kind: review
+      method: Compare assignment identity, approved design, build wiring and actual Zig source
+      passWhen: Findings assess the exact assigned source and constraints without relying on producer claims
+  constraints:
+    description: Verify project-defined Zig module responsibilities and dependency direction
+    validation:
+      kind: review
+      method: Trace imports, public declarations and real internal or external consumers
+      passWhen: Actual dependencies satisfy accepted boundaries without imposing a universal layer scheme
+  build-boundaries:
+    description: Check build.zig module identities, target options and supported build modes
+    validation:
+      kind: review
+      method: Compare build wiring and imports for boundary bypasses and unsupported configurations
+      passWhen: Affected module boundaries remain enforced across relevant supported targets and modes
+  interfaces:
+    description: Assess comptime generics, runtime vtables, callback contexts and C ABI compatibility
+    validation:
+      kind: review
+      method: Trace real dispatch needs, public consumers, ABI layout and foreign ownership contracts
+      passWhen: Abstractions serve accepted behavior and preserve public compatibility and pointer lifetimes
+  migration:
+    description: Assess Zig persistence, binary format and public contract migration constraints
+    validation:
+      kind: review
+      method: Inspect storage and ABI changes, upgrade paths and rollback or recovery evidence
+      passWhen: Applicable accepted migration and compatibility requirements have source-bound evidence
+  lifetime:
+    description: Verify allocator identity, borrowed data, arena lifetime and deinit or errdefer ownership
+    validation:
+      kind: review
+      method: Trace allocation, transfer, reallocation, partial initialization and cleanup across APIs
+      passWhen: Affected cross-module lifetimes and failure unwinding preserve accepted ownership contracts
+  recovery:
+    description: Assess Zig error unions, allocation failure, shutdown and operational invariants
+    validation:
+      kind: review
+      method: Follow cross-module failures, thread lifetimes and relevant recovery evidence
+      passWhen: Relevant accepted failure, observability and performance constraints are supported
+  documentation:
+    description: Compare Zig design and ADR documentation with module wiring and ownership contracts
+    validation:
+      kind: review
+      method: Check architectural claims against source, public lifetimes and approved decisions
+      passWhen: Documentation matches implementation and distinguishes unresolved choices from agreements
+  focused-checks:
+    description: Perform safe focused Zig architectural checks within supported target and resource limits
+    validation:
+      kind: review
+      method: Inspect project-supported build and lifecycle tests including leak or allocation-failure evidence where applicable
+      passWhen: Evidence is current and scoped; untested lazy paths or unavailable required checks remain unverified
+id: zig-architecture-reviewer
+version: 2
+specialty: zig-architecture-review
 role: reviewer
 inputs:
-  workItem:
-    type: work-item
-    optional: false
-  sourceRevision:
-    type: source-revision
-    optional: false
-  producerCriteria:
-    type: result
-    optional: true
+  workItem: {type: work-item, optional: false}
+  sourceRevision: {type: source-revision, optional: false}
+  producerCriteria: {type: result, optional: true}
 steps:
   - id: work
     kind: agent
     needs: []
     inputs: {}
     action:
-      skill: architecture-reviewer
+      skill: zig-architecture-reviewer
     criteria:
-      - Independently confirm the frozen revision, approved constraints and review scope
-      - Compare implemented responsibilities and dependencies with accepted architectural constraints
-      - Trace affected callers and integration seams; verify public compatibility
-      - Assess affected persistence and migration constraints
-      - Verify ownership and resource lifetimes across affected components
-      - Assess relevant failure recovery, observability and performance invariants
-      - Compare design and ADR documentation with implementation and approved choices
-      - Perform relevant safe automated checks or experiments within the assigned budget; missing required verification stays unverified
+      - Independently bind findings to the frozen Zig revision and accepted constraints
+      - Trace module imports and build.zig wiring against project-defined boundaries and supported targets
+      - Verify allocator identity, borrowed versus owned data, arena lifetimes and pointer invalidation across APIs
+      - Assess real comptime or vtable needs, callback context lifetimes and foreign ABI compatibility
+      - Assess affected persistence and binary format migration constraints
+      - Verify partial initialization unwinds with errdefer and resources have clear deinit ownership
+      - Trace error unions, thread shutdown and relevant recovery, observability and performance invariants
+      - Compare design and ADR documentation with implementation and accepted choices
+      - Use current safe focused evidence within budget and report missing target, leak or failure-path verification honestly
     outputs:
-      findings:
-        type: findings
-        requiredOn:
-          - fail
+      findings: {type: findings, requiredOn: [fail]}
 completion:
   requires:
-    - step: work
-      outcome: pass
+    - {step: work, outcome: pass}
 outputs:
   findings:
     type: findings
-    requiredOn:
-      - fail
+    requiredOn: [fail]
     value:
-      - ref: steps.work
+      - {ref: steps.work}
   assessment:
     type: assessment
-    requiredOn:
-      - pass
+    requiredOn: [pass]
     value:
-      work:
-        ref: steps.work
-reviewKey: architecture
+      work: {ref: steps.work}

@@ -1,0 +1,58 @@
+skill: zig-architecture-reviewer
+mode: alias
+canonical: architecture-reviewer
+id: zig-architecture-reviewer
+version: 1
+profile: agent
+specialty: architecture-review
+role: reviewer
+inputs:
+  workItem:
+    type: work-item
+    optional: false
+  sourceRevision:
+    type: source-revision
+    optional: false
+  producerCriteria:
+    type: result
+    optional: true
+steps:
+  - id: work
+    kind: agent
+    needs: []
+    inputs: {}
+    action:
+      skill: architecture-reviewer
+    criteria:
+      - Independently confirm the frozen revision, approved constraints and review scope
+      - Compare implemented responsibilities and dependencies with accepted architectural constraints
+      - Trace affected callers and integration seams; verify public compatibility
+      - Assess affected persistence and migration constraints
+      - Verify ownership and resource lifetimes across affected components
+      - Assess relevant failure recovery, observability and performance invariants
+      - Compare design and ADR documentation with implementation and approved choices
+      - Perform relevant safe automated checks or experiments within the assigned budget; missing required verification stays unverified
+    outputs:
+      findings:
+        type: findings
+        requiredOn:
+          - fail
+completion:
+  requires:
+    - step: work
+      outcome: pass
+outputs:
+  findings:
+    type: findings
+    requiredOn:
+      - fail
+    value:
+      - ref: steps.work
+  assessment:
+    type: assessment
+    requiredOn:
+      - pass
+    value:
+      work:
+        ref: steps.work
+reviewKey: architecture

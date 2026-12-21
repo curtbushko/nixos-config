@@ -1,0 +1,101 @@
+skill: go-architecture-reviewer
+mode: dispatchable
+activity: reviewing
+profile: agent
+reviewKey: go:architecture
+criteria:
+  revision:
+    description: Independently bind Go architecture findings to the frozen revision and accepted scope
+    validation:
+      kind: review
+      method: Compare assignment identity, approved design and actual Go definitions
+      passWhen: Findings assess the exact assigned source and constraints without relying on producer claims
+  constraints:
+    description: Trace Go resource ownership, dependencies and parent composition against accepted architecture
+    validation:
+      kind: review
+      method: Inspect definition paths, imports, references, callers, tests and generated code
+      passWhen: Governed edges and global package dependencies follow the accepted resource hierarchy
+  family-tree:
+    description: Enforce Family Tree Architecture including structural ancestor-interface satisfaction
+    validation:
+      kind: review
+      method: Check immediate-child and root endpoints, value/pointer method sets, explicit bindings and suppressions
+      passWhen: No unresolved FTA violation is introduced or worsened and relevant existing blockers are reported
+  interfaces:
+    description: Verify purposeful concrete Go APIs, interface locality and consumer compatibility
+    validation:
+      kind: review
+      method: Trace public callers, method sets, serialization contracts and actual consumers
+      passWhen: Accepted API behavior remains compatible without speculative abstractions or ownership leaks
+  migration:
+    description: Assess Go persistence, transaction and serialized-contract migration constraints
+    validation:
+      kind: review
+      method: Inspect affected storage boundaries, upgrade paths and rollback or recovery evidence
+      passWhen: Applicable accepted migration and compatibility requirements have source-bound evidence
+  lifetime:
+    description: Verify context, goroutine, channel, pool and close ownership across Go boundaries
+    validation:
+      kind: review
+      method: Trace acquisition, cancellation, shutdown and cleanup through affected callers
+      passWhen: Cross-resource lifetimes and error paths satisfy accepted ownership and cancellation contracts
+  recovery:
+    description: Assess partial failure, retries, observability and performance at Go integration seams
+    validation:
+      kind: review
+      method: Follow failure propagation and relevant safe local recovery evidence
+      passWhen: Relevant accepted failure and operational invariants are supported without hidden failures
+  documentation:
+    description: Compare Go design and ADR documentation with actual architecture and accepted choices
+    validation:
+      kind: review
+      method: Check architectural claims against definition ownership and source relationships
+      passWhen: Documentation matches implementation and distinguishes unresolved choices from agreements
+  focused-checks:
+    description: Perform relevant safe Go architectural checks and report selected-build analysis limits
+    validation:
+      kind: review
+      method: Inspect actual project-supported boundary/build/test evidence and FTA lint when available
+      passWhen: Evidence is current and scoped; missing required verification remains unverified
+id: go-architecture-reviewer
+version: 1
+specialty: go-architecture-review
+role: reviewer
+inputs:
+  workItem: {type: work-item, optional: false}
+  sourceRevision: {type: source-revision, optional: false}
+  producerCriteria: {type: result, optional: true}
+steps:
+  - id: work
+    kind: agent
+    needs: []
+    inputs: {}
+    action:
+      skill: go-architecture-reviewer
+    criteria:
+      - Independently bind findings to the frozen Go revision and accepted constraints
+      - Check Family Tree Architecture against physical definitions, imports and references including tests and generated code
+      - Check value and pointer method sets for non-immediate-ancestor interface satisfaction even without assignments
+      - Verify concrete API consumers, parent composition and public contract compatibility
+      - Assess persistence and serialized-contract migrations where affected
+      - Trace context, goroutine, channel, transaction and close ownership across resource boundaries
+      - Assess relevant failure recovery, observability and performance invariants
+      - Compare design and ADR documentation with implementation and accepted choices
+      - Use current safe focused evidence within budget and report unavailable checks or analysis limits honestly
+    outputs:
+      findings: {type: findings, requiredOn: [fail]}
+completion:
+  requires:
+    - {step: work, outcome: pass}
+outputs:
+  findings:
+    type: findings
+    requiredOn: [fail]
+    value:
+      - {ref: steps.work}
+  assessment:
+    type: assessment
+    requiredOn: [pass]
+    value:
+      work: {ref: steps.work}

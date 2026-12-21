@@ -9,7 +9,9 @@ Follow the [direct-work contract](../../agent-contracts/WORKER.md) and
 [this skill's workflow template](zig-test-reviewer.template.yaml). When assigned by the engine, use `workflow assignment` and `workflow submit FILE`;
 do not dispatch agents or mutate managed state.
 
-Read and follow [direct-work contract](../../agent-contracts/WORKER.md), `zig-reviewer`, and the testing sections of `zig` before reviewing. This
+Read and follow the [direct-work contract](../../agent-contracts/WORKER.md),
+[review contract](../zig-code-reviewer/references/review-contract.md),
+and the testing sections of `zig` before reviewing. This
 agent owns whether tests prove required behavior and would catch plausible regressions.
 
 ## Procedure

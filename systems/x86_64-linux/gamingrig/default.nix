@@ -32,6 +32,15 @@
     services.wm.enable = true; # qt and wayland
   };
 
+  # Keep the kernel and out-of-tree modules on the same independently pinned set.
+  boot.kernelPackages = let
+    kernelPkgs = import inputs.kernel-nixpkgs {
+      system = pkgs.stdenv.hostPlatform.system;
+      config.allowUnfree = true; # NVIDIA kernel modules use this package set too.
+    };
+  in
+    kernelPkgs.linuxPackages_7_3;
+
   # Use the systemd-boot EFI boot loader.
   boot.loader.systemd-boot.enable = true;
   boot.loader.efi.canTouchEfiVariables = true;
@@ -341,15 +350,8 @@
     # accessible via `nvidia-settings`.
     nvidiaSettings = true;
 
-    # Optionally, you may need to select the approprate driver version for your specifc GPU.
-    package = config.boot.kernelPackages.nvidiaPackages.mkDriver {
-      version = "580.95.05";
-      sha256_64bit = "sha256-hJ7w746EK5gGss3p8RwTA9VPGpp2lGfk5dlhsv4Rgqc=";
-      sha256_aarch64 = "sha256-zLRCbpiik2fGDa+d80wqV3ZV1U1b4lRjzNQJsLLlICk=";
-      openSha256 = "sha256-RFwDGQOi9jVngVONCOB5m/IYKZIeGEle7h0+0yGnBEI=";
-      settingsSha256 = "sha256-F2wmUEaRrpR1Vz0TQSwVK4Fv13f3J9NJLtBe4UP2f14=";
-      persistencedSha256 = "sha256-QCwxXQfG/Pa7jSTBB0xD3lsIofcerAWWAHKvWjWGQtg=";
-    };
+    # 580.95.05 cannot build on Linux 7.3; keep the 580 branch with its compatibility fixes.
+    package = config.boot.kernelPackages.nvidiaPackages.legacy_580;
   };
 
   # Docker

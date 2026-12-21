@@ -9,10 +9,19 @@ references alone do not add a language.
 
 | Specialist | Trigger |
 |---|---|
-| architecture | Consequential interfaces, persistence, cross-component/operational design |
+| `go-architecture-reviewer` (`go:architecture`) | Consequential Go resource/interface/composition, persistence or cross-component changes; enforce Family Tree Architecture |
+| `node-architecture-reviewer` (`node:architecture`) | Consequential Node package/async boundaries, persistence, startup or shutdown changes |
+| `zig-architecture-reviewer` (`zig:architecture`) | Consequential Zig module/build wiring, allocator/lifetime, ABI or persistence changes |
 | security | Trust, permissions, untrusted input, sensitive operations/data |
 | usability | Human/automation task completion, errors/recovery, accessibility |
 | maintenance | Dependencies, repository configuration, CI, packaging/build/release |
+
+Select each triggered language architecture role as an independent pinned reviewer
+binding; mixed-language boundaries need each materially affected language's judgment.
+These scopes supplement code/test reviews, not replace them or collapse into a generic
+`architecture` verdict. Shared review transport does not confer another language's
+architectural authority. For other languages, report an uncovered consequential
+architecture scope rather than silently using an unrelated reviewer.
 
 Inspect actual behavior and the candidate diff, not filenames alone. If the selected
 bindings cannot cover the actual scope, do not accept it using unrelated reviewers.

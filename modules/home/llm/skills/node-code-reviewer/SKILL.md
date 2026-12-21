@@ -9,7 +9,7 @@ Follow the [direct-work contract](../../agent-contracts/WORKER.md) and
 [this skill's workflow template](node-code-reviewer.template.yaml). When assigned by the engine, use `workflow assignment` and `workflow submit FILE`;
 do not dispatch agents or mutate managed state.
 
-Read [direct-work contract](../../agent-contracts/WORKER.md), [review contract](../../agent-contracts/REVIEWING.md), and
+Read [direct-work contract](../../agent-contracts/WORKER.md), [review contract](references/review-contract.md), and
 the project conventions and [Node patterns](../node-developer/references/practices.md). This is a separately customizable language role, not a generic
 reviewer alias. Use a fresh context and the exact frozen revision/scope.
 

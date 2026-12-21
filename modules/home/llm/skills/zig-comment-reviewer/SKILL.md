@@ -9,7 +9,9 @@ Follow the [direct-work contract](../../agent-contracts/WORKER.md) and
 [this skill's workflow template](zig-comment-reviewer.template.yaml). When assigned by the engine, use `workflow assignment` and `workflow submit FILE`;
 do not dispatch agents or mutate managed state.
 
-Read and follow [direct-work contract](../../agent-contracts/WORKER.md) and `zig-reviewer` before reviewing. This agent owns whether code remains
+Read and follow the [direct-work contract](../../agent-contracts/WORKER.md) and
+[review contract](../zig-code-reviewer/references/review-contract.md) before reviewing.
+This agent owns whether code remains
 understandable to future maintainers without using comments to excuse unclear code.
 
 ## Standard
@@ -40,7 +42,7 @@ Broken, misleading, or materially misapplied references are blocking. Replacing 
 valid secondary source with a better primary source is normally a
 `NON_BLOCKING_SUGGESTION`.
 
-Return typed evidence for assigned scope `comment` using `zig-reviewer`'s contract;
+Return typed evidence for assigned scope `comment` using the review contract;
 submit assigned outputs and source/scenario evidence with `workflow submit FILE`. Never edit managed state.
 Missing rationale is blocking when a maintainer could reasonably violate a requirement,
 invariant, or safety property without it.

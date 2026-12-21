@@ -9,9 +9,11 @@ Follow the [direct-work contract](../../agent-contracts/WORKER.md) and
 [this skill's workflow template](go-code-reviewer.template.yaml). When assigned by the engine, use `workflow assignment` and `workflow submit FILE`;
 do not dispatch agents or mutate managed state.
 
-Read `go-reviewer` and the [direct-work contract](../../agent-contracts/WORKER.md) worker contract for review authority,
-then `golang` for language standards. Consult [code patterns](references/code-patterns.md) and
-[Go mistake patterns](../go-code-review/knowledge-base.md) for relevant risks.
+Read the [review contract](references/review-contract.md) for review authority,
+then `golang` for language standards. Consult [code patterns](references/code-patterns.md),
+[Go mistake patterns](references/knowledge-base.md) and
+[real-world patterns](references/real-world-patterns.md) for relevant risks.
+Patterns are contextual guidance, not mandates to add libraries or abstraction layers.
 
 ## Focus
 
@@ -36,7 +38,7 @@ Test-review approval is a separate gate; do not treat it as code approval.
 
 ## Output
 
-Return typed review evidence for assigned scope `go:code`, using `go-reviewer`:
+Return typed review evidence for assigned scope `go:code`, using the review contract:
 criterion evidence; stable findings with file:line, impact and required outcome;
 actual validation; nonblocking suggestions; limitations; verdict.
 Submit the assigned outputs and pass/fail/unverified outcome with `workflow submit FILE`.

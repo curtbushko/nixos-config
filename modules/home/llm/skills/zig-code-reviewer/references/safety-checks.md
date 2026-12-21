@@ -1,13 +1,9 @@
----
-name: zig-code-review
-description: Use when reviewing Zig code for memory safety, resource leaks, error handling gaps, undefined behavior, allocator misuse, and semantic dead code.
----
+# Zig Code Review Safety Checks
 
-# Zig Code Review Skill
-
-Auto-triggers when reviewing Zig code. Catches memory-safety, resource,
-error-handling, allocator, undefined-behavior, and semantic dead-code mistakes.
-The triggered independent `architecture-reviewer` owns architectural verdicts.
+Apply these checks as part of `zig-code-reviewer`, not as a separate review role.
+Check memory-safety, resource, error-handling, allocator, undefined-behavior,
+and semantic dead-code mistakes.
+The triggered independent `zig-architecture-reviewer` owns Zig architectural verdicts.
 
 ## Critical Rule
 
@@ -75,7 +71,7 @@ When flagging, name the specific symbol, list every reference found, and state w
 
 ## Reference Knowledge Base
 
-See `knowledge-base.md` for the full pattern reference.
+See the [knowledge base](knowledge-base.md) for the full pattern reference.
 
 ## Example Output
 

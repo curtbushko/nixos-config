@@ -40,7 +40,7 @@ in
         "$out/bin/workflow" --store "$TMPDIR/workflow-install-state" template bootstrap > "$TMPDIR/workflow-bootstrap.json"
       env -i HOME="$TMPDIR/workflow-install-home" PATH=/nonexistent \
         "$out/bin/workflow" --store "$TMPDIR/workflow-install-state" template list > "$TMPDIR/workflow-templates.json"
-      for expected in runtime-dispatch@1 director@1 story-delivery@1 subtask-delivery@1 story-acceptance@1 go-builder@1 zig-builder@1; do
+      for expected in runtime-dispatch@1 director@1 story-delivery@1 subtask-delivery@1 story-acceptance@1 go-developer@1 node-developer@1 zig-developer@1; do
         ${jq}/bin/jq -e --arg id "$expected" 'index($id) != null' "$TMPDIR/workflow-templates.json" >/dev/null
       done
       test -f ${resources}/skills/director/SKILL.md

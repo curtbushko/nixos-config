@@ -1,0 +1,101 @@
+skill: node-architecture-reviewer
+mode: dispatchable
+activity: reviewing
+profile: agent
+reviewKey: node:architecture
+criteria:
+  revision:
+    description: Independently bind Node architecture findings to the frozen revision and accepted scope
+    validation:
+      kind: review
+      method: Compare assignment identity, approved design and actual Node runtime dependencies
+      passWhen: Findings assess the exact assigned source and constraints without relying on producer claims
+  constraints:
+    description: Verify project-defined Node package responsibilities and dependency direction
+    validation:
+      kind: review
+      method: Trace import, require and dynamic-import edges, package exports and real consumers
+      passWhen: Boundaries follow accepted design without mandatory service layers or framework changes
+  async-boundaries:
+    description: Verify promise ownership, AbortSignal propagation, backpressure and concurrency limits
+    validation:
+      kind: review
+      method: Trace awaited and detached tasks, stream or queue boundaries and rejection handling
+      passWhen: Async work has explicit lifetime and failure owners with accepted ordering and bounded resource use
+  interfaces:
+    description: Assess Node public exports, ESM or CommonJS interoperation and runtime contracts
+    validation:
+      kind: review
+      method: Trace package resolution, initialization cycles, TypeScript erasure and external consumers
+      passWhen: Supported runtimes and consumers retain compatible behavior with actual runtime validation
+  migration:
+    description: Assess Node persistence, serialized-contract and idempotency migration constraints
+    validation:
+      kind: review
+      method: Inspect schema changes, retry and transaction boundaries and upgrade or recovery evidence
+      passWhen: Applicable accepted migration and compatibility requirements have source-bound evidence
+  lifetime:
+    description: Verify server, pool, worker, timer, listener and subscription lifecycle ownership
+    validation:
+      kind: review
+      method: Trace startup rollback, cancellation, draining, bounded shutdown and repeated initialization
+      passWhen: Affected resources have clear cleanup owners across success, timeout and failure paths
+  recovery:
+    description: Assess Node partial failure, event-loop blocking, observability and performance invariants
+    validation:
+      kind: review
+      method: Follow boundary failures, disconnects, memory retention and relevant safe recovery evidence
+      passWhen: Relevant accepted recovery and operational constraints are supported without hidden rejections
+  documentation:
+    description: Compare Node design and ADR documentation with module and async ownership contracts
+    validation:
+      kind: review
+      method: Check architectural claims against runtime source and approved decisions
+      passWhen: Documentation matches implementation and distinguishes unresolved choices from agreements
+  focused-checks:
+    description: Perform safe Node module-resolution and lifecycle checks within supported runtime and budget limits
+    validation:
+      kind: review
+      method: Inspect project-supported build, package and integration evidence beyond mocked promise success
+      passWhen: Evidence is current and scoped; missing required runtime or lifecycle verification remains unverified
+id: node-architecture-reviewer
+version: 1
+specialty: node-architecture-review
+role: reviewer
+inputs:
+  workItem: {type: work-item, optional: false}
+  sourceRevision: {type: source-revision, optional: false}
+  producerCriteria: {type: result, optional: true}
+steps:
+  - id: work
+    kind: agent
+    needs: []
+    inputs: {}
+    action:
+      skill: node-architecture-reviewer
+    criteria:
+      - Independently bind findings to the frozen Node revision and accepted constraints
+      - Trace runtime package boundaries, imports, exports and real consumers without imposing framework layers
+      - Verify promise ownership, rejection handling, AbortSignal propagation, backpressure and concurrency limits
+      - Assess ESM or CommonJS interoperation, initialization cycles, supported runtimes and public contracts
+      - Assess affected persistence, serialized-contract, retry and idempotency migration constraints
+      - Trace startup rollback and bounded shutdown of servers, workers, pools, listeners and timers
+      - Assess relevant partial failure, event-loop, observability and performance invariants
+      - Compare design and ADR documentation with implementation and accepted choices
+      - Use current safe focused evidence within budget and report unavailable runtime or lifecycle checks honestly
+    outputs:
+      findings: {type: findings, requiredOn: [fail]}
+completion:
+  requires:
+    - {step: work, outcome: pass}
+outputs:
+  findings:
+    type: findings
+    requiredOn: [fail]
+    value:
+      - {ref: steps.work}
+  assessment:
+    type: assessment
+    requiredOn: [pass]
+    value:
+      work: {ref: steps.work}
