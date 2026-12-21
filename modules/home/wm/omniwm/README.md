@@ -1,6 +1,6 @@
 # OmniWM trial on m4-pro
 
-OmniWM 0.7.4 uses niri scrolling layout. **Option/Alt** controls desktop focus;
+OmniWM 0.9.5 uses niri scrolling layout. **Option/Alt** controls desktop focus;
 **Option+Control** moves and sizes windows. **Command/Super** is reserved for
 application content, except the familiar Cmd+Tab overview binding. Niri uses the
 same desktop shortcuts. skhd supplies aliases and application launch commands.
@@ -128,18 +128,23 @@ Tests: `bash modules/home/wm/omniwm/tests/permissions.sh`.
 
 ## Configuration and validation
 
-`settings.nix` overlays the required 0.7.4 fields in `defaults.json`;
-`hotkey-ids.json` contains its required action IDs. These are upstream defaults,
-not personal monitor assignments. `bindings.nix` is the shortcut source.
-Recheck the schema/action IDs before upgrading to a version that changes them.
+`settings.luau` contains personal overrides for OmniWM 0.9.5. Unspecified
+settings use upstream defaults; native hotkeys remain disabled in favor of
+skhd. The workspace bar is explicitly disabled, hiding its bundled widgets.
+`bindings.nix` is the shortcut source. Recheck the schema before upgrading.
+The old `settings.nix`, `defaults.json`, and `hotkey-ids.json` describe the
+legacy 0.7.4 TOML configuration and are no longer deployed.
 
-Home Manager writes `~/.config/omniwm/settings.toml`, `skhdrc`, and this file.
-The TOML is read-only; edit the repository rather than GUI settings. No full
-system switch is needed for the initial trial. The original settings are saved
-as `~/.config/omniwm/settings.toml.before-omniwm-trial`.
+Home Manager writes `~/.config/omniwm/settings.luau`, `skhdrc`, and this file.
+The managed Luau file is read-only; edit the repository rather than GUI settings.
+Activation replaces OmniWM's generated `settings.luau` with the managed symlink,
+including any GUI edits. Back up local changes before activation.
+OmniWM reloads Luau settings when they change. The original pre-trial TOML is
+saved as `~/.config/omniwm/settings.toml.before-omniwm-trial`.
 
 ```sh
 nix eval --file modules/home/wm/omniwm/tests/check.nix
+nix eval --file modules/home/wm/omniwm/tests/luau.nix
 ```
 
 To stop the trial, quit OmniWM, then run:

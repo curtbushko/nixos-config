@@ -37,14 +37,27 @@
   # Use CustomUserPreferences for settings that don't have dedicated nix-darwin options
   # This is the declarative way to set macOS preferences (better than defaults write in scripts)
   system.defaults.CustomUserPreferences = {
-    # Disable Siri completely
+    # Disable Siri entry points, including voice activation and Type to Siri.
     "com.apple.Siri" = {
       StatusMenuVisible = false;
       UserHasDeclinedEnable = true;
+      VoiceTriggerEnabled = false;
+      TypeToSiriEnabled = false;
+      LockscreenEnabled = false;
+      SiriPrefsContinuityEnabled = false;
     };
     "com.apple.assistant.support" = {
       "Assistant Enabled" = 0;
+      "Dictation Enabled" = false;
       "Search Queries Data Sharing Status" = 2; # Disable search queries data sharing
+    };
+    "com.apple.HIToolbox".AppleDictationAutoEnable = false;
+    "com.apple.speech.recognition.AppleSpeechRecognition.prefs" = {
+      DictationIMMasterDictationEnabled = false;
+    };
+    "com.apple.voicetrigger" = {
+      "VoiceTrigger Enabled" = false;
+      "Remote Darwin VoiceTrigger Enabled" = false;
     };
 
     # ========================================================================
@@ -106,6 +119,9 @@
       VisualIntelligenceEnabled = false;
     };
 
+    # Notifications > Summarize Notifications (separate from notificationcenter).
+    "com.apple.ncprefs".summarize_previews = false;
+
     # Disable notification prioritization AI
     "com.apple.notificationcenter" = {
       IntelligentBreakthroughEnabled = false;
@@ -118,11 +134,17 @@
       IntelligentMailEnabled = false;
       SmartReplyEnabled = false;
       SummarizationEnabled = false;
+      # Mail > Viewing and Composing use these app-specific switches.
+      DisableAutomaticMessageSummarization = true;
+      PersonalizedSmartReplies = false;
+      ShowSmartReplySuggestions = false;
       PrioritySenderEnabled = false;
     };
 
     # Disable messages AI features
     "com.apple.MobileSMS" = {
+      # Messages > Settings > Summarize Messages.
+      messageSummarizationEnabled = false;
       SmartReplyEnabled = false;
       IntelligentSuggestionsEnabled = false;
     };
@@ -226,6 +248,19 @@
     # ========================================================================
     # INTELLIGENCE & AI SERVICES
     # ========================================================================
+    # Voice activation, Voice Control/Dictation, and newer Siri helpers.
+    # macOS may protect these jobs; report failures rather than claiming success.
+    for voice_service in com.apple.corespeechd com.apple.DictationIM com.apple.assistant_cdmd com.apple.siriusergroundingd; do
+      if ! /usr/bin/sudo -u "$CURRENT_USER" /bin/launchctl disable "gui/$USER_UID/$voice_service"; then
+        echo "Could not disable $voice_service; check Siri and Accessibility settings." >&2
+      fi
+      if /bin/launchctl print "gui/$USER_UID/$voice_service" >/dev/null 2>&1; then
+        if ! /usr/bin/sudo -u "$CURRENT_USER" /bin/launchctl bootout "gui/$USER_UID/$voice_service"; then
+          echo "Could not stop $voice_service; macOS may protect this service." >&2
+        fi
+      fi
+    done
+
     # Siri services - disable in all domains (gui, user, system) for defense-in-depth
     # GUI domain (primary)
     /usr/bin/sudo -u "$CURRENT_USER" /bin/launchctl disable "gui/$USER_UID/com.apple.assistantd" 2>/dev/null || true

@@ -5,7 +5,6 @@
   ...
 }: let
   cfg = config.ns.wm.omniwm;
-  settingsFormat = pkgs.formats.toml {};
   bindings = import ./omniwm/bindings.nix;
   permissionCheck = pkgs.writeScriptBin "omniwm-permissions" (builtins.readFile ../scripts/omniwm-permissions);
   skhdConfig = pkgs.writeText "omniwm-skhdrc" (import ./omniwm/render-skhd.nix bindings);
@@ -33,7 +32,11 @@ in {
       fi
     '';
     xdg.configFile = {
-      "omniwm/settings.toml".source = settingsFormat.generate "omniwm-settings.toml" (import ./omniwm/settings.nix);
+      "omniwm/settings.luau" = {
+        source = ./omniwm/settings.luau;
+        # Replace OmniWM's generated file with the managed configuration.
+        force = true;
+      };
       "omniwm/skhdrc".source = skhdConfig;
       "omniwm/KEYBINDINGS.md".source = ./omniwm/README.md;
     };
