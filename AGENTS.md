@@ -122,6 +122,7 @@ Use the narrowest useful validation first, then broaden before finishing when pr
 
 - Documentation-only change: inspect the rendered Markdown/source diff; no build is normally needed.
 - Nix formatting: `task fmt`
+- Use `task fmt` for Nix formatting rather than invoking Alejandra directly; the Taskfile owns formatter flags, including quiet output.
 - Flake evaluation: `nix flake check`
 - Current-host build/test: `task test`
 - NixOS dry run: `task dry-build`

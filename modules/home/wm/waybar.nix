@@ -49,6 +49,7 @@ in {
             orientation = "horizontal";
             modules = [
               "network"
+              "network#wifi"
             ];
           };
 
@@ -59,6 +60,17 @@ in {
             format-linked = "󱘖 {ifname} (No IP)";
             format-disconnected = " Disconnected";
             format-alt = "󰤨 {essid}";
+            interval = 5;
+          };
+
+          # Track Wi-Fi independently, including while Ethernet is the default route.
+          "network#wifi" = {
+            interface = "wlp*";
+            format-wifi = "󰤨 {essid} {signalStrength}%";
+            format-linked = "󰤨 {essid} (No IP)";
+            format-disconnected = "󰤭 Wi-Fi disconnected";
+            format-disabled = "󰤭 Wi-Fi disabled";
+            tooltip-format-wifi = "{essid}\n{ifname}: {ipaddr}\nSignal: {signalStrength}%";
             interval = 5;
           };
 

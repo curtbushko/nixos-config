@@ -9,6 +9,7 @@
     # Include the results of the hardware scan.
     ./hardware-configuration.nix
     ../../../modules/nixos/base
+    inputs.sops-nix.nixosModules.sops
   ];
 
   # StevenBlack/hosts blocklist configuration
@@ -21,9 +22,13 @@
   };
 
   ns = {
-    services.rex.enable = true;
+    services.rex = {
+      enable = true;
+      lanAddress = "192.168.2.172";
+    };
     hardware.audio.enable = true;
     hardware.cpu.enable = true;
+    hardware.steam-frame.enable = true;
     services.cron.enable = true;
     services.llm.enable = true;
     services.minecraft.dj-server.enable = false;
@@ -51,9 +56,63 @@
   boot.binfmt.emulatedSystems = ["aarch64-linux" "armv7l-linux"];
 
   networking.hostName = "gamingrig"; # Define your hostname.
-  # Pick only one of the below networking options.
-  #networking.wireless.enable = true;  # Enables wireless support via wpa_supplicant.
-  networking.networkmanager.enable = true; # Easiest to use and most distros use this by default.
+  # Decrypt only at activation; credentials never enter the Nix store.
+  sops.secrets.wifi-env = {
+    sopsFile = ../../../secrets/secrets.env;
+    format = "dotenv";
+    key = "";
+    mode = "0400";
+    restartUnits = ["wifi-environment.service" "NetworkManager-ensure-profiles.service"];
+  };
+  # systemd EnvironmentFile does not accept dotenv's optional export prefix.
+  systemd.services.wifi-environment = {
+    description = "Prepare Wi-Fi environment assignments for NetworkManager";
+    before = ["NetworkManager-ensure-profiles.service"];
+    requiredBy = ["NetworkManager-ensure-profiles.service"];
+    serviceConfig = {
+      Type = "oneshot";
+      RemainAfterExit = true;
+      RuntimeDirectory = "wifi-environment";
+      RuntimeDirectoryMode = "0700";
+      UMask = "0077";
+    };
+    script = ''
+      set -euo pipefail
+      umask 077
+      ${pkgs.gnused}/bin/sed -nE 's/^[[:blank:]]*(export[[:blank:]]+)?(VR_SSID|VR_PASSWORD)=/\2=/p' \
+        ${lib.escapeShellArg config.sops.secrets.wifi-env.path} > "$RUNTIME_DIRECTORY/environment"
+      for name in VR_SSID VR_PASSWORD; do
+        if ! ${pkgs.gnugrep}/bin/grep -q "^$name=." "$RUNTIME_DIRECTORY/environment"; then
+          printf 'Missing required Wi-Fi environment assignment: %s\n' "$name" >&2
+          exit 1
+        fi
+      done
+    '';
+  };
+  networking.networkmanager = {
+    enable = true;
+    ensureProfiles = {
+      environmentFiles = ["/run/wifi-environment/environment"];
+      profiles.vr-wifi = {
+        connection = {
+          id = "vr-wifi";
+          type = "wifi";
+          interface-name = "wlp9s0";
+          autoconnect = true;
+        };
+        wifi = {
+          mode = "infrastructure";
+          ssid = "$VR_SSID";
+        };
+        wifi-security = {
+          key-mgmt = "wpa-psk";
+          psk = "$VR_PASSWORD";
+        };
+        ipv4.method = "auto";
+        ipv6.method = "auto";
+      };
+    };
+  };
   networking.interfaces.eno1.wakeOnLan.enable = true;
 
   # Ensure WoL is enabled before suspend (NixOS wakeOnLan only sets it at boot)

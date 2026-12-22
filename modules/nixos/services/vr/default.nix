@@ -1,12 +1,16 @@
 {
   config,
-  inputs,
   lib,
   pkgs,
   ...
 }: let
   inherit (lib) types mkOption mkIf;
   cfg = config.ns.services.vr;
+  # Use only the upstream rules; the full package also pulls in the server.
+  slimevrUdevRules = pkgs.runCommand "slimevr-udev-rules" {} ''
+    install -Dm644 ${pkgs.slimevr.src}/gui/electron/resources/69-slimevr-devices.rules \
+      "$out/lib/udev/rules.d/69-slimevr-devices.rules"
+  '';
 in {
   options.ns.services.vr = {
     enable = mkOption {
@@ -22,8 +26,13 @@ in {
     # should allow scripts that use /bin/bash to work
     services.envfs.enable = true;
 
-    # Enable udev rules for slimevr devices
-    services.udev.packages = [pkgs.slimevr];
+    services.udev.packages = [slimevrUdevRules];
+
+    # SteamVR setup requests authenticated elevation to configure scheduling.
+    security.polkit.enablePkexecWrapper = true;
+
+    # SlimeVR tracker discovery and data.
+    networking.firewall.allowedUDPPorts = [6969];
 
     environment.systemPackages = with pkgs; [
       android-tools
@@ -50,17 +59,23 @@ in {
       python3
       python3Packages.pycairo
       python3Packages.pygobject3
-      slimevr
     ];
 
     programs.steam = {
       enable = true;
+      package = pkgs.steam.override {
+        # SteamVR's legacy Qt cannot parse Niri's "wayland;xcb" fallback list.
+        extraEnv.QT_QPA_PLATFORM = "xcb";
+      };
       remotePlay.openFirewall = true; # Open ports in the firewall for Steam Remote Play
       dedicatedServer.openFirewall = true; # Open ports in the firewall for Source Dedicated Server
       localNetworkGameTransfers.openFirewall = true;
       gamescopeSession.enable = true;
-      extraPackages = with pkgs; [
-        monado-vulkan-layers
+      extraPackages = [
+        pkgs.monado-vulkan-layers
+        # SteamVR's bundled xcb plugin needs X11 session management libraries.
+        pkgs.libSM
+        pkgs.libICE
       ];
     };
     programs.gamescope = {
@@ -77,9 +92,29 @@ in {
     };
     hardware.graphics.extraPackages = [pkgs.monado-vulkan-layers pkgs.gamemode];
 
-    # SteamVR is installed into the user's Steam library, which is unavailable
-    # inside Nix's build sandbox and cannot be a declarative security-wrapper source.
-    # Steam/Monado manage the user-installed launchers directly.
+    # Steam updates can replace the launcher and clear its scheduling capability.
+    system.activationScripts.steamvrCapabilities = {
+      deps = ["users"];
+      text = ''
+        (
+          launcher=${lib.escapeShellArg "${config.users.users.curtbushko.home}/.local/share/Steam/steamapps/common/SteamVR/bin/linux64/vrcompositor-launcher"}
+          if [[ -f "$launcher" && ! -L "$launcher" ]]; then
+            if ! exec 9< "$launcher"; then
+              echo "SteamVR: could not open launcher; skipping capability setup" >&2
+              exit 0
+            fi
+            # Pin the file across checks; never grant capabilities to another owner's file.
+            if [[ -f /proc/self/fd/9 && "$(${pkgs.coreutils}/bin/stat -Lc '%U:%h' /proc/self/fd/9)" == curtbushko:1 ]]; then
+              if ! ${pkgs.libcap}/bin/setcap cap_sys_nice=eip /proc/self/fd/9; then
+                echo "SteamVR: could not apply CAP_SYS_NICE to launcher" >&2
+              fi
+            else
+              echo "SteamVR: skipping launcher with unexpected ownership or hard links" >&2
+            fi
+          fi
+        )
+      '';
+    };
 
     # Configure WiVRn
     services.wivrn = {
