@@ -4,7 +4,10 @@ let
   flake = builtins.getFlake "git+file://${toString root}";
   lib = flake.inputs.nixpkgs.lib;
   pkgs = flake.inputs.nixpkgs.legacyPackages.x86_64-linux.extend (_: prev: {
-    ns.leaf = prev.callPackage ../../../../packages/leaf {inputs = flake.inputs;};
+    ns = {
+      leaf = prev.callPackage ../../../../packages/leaf {inputs = flake.inputs;};
+      terminal-browser = prev.callPackage ../../../../packages/terminal-browser {};
+    };
   });
   tools = {config, ...}:
     builtins.removeAttrs (import ../default.nix {
@@ -19,6 +22,14 @@ let
           options.home.packages = lib.mkOption {
             type = lib.types.listOf lib.types.package;
             default = [];
+          };
+          options.home.activation = lib.mkOption {
+            type = lib.types.attrsOf lib.types.anything;
+            default = {};
+          };
+          options.home.shellAliases = lib.mkOption {
+            type = lib.types.attrsOf lib.types.str;
+            default = {};
           };
           options.programs.worktrunk.package = lib.mkOption {type = lib.types.package;};
           config.ns.tools = settings;
