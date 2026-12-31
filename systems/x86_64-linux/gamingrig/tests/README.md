@@ -1,6 +1,19 @@
 # Gamingrig kernel validation
 
-## Scope
+## NVIDIA update — 2026-12-30
+
+Gamingrig now selects **620.85.02** via `nvidiaPackages.stable` from the existing
+pinned kernel package set. Its source hashes are supplied by that pin; no input
+or lock-file update was needed. Proprietary modules and existing NVIDIA settings
+are unchanged.
+
+The updated version/selection regression test, Nix formatting, and full-system
+derivation evaluation pass. The NVIDIA kernel-module build passes, with
+`nvidia.ko.xz` reporting version **620.85.02** and kernel ABI **7.3.9**. A full-system
+build and runtime graphics validation have not been performed for this update.
+No activation or reboot was performed.
+
+## Original kernel-pin scope
 
 Approved proposal `NIXOS-20261221-115418`: independently pin gamingrig's
 kernel without updating the main system package set. No activation or reboot.
@@ -57,7 +70,7 @@ on this host and changes the running configuration.
   this does not prove every optional tool is functional. Package-collision
   warnings also appear in the system package environment.
 
-## Still requires runtime validation
+## Runtime follow-up recorded on 2026-12-21
 
 The machine still runs **6.18.60**. Before activation, complete the full-system
 build and assess any remaining warnings. After an explicitly authorized boot,

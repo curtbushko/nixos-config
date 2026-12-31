@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+# Keep the tracking backend independent of the control window.
+set -euo pipefail
+umask 077
+fail() {
+	printf 'SlimeVR session: %s\n' "$1" >&2
+	exit 1
+}
+if [[ "${1:-}" == --help ]]; then
+	printf 'Usage: vr-slimevr server|gui\nClosing the GUI leaves the managed backend running.\n'
+	exit 0
+fi
+[[ $# == 1 && ("$1" == server || "$1" == gui) ]] || fail 'Expected server or gui.'
+for tool in jq systemctl; do command -v "$tool" >/dev/null || fail "Required command missing: $tool"; done
+config="${VR_SESSION_CONFIG:-${XDG_CONFIG_HOME:-$HOME/.config}/vr-session/config.json}"
+[[ -r "$config" ]] || fail "Missing configuration: $config"
+if [[ "$1" == server ]]; then
+	server=$(jq -er '.slimevrServer | select(type == "string" and startswith("/"))' "$config")
+	[[ -x "$server" ]] || fail "Backend executable unavailable: $server"
+	exec "$server" run
+fi
+gui=$(jq -er '.slimevrGui | select(type == "string" and startswith("/"))' "$config")
+[[ -x "$gui" ]] || fail "GUI executable unavailable: $gui"
+systemctl --user start vr-slimevr.service
+# Use the GUI's existing-server mode; the backend belongs to systemd, not this window.
+exec "$gui" --skip-server-if-running --ozone-platform=x11

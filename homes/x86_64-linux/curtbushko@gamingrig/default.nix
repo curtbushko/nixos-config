@@ -3,7 +3,6 @@
   pkgs,
   # You also have access to your flake's inputs.
   inputs,
-  config,
   ...
 }: {
   home.stateVersion = "18.09";
@@ -27,7 +26,10 @@
       enable = true;
       waveform.enable = true;
     };
-    gaming.enable = true;
+    gaming = {
+      enable = true;
+      vr.enable = true;
+    };
     im.enable = true;
     k8s.enable = true;
     git.enable = true;

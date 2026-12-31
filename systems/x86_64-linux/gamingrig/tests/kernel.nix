@@ -13,10 +13,12 @@ in
   assert builtins.all (name: builtins.elem name config.boot.initrd.availableKernelModules) ["nvme" "xhci_pci" "ahci" "usbhid" "usb_storage" "sd_mod"];
   assert builtins.all (name: builtins.elem name config.boot.kernelModules) ["kvm-amd" "i2c-dev" "nct6775"];
   assert builtins.all (name: builtins.elem name config.boot.blacklistedKernelModules) ["amdgpu" "nouveau"];
+  assert builtins.elem "cfg80211.ieee80211_regdom=CA" config.boot.kernelParams;
+  assert config.hardware.wirelessRegulatoryDatabase;
   assert builtins.elem "nvidia-drm.fbdev=1" config.boot.kernelParams;
   assert builtins.elem "nvidia.NVreg_PreserveVideoMemoryAllocations=1" config.boot.kernelParams;
-  assert config.hardware.nvidia.package.version == "580.196.07";
-  assert config.hardware.nvidia.package.mod.drvPath == config.boot.kernelPackages.nvidiaPackages.legacy_580.mod.drvPath;
+  assert config.hardware.nvidia.package.version == "620.85.02";
+  assert config.hardware.nvidia.package.mod.drvPath == config.boot.kernelPackages.nvidiaPackages.stable.mod.drvPath;
   assert !config.hardware.nvidia.open;
   assert config.hardware.nvidia.modesetting.enable;
   assert config.hardware.nvidia.powerManagement.enable;

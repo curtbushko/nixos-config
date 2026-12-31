@@ -31,8 +31,8 @@ in {
     # SteamVR setup requests authenticated elevation to configure scheduling.
     security.polkit.enablePkexecWrapper = true;
 
-    # SlimeVR tracker discovery and data.
-    networking.firewall.allowedUDPPorts = [6969];
+    # SlimeVR tracker data and Steam Frame VR streaming.
+    networking.firewall.allowedUDPPorts = [6969 10400 10401];
 
     environment.systemPackages = with pkgs; [
       android-tools
@@ -64,6 +64,8 @@ in {
     programs.steam = {
       enable = true;
       package = pkgs.steam.override {
+        # Apply to desktop, URI and managed launches, not only the VR helper.
+        extraArgs = "-pipewire -vrlinkforceenable";
         # SteamVR's legacy Qt cannot parse Niri's "wayland;xcb" fallback list.
         extraEnv.QT_QPA_PLATFORM = "xcb";
       };

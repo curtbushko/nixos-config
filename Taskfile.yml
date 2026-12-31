@@ -292,6 +292,32 @@ tasks:
     cmds:
       - git status --short
 
+  agent-verify-vr-session:
+    desc: Check ordered VR startup, SlimeVR backend ownership and Home Manager configuration
+    cmds:
+      - nix-instantiate --eval --strict modules/home/gaming/tests/vr-driver.nix
+      - nix-instantiate --eval --strict --read-write-mode modules/home/gaming/tests/vr-session.nix
+      - bash modules/home/scripts/tests/vr-session_test.sh
+      - bash modules/home/scripts/tests/vr-slimevr_test.sh
+      - shellcheck modules/home/scripts/vr-session modules/home/scripts/vr-slimevr modules/home/scripts/tests/vr-session_test.sh modules/home/scripts/tests/vr-slimevr_test.sh
+      - shfmt -d modules/home/scripts/vr-session modules/home/scripts/vr-slimevr modules/home/scripts/tests/vr-session_test.sh modules/home/scripts/tests/vr-slimevr_test.sh
+
+  agent-build-vr-session:
+    desc: Build SlimeVR driver and gamingrig Home Manager without activation
+    cmds:
+      - nix build --impure --no-link .#slimevr-openvr-driver
+      - nix build --impure --no-link .#nixosConfigurations.gamingrig.config.home-manager.users.curtbushko.home.activationPackage
+
+
+  agent-verify-steam-frame:
+    desc: Check Steam Frame configuration and isolated adapter workarounds
+    cmds:
+      - nix-instantiate --eval --strict modules/nixos/hardware/steam-frame/tests/config.nix
+      - bash modules/nixos/hardware/steam-frame/tests/power-save_test.sh
+      - bash modules/nixos/hardware/steam-frame/tests/reconcile_test.sh
+      - shellcheck modules/nixos/hardware/steam-frame/tests/power-save_test.sh modules/nixos/hardware/steam-frame/tests/reconcile_test.sh
+      - shfmt -d modules/nixos/hardware/steam-frame/tests/power-save_test.sh modules/nixos/hardware/steam-frame/tests/reconcile_test.sh
+
   agent-verify-fast:
     desc: Run fast deterministic checks for an agent workflow
     cmds:
@@ -330,6 +356,8 @@ tasks:
       - bash modules/nixos/nix-cache-gamingrig/tests/cache-removal_test.sh
       - shellcheck modules/nixos/nix-cache-gamingrig/tests/cache-removal_test.sh
       - shfmt -d modules/nixos/nix-cache-gamingrig/tests/cache-removal_test.sh
+      - task: agent-verify-steam-frame
+      - task: agent-verify-vr-session
       - task: agent-verify-contracts
       - task: agent-verify-skills
       - bash modules/home/scripts/tests/workspace_test.sh

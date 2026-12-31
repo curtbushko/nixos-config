@@ -69,6 +69,8 @@
   rex-theme-install = pkgs.writeScriptBin "rex-theme-install" (builtins.readFile ./rex-theme-install);
   snippet = pkgs.writeScriptBin "snippet" (builtins.readFile ./snippet);
   tailssh = pkgs.writeScriptBin "tailssh" (builtins.readFile ./tailssh);
+  vr-slimevr = pkgs.writeScriptBin "vr-slimevr" (builtins.readFile ./vr-slimevr);
+  vr-session = pkgs.writeScriptBin "vr-session" (builtins.readFile ./vr-session);
   wake-gamingrig = pkgs.writeScriptBin "wake-gamingrig" (builtins.readFile ./wake-gamingrig);
   workspace-to-worktrees = pkgs.writeScriptBin "workspace-to-worktrees" (builtins.readFile ./workspace-to-worktrees);
   workspace-sync-main = pkgs.writeScriptBin "workspace-sync-main" (builtins.readFile ./workspace-sync-main);
@@ -150,6 +152,8 @@ in {
       ++ (lib.optionals isLinux [
         auto-sleep
         hyprstart
+        vr-slimevr
+        vr-session
       ]);
   };
 }

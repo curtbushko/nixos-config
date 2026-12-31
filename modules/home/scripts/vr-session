@@ -1,0 +1,64 @@
+#!/usr/bin/env bash
+# Ordered start requests only. Steam owns its runtime and game processes.
+set -euo pipefail
+umask 077
+notify() {
+	if command -v notify-send >/dev/null; then notify-send 'VR Session' "$1" || true; fi
+}
+fail() {
+	printf 'VR Session: %s\n' "$1" >&2
+	notify "$1"
+	exit 1
+}
+usage() { printf 'Usage: vr-session launch GAME | stop\nSteam owns SteamVR and games. Stop leaves them running.\n'; }
+if [[ "${1:-}" == --help ]]; then
+	usage
+	exit 0
+fi
+for tool in jq systemctl timeout flock mkdir id; do
+	command -v "$tool" >/dev/null || fail "Required command missing: $tool"
+done
+config="${VR_SESSION_CONFIG:-${XDG_CONFIG_HOME:-$HOME/.config}/vr-session/config.json}"
+[[ -r "$config" ]] || fail "Missing configuration: $config"
+case "${1:-}" in
+launch)
+	[[ $# == 2 ]] || {
+		usage >&2
+		exit 64
+	}
+	app=$(jq -er --arg game "$2" '.games[$game].appId // empty' "$config") || fail "Unknown VR game: $2"
+	[[ "$app" =~ ^[0-9]+$ ]] || fail 'Invalid configured Steam application ID.'
+	systemctl --user start --no-block "vr-game@$app.service"
+	notify "Starting $2. Progress: journalctl --user -fu vr-game@$app.service"
+	exit 0
+	;;
+stop) exec systemctl --user stop vr-session.target ;;
+run)
+	[[ $# == 2 && "$2" =~ ^[0-9]+$ ]] || {
+		usage >&2
+		exit 64
+	}
+	app="$2"
+	;;
+*)
+	usage >&2
+	exit 64
+	;;
+esac
+jq -e --arg app "$app" 'any(.games[]; .appId == $app)' "$config" >/dev/null || fail "Steam application $app is not configured."
+steam=$(jq -er '.steam | select(type == "string" and startswith("/"))' "$config")
+[[ -x "$steam" ]] || fail "Steam executable unavailable: $steam"
+runtime="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
+[[ -d "$runtime" && -O "$runtime" ]] || fail 'No user-owned session runtime directory is available.'
+mkdir -p "$runtime/vr-session"
+exec 9>"$runtime/vr-session/launch.lock"
+flock -n 9 || fail 'Another VR launch is already in progress.'
+unset LD_PRELOAD LD_LIBRARY_PATH STEAMVR_APPKEY
+printf 'VR Session: starting managed helpers.\n'
+systemctl --user start vr-session.target
+printf 'VR Session: starting Steam client.\n'
+systemctl --user start vr-steam-client.service
+printf 'VR Session: requesting SteamVR, then game %s.\n' "$app"
+timeout 15 "$steam" steam://rungameid/250820
+timeout 15 "$steam" "steam://rungameid/$app"
+notify 'Startup requests sent to Steam. No driver or tracking readiness checks were performed.'

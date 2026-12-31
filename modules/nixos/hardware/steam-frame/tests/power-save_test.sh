@@ -17,7 +17,17 @@ nix eval --impure --raw --expr '
 shellcheck -s bash "$fixture/original.sh"
 sed "s|/sys/|$fixture/sys/|g; s|sleep 1|sleep 0|g" "$fixture/original.sh" >"$fixture/run.sh"
 
-mkdir -p "$fixture/sys/class/net/wlfixture/phy80211" "$fixture/sys/kernel/debug/ieee80211/phy-fixture/rtw89"
+mkdir -p "$fixture/bin" "$fixture/sys/class/net/wlfixture/phy80211" "$fixture/sys/kernel/debug/ieee80211/phy-fixture/rtw89"
+export PATH="$fixture/bin:$PATH"
+export IW_CALLS="$fixture/iw-calls"
+printf '' >"$IW_CALLS"
+cat >"$fixture/bin/iw" <<'EOF'
+#!/usr/bin/env bash
+set -euo pipefail
+printf '%s\n' "$*" >>"$IW_CALLS"
+exit "${IW_EXIT:-0}"
+EOF
+chmod +x "$fixture/bin/iw"
 printf 'phy-fixture\n' >"$fixture/sys/class/net/wlfixture/phy80211/name"
 bitmap="$fixture/sys/kernel/debug/ieee80211/phy-fixture/rtw89/disable_dm"
 
@@ -27,6 +37,15 @@ bash "$fixture/run.sh" wlfixture
 grep -qx '0x24' "$bitmap"
 bash "$fixture/run.sh" wlfixture
 grep -qx '0x24' "$bitmap"
+[[ $(grep -cx 'dev wlfixture set power_save off' "$IW_CALLS") == 2 ]]
+
+# A failed standard power-save operation must not report success.
+printf '0x4\n' >"$bitmap"
+if IW_EXIT=1 bash "$fixture/run.sh" wlfixture >"$fixture/error" 2>&1; then
+	printf 'Failed iw operation was ignored\n' >&2
+	exit 1
+fi
+grep -qx '0x4' "$bitmap"
 
 printf 'unexpected output\n' >"$bitmap"
 if bash "$fixture/run.sh" wlfixture >"$fixture/error" 2>&1; then

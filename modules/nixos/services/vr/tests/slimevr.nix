@@ -29,6 +29,8 @@ in
   assert lib.assertMsg (!(builtins.elem 6969 (config.networking.firewall.allowedTCPPorts or []))) "SlimeVR tracker port does not require TCP";
   assert lib.assertMsg (config.security.polkit.enablePkexecWrapper or false) "Expected authenticated pkexec for SteamVR setup";
   assert lib.assertMsg ((config.system.activationScripts.steamvrCapabilities.deps or []) == ["users"]) "Expected SteamVR capability activation after user setup";
+  assert lib.assertMsg ((config.programs.steam.package.extraArgs or "") == "-pipewire -vrlinkforceenable") "Expected VR Link flags on every Steam launch";
+  assert lib.assertMsg (builtins.all (port: builtins.elem port config.networking.firewall.allowedUDPPorts) [10400 10401]) "Expected VR streaming UDP ports";
   assert lib.assertMsg ((config.programs.steam.package.extraEnv.QT_QPA_PLATFORM or "") == "xcb") "Expected X11 for SteamVR's legacy Qt monitor";
   assert lib.assertMsg (builtins.elem pkgs.libSM config.programs.steam.extraPackages && builtins.elem pkgs.libICE config.programs.steam.extraPackages) "Expected X11 session libraries for SteamVR's xcb plugin";
   assert evaluate false == {}; true

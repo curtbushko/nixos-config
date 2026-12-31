@@ -46,6 +46,9 @@
   in
     kernelPkgs.linuxPackages_7_3;
 
+  # Set the local regulatory domain before the dongle/supplicant initializes.
+  boot.kernelParams = ["cfg80211.ieee80211_regdom=CA"];
+
   # Use the systemd-boot EFI boot loader.
   boot.loader.systemd-boot.enable = true;
   boot.loader.efi.canTouchEfiVariables = true;
@@ -409,8 +412,8 @@
     # accessible via `nvidia-settings`.
     nvidiaSettings = true;
 
-    # 580.95.05 cannot build on Linux 7.3; keep the 580 branch with its compatibility fixes.
-    package = config.boot.kernelPackages.nvidiaPackages.legacy_580;
+    # The pinned kernel package set provides NVIDIA 620.85.02.
+    package = config.boot.kernelPackages.nvidiaPackages.stable;
   };
 
   # Docker
