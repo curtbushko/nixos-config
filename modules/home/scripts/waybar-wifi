@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+set -euo pipefail
+for tool in nmcli jq; do
+	command -v "$tool" >/dev/null
+done
+export LC_ALL=C
+pattern=${1:-wlp*}
+
+status() {
+	jq -cn --arg text "$1" --arg class "$2" '{text: $text, class: $class, tooltip: $text}'
+}
+
+if ! devices=$(nmcli -t -f DEVICE,TYPE device status); then
+	status 'Wi-Fi unavailable' unavailable
+	exit 0
+fi
+while IFS=: read -r iface type; do
+	# The configured value intentionally supports interface-name globs.
+	[[ "$type" == wifi ]] || continue
+	# shellcheck disable=SC2254 # The configured interface selector is a glob, not a literal.
+	case "$iface" in
+	$pattern) ;;
+	*) continue ;;
+	esac
+	if ! rows=$(nmcli -t --escape no -f IN-USE,SIGNAL,SSID device wifi list ifname "$iface" --rescan no); then
+		status 'Wi-Fi unavailable' unavailable
+		exit 0
+	fi
+	while IFS=: read -r active signal ssid; do
+		[[ "$active" == '*' && "$signal" =~ ^[0-9]{1,3}$ ]] || continue
+		((10#$signal <= 100)) || continue
+		jq -cn --arg text "󰤨 $ssid $signal%" --arg tooltip "$ssid
+$iface
+Signal: $signal%" '{text: $text, tooltip: $tooltip, class: "connected"}'
+		exit 0
+	done <<<"$rows"
+done <<<"$devices"
+status '󰤭 Wi-Fi disconnected' disconnected

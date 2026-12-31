@@ -7,7 +7,18 @@
   inherit (lib) mkIf;
   cfg = config.ns.wm.niri;
   isLinux = pkgs.stdenv.hostPlatform.isLinux;
+  wifiStatus = pkgs.writeShellApplication {
+    name = "waybar-wifi";
+    runtimeInputs = [pkgs.networkmanager pkgs.jq];
+    text = builtins.readFile ../scripts/waybar-wifi;
+  };
 in {
+  options.ns.wm.niri.wifiInterface = lib.mkOption {
+    type = lib.types.str;
+    default = "wlp*";
+    description = "Wi-Fi interface shown in Waybar; pin it when multiple adapters are present.";
+  };
+
   config = mkIf cfg.enable {
     stylix.targets.waybar.enable = false;
     systemd.user.services.waybar = {
@@ -49,7 +60,7 @@ in {
             orientation = "horizontal";
             modules = [
               "network"
-              "network#wifi"
+              "custom/wifi"
             ];
           };
 
@@ -63,14 +74,11 @@ in {
             interval = 5;
           };
 
-          # Track Wi-Fi independently, including while Ethernet is the default route.
-          "network#wifi" = {
-            interface = "wlp*";
-            format-wifi = "󰤨 {essid} {signalStrength}%";
-            format-linked = "󰤨 {essid} (No IP)";
-            format-disconnected = "󰤭 Wi-Fi disconnected";
-            format-disabled = "󰤭 Wi-Fi disabled";
-            tooltip-format-wifi = "{essid}\n{ifname}: {ipaddr}\nSignal: {signalStrength}%";
+          # NetworkManager has a usable signal reading even when BSS scan RSSI is zero.
+          "custom/wifi" = {
+            exec = "${wifiStatus}/bin/waybar-wifi ${lib.escapeShellArg cfg.wifiInterface}";
+            return-type = "json";
+            escape = true;
             interval = 5;
           };
 
@@ -446,7 +454,7 @@ in {
         /* group "system" widgets */
         #custom-updates, #custom-power, #custom-copyq, #custom-mako,
         /* group "temperature" widgets */
-        #bluetooth, #pulseaudio, #wireplumber, #network, #custom-ddc_brightness, #custom-screenrecorder,
+        #bluetooth, #pulseaudio, #wireplumber, #network, #custom-wifi, #custom-ddc_brightness, #custom-screenrecorder,
         /* group "resources" widgets */
         #custom-screenrecorder, #custom-resources, #idle_inhibitor,
         /* group "network" widgets */
@@ -461,7 +469,7 @@ in {
             ┃┃┣  ┃ ┃┃┃┃┃┣┫┃┫
             ┛┗┗┛ ┻ ┗┻┛┗┛┛┗┛┗┛
         */
-        #network {
+        #network, #custom-wifi {
             background: @section_1_bg;
             color: @section_1_fg
         }

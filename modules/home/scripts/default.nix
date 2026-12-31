@@ -71,6 +71,11 @@
   tailssh = pkgs.writeScriptBin "tailssh" (builtins.readFile ./tailssh);
   vr-slimevr = pkgs.writeScriptBin "vr-slimevr" (builtins.readFile ./vr-slimevr);
   vr-session = pkgs.writeScriptBin "vr-session" (builtins.readFile ./vr-session);
+  waybar-wifi = pkgs.writeShellApplication {
+    name = "waybar-wifi";
+    runtimeInputs = [pkgs.networkmanager pkgs.jq];
+    text = builtins.readFile ./waybar-wifi;
+  };
   wake-gamingrig = pkgs.writeScriptBin "wake-gamingrig" (builtins.readFile ./wake-gamingrig);
   workspace-to-worktrees = pkgs.writeScriptBin "workspace-to-worktrees" (builtins.readFile ./workspace-to-worktrees);
   workspace-sync-main = pkgs.writeScriptBin "workspace-sync-main" (builtins.readFile ./workspace-sync-main);
@@ -154,6 +159,7 @@ in {
         hyprstart
         vr-slimevr
         vr-session
+        waybar-wifi
       ]);
   };
 }

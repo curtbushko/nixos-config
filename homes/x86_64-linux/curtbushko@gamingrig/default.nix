@@ -51,7 +51,11 @@
     tools.enable = true;
     wm = {
       tools.enable = true;
-      niri.enable = true;
+      niri = {
+        enable = true;
+        # Keep Waybar on home Wi-Fi, not the Steam Frame USB adapter.
+        wifiInterface = "wlp9s0";
+      };
       rofi.enable = false;
     };
     # Theme colors managed by flair: run `flair select <theme>`
