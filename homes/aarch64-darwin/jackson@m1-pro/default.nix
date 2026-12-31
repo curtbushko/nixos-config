@@ -31,7 +31,10 @@
     secrets.enable = true;
     shells.enable = true;
     terminals.enable = true;
-    tools.enable = true;
+    tools = {
+      enable = true;
+      terminal-browser.enable = true;
+    };
     wm.rectangle.enable = true;
     # Theme colors managed by flair: run `flair select <theme>`
     theme.wallpaper = "space-cloud.jpg";

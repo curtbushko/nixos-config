@@ -318,6 +318,23 @@ tasks:
       - shellcheck modules/nixos/hardware/steam-frame/tests/power-save_test.sh modules/nixos/hardware/steam-frame/tests/reconcile_test.sh
       - shfmt -d modules/nixos/hardware/steam-frame/tests/power-save_test.sh modules/nixos/hardware/steam-frame/tests/reconcile_test.sh
 
+  agent-verify-terminal-browser:
+    desc: Verify terminal-browser configuration and Dark Reader rendering without activation
+    cmds:
+      - nix eval --impure --json --file modules/home/tools/tests/terminal-browser.nix
+      - nix eval --impure --json --file modules/home/tools/tests/optional-tools.nix
+      - shellcheck packages/terminal-browser/tests/darkreader_test.sh packages/terminal-browser/tests/extensions_test.sh
+      - shfmt -d packages/terminal-browser/tests/darkreader_test.sh packages/terminal-browser/tests/extensions_test.sh
+      - node --check packages/terminal-browser/tests/darkreader.cjs
+      - cmd: |
+          system="$(nix eval --impure --raw --expr builtins.currentSystem)"
+          package="$(nix build --impure --no-link --print-out-paths ".#packages.$system.terminal-browser")"
+          extension="$(nix build --impure --no-link --print-out-paths ".#packages.$system.terminal-browser.darkreader")"
+          bash packages/terminal-browser/tests/darkreader_test.sh "$package" "$extension"
+          nix build --impure --no-link ".#packages.$system.terminal-browser.extensions.onepassword" ".#packages.$system.terminal-browser.extensions.raindrop" ".#packages.$system.terminal-browser.extensions.bitwarden" ".#packages.$system.terminal-browser.extensions.ublock-origin"
+          extensions="$(nix eval --impure --json ".#packages.$system.terminal-browser.extensions" --apply 'extensions: builtins.mapAttrs (_: extension: toString extension) extensions')"
+          bash packages/terminal-browser/tests/extensions_test.sh "$package" "$extensions"
+
   agent-verify-fast:
     desc: Run fast deterministic checks for an agent workflow
     cmds:
@@ -332,6 +349,8 @@ tasks:
       - bash modules/home/terminals/tests/darwin-switch_test.sh
       - bash modules/home/terminals/tests/hostname_test.sh
       - nix-instantiate --eval --strict modules/home/shells/tests/monitor-aliases.nix
+      - nix eval --impure --json --file modules/home/tools/tests/terminal-browser.nix
+      - nix eval --impure --json --file modules/home/tools/tests/optional-tools.nix
       - nix-instantiate --read-write-mode --eval --strict homes/x86_64-linux/deck@steamdeck/tests/monitor.nix
       - bash homes/x86_64-linux/deck@steamdeck/tests/rex-tailnet_test.sh
       - shellcheck homes/x86_64-linux/deck@steamdeck/tests/rex-tailnet_test.sh

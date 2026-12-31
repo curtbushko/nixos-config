@@ -22,6 +22,11 @@ in {
     ./yazi.nix
   ];
   options.ns.tools = {
+    terminal-browser.enable = mkOption {
+      type = types.bool;
+      default = false;
+      description = "Whether to install terminal-browser when tools are enabled";
+    };
     nil.enable = mkOption {
       type = types.bool;
       default = true;
@@ -64,6 +69,25 @@ in {
   config = mkIf cfg.enable {
     programs.worktrunk.package = inputs.worktrunk.packages.${pkgs.stdenv.hostPlatform.system}.default;
 
+    home.shellAliases = mkIf cfg.terminal-browser.enable {
+      tb = "terminal-browser";
+    };
+
+    home.activation.terminalBrowserDarkReader = mkIf cfg.terminal-browser.enable (
+      inputs.home-manager.lib.hm.dag.entryAfter ["linkGeneration"] ''
+        run ${lib.getExe pkgs.ns.terminal-browser} extensions load ${pkgs.ns.terminal-browser.darkreader}
+      ''
+    );
+
+    home.activation.terminalBrowserExtensions = mkIf cfg.terminal-browser.enable (
+      inputs.home-manager.lib.hm.dag.entryAfter ["linkGeneration"] ''
+        run ${lib.getExe pkgs.ns.terminal-browser} extensions install ${pkgs.ns.terminal-browser.extensions.onepassword} --yes
+        run ${lib.getExe pkgs.ns.terminal-browser} extensions install ${pkgs.ns.terminal-browser.extensions.raindrop} --yes
+        run ${lib.getExe pkgs.ns.terminal-browser} extensions install ${pkgs.ns.terminal-browser.extensions.bitwarden} --yes
+        run ${lib.getExe pkgs.ns.terminal-browser} extensions load ${pkgs.ns.terminal-browser.extensions.ublock-origin}
+      ''
+    );
+
     home.packages =
       [
         pkgs.age
@@ -104,6 +128,7 @@ in {
         pkgs.zoxide
         pkgs.zstd
       ]
+      ++ (lib.optionals cfg.terminal-browser.enable [pkgs.ns.terminal-browser])
       ++ (lib.optionals cfg.nil.enable [pkgs.nil])
       ++ (lib.optionals cfg.lima.enable [pkgs.lima])
       ++ (lib.optionals (isLinux && cfg.remmina.enable) [pkgs.remmina])

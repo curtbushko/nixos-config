@@ -17,6 +17,7 @@
 
   # Finder
   system.defaults.finder = {
+    AppleShowAllFiles = true;
     ShowPathbar = true;
     ShowStatusBar = true;
     FXPreferredViewStyle = "Nlsv";

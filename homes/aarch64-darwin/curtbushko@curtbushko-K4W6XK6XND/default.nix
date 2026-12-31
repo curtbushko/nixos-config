@@ -35,7 +35,10 @@
         lan.enable = false;
       };
     };
-    tools.enable = true;
+    tools = {
+      enable = true;
+      terminal-browser.enable = true;
+    };
     llm = {
       enable = true;
       pi = {

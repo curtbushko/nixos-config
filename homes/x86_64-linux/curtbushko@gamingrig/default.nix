@@ -48,7 +48,10 @@
     secrets.enable = true;
     shells.enable = true;
     terminals.enable = true;
-    tools.enable = true;
+    tools = {
+      enable = true;
+      terminal-browser.enable = true;
+    };
     wm = {
       tools.enable = true;
       niri = {
