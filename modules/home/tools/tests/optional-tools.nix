@@ -5,6 +5,7 @@ let
   lib = flake.inputs.nixpkgs.lib;
   pkgs = flake.inputs.nixpkgs.legacyPackages.x86_64-linux.extend (_: prev: {
     ns = {
+      diffbandit = prev.callPackage ../../../../packages/diffbandit {};
       leaf = prev.callPackage ../../../../packages/leaf {inputs = flake.inputs;};
       terminal-browser = prev.callPackage ../../../../packages/terminal-browser {};
     };
@@ -22,6 +23,10 @@ let
           options.home.packages = lib.mkOption {
             type = lib.types.listOf lib.types.package;
             default = [];
+          };
+          options.home.extraBuilderCommands = lib.mkOption {
+            type = lib.types.lines;
+            default = "";
           };
           options.home.activation = lib.mkOption {
             type = lib.types.attrsOf lib.types.anything;

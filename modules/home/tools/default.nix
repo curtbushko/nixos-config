@@ -14,6 +14,7 @@ in {
   imports = [
     ./bat.nix
     ./direnv.nix
+    ./diffbandit.nix
     ./exercism.nix
     ./mpv.nix
     ./notesmd-cli.nix
@@ -73,18 +74,25 @@ in {
       tb = "terminal-browser";
     };
 
+    # Home Manager emits these headings outside the hooks themselves.
+    home.extraBuilderCommands = mkIf cfg.terminal-browser.enable ''
+      substituteInPlace "$out/activate" \
+        --replace-fail '_iNote "Activating %s" "terminalBrowserDarkReader"' ':' \
+        --replace-fail '_iNote "Activating %s" "terminalBrowserExtensions"' ':'
+    '';
+
     home.activation.terminalBrowserDarkReader = mkIf cfg.terminal-browser.enable (
       inputs.home-manager.lib.hm.dag.entryAfter ["linkGeneration"] ''
-        run ${lib.getExe pkgs.ns.terminal-browser} extensions load ${pkgs.ns.terminal-browser.darkreader}
+        run ${lib.getExe pkgs.ns.terminal-browser} extensions load ${pkgs.ns.terminal-browser.darkreader} >/dev/null 2>&1
       ''
     );
 
     home.activation.terminalBrowserExtensions = mkIf cfg.terminal-browser.enable (
       inputs.home-manager.lib.hm.dag.entryAfter ["linkGeneration"] ''
-        run ${lib.getExe pkgs.ns.terminal-browser} extensions install ${pkgs.ns.terminal-browser.extensions.onepassword} --yes
-        run ${lib.getExe pkgs.ns.terminal-browser} extensions install ${pkgs.ns.terminal-browser.extensions.raindrop} --yes
-        run ${lib.getExe pkgs.ns.terminal-browser} extensions install ${pkgs.ns.terminal-browser.extensions.bitwarden} --yes
-        run ${lib.getExe pkgs.ns.terminal-browser} extensions load ${pkgs.ns.terminal-browser.extensions.ublock-origin}
+        run ${lib.getExe pkgs.ns.terminal-browser} extensions install ${pkgs.ns.terminal-browser.extensions.onepassword} --yes >/dev/null 2>&1
+        run ${lib.getExe pkgs.ns.terminal-browser} extensions install ${pkgs.ns.terminal-browser.extensions.raindrop} --yes >/dev/null 2>&1
+        run ${lib.getExe pkgs.ns.terminal-browser} extensions install ${pkgs.ns.terminal-browser.extensions.bitwarden} --yes >/dev/null 2>&1
+        run ${lib.getExe pkgs.ns.terminal-browser} extensions load ${pkgs.ns.terminal-browser.extensions.ublock-origin} >/dev/null 2>&1
       ''
     );
 
@@ -97,6 +105,7 @@ in {
         pkgs.bottom
         pkgs.btop
         pkgs.difftastic
+        pkgs.ns.diffbandit
         pkgs.curl
         pkgs.eza
         pkgs.fd

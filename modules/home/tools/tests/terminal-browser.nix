@@ -19,6 +19,7 @@ let
   check = system: let
     pkgs = flake.inputs.nixpkgs.legacyPackages.${system}.extend (_: prev: {
       ns = {
+        diffbandit = prev.callPackage ../../../../packages/diffbandit {};
         leaf = prev.callPackage (root + "/packages/leaf") {inputs = flake.inputs;};
         terminal-browser = prev.callPackage (root + "/packages/terminal-browser") {};
       };
@@ -36,6 +37,10 @@ let
             options.home.packages = lib.mkOption {
               type = lib.types.listOf lib.types.package;
               default = [];
+            };
+            options.home.extraBuilderCommands = lib.mkOption {
+              type = lib.types.lines;
+              default = "";
             };
             options.home.activation = lib.mkOption {
               type = lib.types.attrsOf lib.types.anything;
@@ -56,6 +61,9 @@ let
       terminal-browser.enable = true;
     };
     disabled = evaluate {enable = true;};
+    extensionCommands =
+      builtins.filter (line: lib.hasInfix "extensions " line)
+      (lib.splitString "\n" (enabled.home.activation.terminalBrowserDarkReader.data + enabled.home.activation.terminalBrowserExtensions.data));
     off = evaluate {
       enable = false;
       terminal-browser.enable = true;
@@ -67,6 +75,13 @@ let
     assert !(disabled.home.shellAliases ? tb);
     assert off.home.packages == [];
     assert !(off.home.shellAliases ? tb);
+    assert lib.hasInfix "--replace-fail '_iNote \"Activating %s\" \"terminalBrowserDarkReader\"' ':'" enabled.home.extraBuilderCommands;
+    assert lib.hasInfix "--replace-fail '_iNote \"Activating %s\" \"terminalBrowserExtensions\"' ':'" enabled.home.extraBuilderCommands;
+    assert disabled.home.extraBuilderCommands == "";
+    assert off.home.extraBuilderCommands == "";
+    assert builtins.length extensionCommands == 5;
+    assert builtins.all (line: lib.hasSuffix ">/dev/null 2>&1" line) extensionCommands;
+    assert builtins.all (line: !(lib.hasInfix "|| true" line)) extensionCommands;
     assert lib.hasInfix "extensions load" enabled.home.activation.terminalBrowserDarkReader.data;
     assert lib.hasInfix (builtins.unsafeDiscardStringContext (toString package.darkreader)) enabled.home.activation.terminalBrowserDarkReader.data;
     assert builtins.attrNames package.extensions == ["bitwarden" "onepassword" "raindrop" "ublock-origin"];
