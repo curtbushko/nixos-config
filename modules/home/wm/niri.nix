@@ -65,6 +65,8 @@ in {
     systemd.user.services.niri = {
       Unit = {
         Description = "A scrollable-tiling Wayland compositor";
+        # Apply compositor upgrades next session; restarting tears down the desktop.
+        X-SwitchMethod = "keep-old";
         BindsTo = "graphical-session.target";
         Before = "graphical-session.target";
         Wants = "graphical-session-pre.target";

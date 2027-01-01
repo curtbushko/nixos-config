@@ -5,6 +5,7 @@
   fetchzip,
   autoPatchelfHook,
   makeWrapper,
+  nodejs,
   testers,
   runCommand,
   alsa-lib,
@@ -98,7 +99,7 @@ in
     # AppleDouble sidecars invalidate the sealed Electron bundle on macOS.
     unpackPhase = ''
       runHook preUnpack
-      tar -xzf "$src" --exclude='._*'
+      tar -xzf "$src" --exclude='._*' ${lib.optionalString isLinux "--exclude='terminal-browser/bin/node'"}
       sourceRoot=terminal-browser
       runHook postUnpack
     '';
@@ -111,6 +112,10 @@ in
       runHook preInstall
       mkdir -p "$out/lib/terminal-browser" "$out/bin"
       cp -R . "$out/lib/terminal-browser/"
+      ${lib.optionalString isLinux ''
+        # The patched upstream Node binary crashes in the dynamic loader on Linux.
+        ln -s ${lib.getExe nodejs} "$out/lib/terminal-browser/bin/node"
+      ''}
       makeWrapper "$out/lib/terminal-browser/bin/terminal-browser" "$out/bin/terminal-browser" \
         --prefix PATH : ${lib.makeBinPath ([coreutils] ++ lib.optionals isLinux [procps glibc.bin])}${lib.optionalString stdenvNoCC.hostPlatform.isDarwin ":/bin"}
       runHook postInstall

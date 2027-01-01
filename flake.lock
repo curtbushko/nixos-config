@@ -905,6 +905,22 @@
         "type": "github"
       }
     },
+    "niri-nixpkgs": {
+      "locked": {
+        "lastModified": 1798699736,
+        "narHash": "sha256-xQAWkXG5n1Reh5VymMyQsbUHhemRqeKTVYo7jw7jr1o=",
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "2996381a2e5e795cb45c4fa0d24255d4684a71f1",
+        "type": "github"
+      },
+      "original": {
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "2996381a2e5e795cb45c4fa0d24255d4684a71f1",
+        "type": "github"
+      }
+    },
     "niri-stable": {
       "flake": false,
       "locked": {
@@ -1299,6 +1315,7 @@
         "minecraft-servers": "minecraft-servers",
         "neovim": "neovim",
         "niri": "niri",
+        "niri-nixpkgs": "niri-nixpkgs",
         "nixpkgs": "nixpkgs_4",
         "pi": "pi",
         "rex": "rex",

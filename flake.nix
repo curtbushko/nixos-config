@@ -58,6 +58,9 @@
       # Don't override nixpkgs - neovim-flake needs its own nixpkgs for nixvim compatibility
     };
 
+    # Independent package set: update niri without upgrading system packages.
+    niri-nixpkgs.url = "github:NixOS/nixpkgs/2996381a2e5e795cb45c4fa0d24255d4684a71f1";
+
     niri = {
       url = "github:sodiboo/niri-flake";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -204,6 +207,10 @@
 
       overlays = with inputs; [
         zig.overlays.default
+        (_final: prev:
+          lib.optionalAttrs prev.stdenv.hostPlatform.isLinux {
+            niri = niri-nixpkgs.legacyPackages.${prev.stdenv.hostPlatform.system}.niri;
+          })
       ];
 
       systems.modules.darwin = with inputs; [

@@ -328,6 +328,7 @@ tasks:
       - node --check packages/terminal-browser/tests/darkreader.cjs
       - cmd: |
           system="$(nix eval --impure --raw --expr builtins.currentSystem)"
+          nix build --impure --no-link ".#packages.$system.terminal-browser.tests.version"
           package="$(nix build --impure --no-link --print-out-paths ".#packages.$system.terminal-browser")"
           extension="$(nix build --impure --no-link --print-out-paths ".#packages.$system.terminal-browser.darkreader")"
           bash packages/terminal-browser/tests/darkreader_test.sh "$package" "$extension"
